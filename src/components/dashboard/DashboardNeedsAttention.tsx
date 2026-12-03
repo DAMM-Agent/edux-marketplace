@@ -8,6 +8,8 @@ import {
   pluginApiRetirement,
   type PluginApiRetirement,
 } from "../../../convex/lib/pluginApiRetirements";
+import type { Locale, Translate } from "../../i18n";
+import { useTranslation } from "../../i18n";
 import { buildSkillDetailHref } from "../../lib/ownerRoute";
 import { formatValidationFindingMessage } from "../../lib/pluginValidationFormat";
 import { timeAgo } from "../../lib/timeAgo";
@@ -71,6 +73,8 @@ function pluginValidateCommand(openClawVersion?: string) {
 }
 
 export function DashboardNeedsAttention({ items }: DashboardNeedsAttentionProps) {
+  const { t } = useTranslation();
+
   const [selectedGroup, setSelectedGroup] = useState<DashboardAttentionGroup | null>(null);
   const reviewScrollRef = useRef<HTMLDivElement>(null);
   const [reviewScrollEdges, setReviewScrollEdges] = useState({ top: false, bottom: false });
@@ -126,10 +130,10 @@ export function DashboardNeedsAttention({ items }: DashboardNeedsAttentionProps)
 
   return (
     <>
-      <section className="dashboard-attention-strip" aria-label="Needs attention">
+      <section className="dashboard-attention-strip" aria-label={t("Needs attention")}>
         <header className="dashboard-section-head dashboard-attention-strip-header">
           <div className="dashboard-section-head-main">
-            <h2 className="dashboard-section-title">Needs attention</h2>
+            <h2 className="dashboard-section-title">{t("Needs attention")}</h2>
           </div>
           {groups.length > ATTENTION_STRIP_LIMIT ? (
             <Link
@@ -137,14 +141,15 @@ export function DashboardNeedsAttention({ items }: DashboardNeedsAttentionProps)
               search={{ kind: "attention" }}
               className="dashboard-attention-view-all"
             >
-              View all ({groups.length})
+              {t("View all (")}
+              {groups.length})
             </Link>
           ) : null}
         </header>
         <div className="results-list">
           {visibleGroups.map((group) => {
             const { primary } = group;
-            const context = attentionContextLine(group);
+            const context = attentionContextLine(group, t);
             const secondary = [primary.version ? `v${primary.version}` : null, context]
               .filter(Boolean)
               .join(" · ");
@@ -153,18 +158,20 @@ export function DashboardNeedsAttention({ items }: DashboardNeedsAttentionProps)
                 key={group.key}
                 type="button"
                 className={`skill-list-item skill-list-item-no-icon dashboard-attention-row is-${primary.severity}`}
-                aria-label={attentionRowLabel(group)}
+                aria-label={attentionRowLabel(group, t)}
                 onClick={() => setSelectedGroup(group)}
               >
                 <div className="skill-list-item-body">
                   <div className="skill-list-item-main">
-                    <span className="dashboard-attention-kind">{attentionKindLabel(primary)}</span>
+                    <span className="dashboard-attention-kind">
+                      {t(attentionKindLabel(primary))}
+                    </span>
                     <span className="skill-list-item-name">{group.title}</span>
                   </div>
                   {groupVisibilityLabel(group) ? (
                     <span className="dashboard-attention-visibility">
                       <EyeOff size={12} aria-hidden="true" />
-                      {groupVisibilityLabel(group)}
+                      {t(groupVisibilityLabel(group) ?? "")}
                     </span>
                   ) : null}
                   {secondary ? (
@@ -175,11 +182,11 @@ export function DashboardNeedsAttention({ items }: DashboardNeedsAttentionProps)
                 </div>
                 <div className="dashboard-attention-summary">
                   <span className={`dashboard-attention-state is-${primary.severity}`}>
-                    {severityLabel(primary.severity)}
+                    {t(severityLabel(primary.severity))}
                   </span>
                 </div>
                 <div className="skill-list-item-meta">
-                  <span className="dashboard-attention-cta">{primary.actionLabel}</span>
+                  <span className="dashboard-attention-cta">{t(primary.actionLabel)}</span>
                 </div>
               </button>
             );
@@ -199,7 +206,7 @@ export function DashboardNeedsAttention({ items }: DashboardNeedsAttentionProps)
             }`}
             role="dialog"
             aria-modal="true"
-            aria-label={`${selectedGroup.title} review`}
+            aria-label={t("{{value1}} review", { value1: selectedGroup.title })}
           >
             <div
               ref={reviewScrollRef}
@@ -237,6 +244,8 @@ function DashboardReviewSheetContent({
   group: DashboardAttentionGroup;
   onClose: () => void;
 }) {
+  const { t, locale } = useTranslation();
+
   const isSkill = group.primary.kind === "skill";
   const hasPluginSecurity = !isSkill && group.items.some((item) => item.issueType === "security");
   const hasPluginValidation =
@@ -261,9 +270,9 @@ function DashboardReviewSheetContent({
           <h2>{group.title}</h2>
           <div className="dashboard-review-sheet-support">
             <div className="dashboard-review-sheet-meta">
-              {reviewHeaderMeta(group).map((item) => (
+              {reviewHeaderMeta(group, t, locale).map((item) => (
                 <span key={item.key} className={`is-${item.key}`}>
-                  {item.label}
+                  {t(item.label)}
                 </span>
               ))}
             </div>
@@ -272,7 +281,7 @@ function DashboardReviewSheetContent({
         <button
           type="button"
           className="dashboard-review-sheet-close"
-          aria-label="Close review"
+          aria-label={t("Close review")}
           onClick={onClose}
         >
           <X size={16} aria-hidden="true" />
@@ -326,6 +335,8 @@ function SkillSpectorSheetReview({
 }
 
 function PluginSecuritySheetReview({ group }: { group: DashboardAttentionGroup }) {
+  const { t } = useTranslation();
+
   const securityItem =
     group.items
       .filter((item) => item.issueType === "security")
@@ -333,13 +344,13 @@ function PluginSecuritySheetReview({ group }: { group: DashboardAttentionGroup }
     group.primary;
 
   return (
-    <section className="dashboard-review-security-summary" aria-label="Security review">
-      <h3 className="plugin-validation-panel-title">Security review</h3>
+    <section className="dashboard-review-security-summary" aria-label={t("Security review")}>
+      <h3 className="plugin-validation-panel-title">{t("Security review")}</h3>
       <span className={`dashboard-attention-state is-${securityItem.severity}`}>
         {severityLabel(securityItem.severity)}
       </span>
       <a href={securityItem.href} className="dashboard-review-security-audit-link">
-        Security audit
+        {t("Security audit")}
         <ChevronRight size={13} aria-hidden="true" />
       </a>
     </section>
@@ -353,6 +364,8 @@ function PluginValidationSheetReview({
   group: DashboardAttentionGroup;
   findings?: PluginInspectorFinding[];
 }) {
+  const { t } = useTranslation();
+
   const visibleFindings =
     findings?.filter((finding) => finding.message && !pluginApiRetirement(finding)) ?? [];
   const fallbackFindings: PluginInspectorFinding[] = group.items
@@ -360,7 +373,7 @@ function PluginValidationSheetReview({
     .map((item) => ({
       _id: item.id,
       findingKind: item.severity === "destructive" ? "error" : "warning",
-      message: attentionIssueSummary(item),
+      message: attentionIssueSummary(item, t),
       issueClass: issueTypeLabel(item.issueType),
     }));
   const baseFindings = visibleFindings.length ? visibleFindings : fallbackFindings;
@@ -390,29 +403,37 @@ function PluginValidationSheetReview({
     <>
       <header className="plugin-validation-overview">
         <div className="plugin-validation-panel-title-row">
-          <h3 className="plugin-validation-panel-title">Validation</h3>
-          <span className="plugin-validation-panel-stats" aria-label="Validation summary">
+          <h3 className="plugin-validation-panel-title">{t("Validation")}</h3>
+          <span className="plugin-validation-panel-stats" aria-label={t("Validation summary")}>
             <span className="plugin-validation-panel-stat">
-              {errors.length} {errors.length === 1 ? "error" : "errors"}
+              {errors.length} {errors.length === 1 ? t("error") : t("errors")}
             </span>
             <span className="plugin-validation-panel-stats-sep" aria-hidden="true">
               ·
             </span>
             <span className="plugin-validation-panel-stat">
-              {warnings.length} {warnings.length === 1 ? "warning" : "warnings"}
+              {warnings.length} {warnings.length === 1 ? t("warning") : t("warnings")}
             </span>
           </span>
         </div>
         <p className="plugin-validation-summary-hint">
-          We found <strong>{displayedFindings.length} issues</strong>
-          {version ? ` with version ${version}` : ""} of <strong>{group.title}</strong>. Review the
-          findings, apply the fixes, and upload a new version.
+          {t("We found ")}
+          <strong>
+            {displayedFindings.length} {t("issues")}
+          </strong>
+          {version ? t(" with version {{version}}", { version }) : ""} {t("of ")}
+          <strong>{group.title}</strong>
+          {t(". Review the findings, apply the fixes, and upload a new version.")}
         </p>
-        <div className="plugin-validation-actions" role="toolbar" aria-label="Validation actions">
+        <div
+          className="plugin-validation-actions"
+          role="toolbar"
+          aria-label={t("Validation actions")}
+        >
           <div className="plugin-validation-actions-row">
             <div className="plugin-validation-command-block">
               <span className="plugin-validation-toolbar-label">
-                Validate locally before publishing
+                {t("Validate locally before publishing")}
               </span>
               <div
                 className={`plugin-validation-toolbar${
@@ -425,8 +446,8 @@ function PluginValidationSheetReview({
                     text={validateCommand}
                     ariaLabel={
                       validateCommands.length === 1
-                        ? "Copy validate command"
-                        : "Copy validate commands"
+                        ? t("Copy validate command")
+                        : t("Copy validate commands")
                     }
                     showLabel={false}
                     className="plugin-validation-toolbar-copy"
@@ -437,9 +458,9 @@ function PluginValidationSheetReview({
             <div className="plugin-validation-toolbar-agent">
               <InstallCopyButton
                 text={instructions}
-                label="Copy instructions"
-                tooltip="Paste into your coding agent to fix these findings."
-                ariaLabel="Copy fix instructions"
+                label={t("Copy instructions")}
+                tooltip={t("Paste into your coding agent to fix these findings.")}
+                ariaLabel={t("Copy fix instructions")}
                 className="plugin-validation-panel-agent"
               />
             </div>
@@ -447,9 +468,9 @@ function PluginValidationSheetReview({
         </div>
       </header>
       <section className="plugin-validation-panel dashboard-review-complete-validation">
-        <section className="plugin-validation-panel-findings" aria-label="Issues to review">
-          <ValidationFindingGroup label="Errors" kind="error" findings={errors} />
-          <ValidationFindingGroup label="Warnings" kind="warning" findings={warnings} />
+        <section className="plugin-validation-panel-findings" aria-label={t("Issues to review")}>
+          <ValidationFindingGroup label={t("Errors")} kind="error" findings={errors} />
+          <ValidationFindingGroup label={t("Warnings")} kind="warning" findings={warnings} />
         </section>
       </section>
     </>
@@ -484,6 +505,8 @@ function ValidationFindingGroup({
 }
 
 function ValidationFindingCard({ finding }: { finding: PluginInspectorFinding }) {
+  const { t } = useTranslation();
+
   const kind = finding.findingKind === "error" ? "error" : "warning";
   const category = formatIssueClass(finding.issueClass);
   return (
@@ -509,7 +532,7 @@ function ValidationFindingCard({ finding }: { finding: PluginInspectorFinding })
             </div>
             <p className="plugin-warning-item-meta">
               <span className="plugin-warning-item-meta-text">
-                {category ? <span>{category}</span> : null}
+                {category ? <span>{t(category)}</span> : null}
                 {category && finding.code ? <span aria-hidden="true"> · </span> : null}
                 {finding.code ? (
                   <code className="plugin-warning-item-code">{finding.code}</code>
@@ -524,7 +547,7 @@ function ValidationFindingCard({ finding }: { finding: PluginInspectorFinding })
           <div className="plugin-warning-fix-guide">
             <div className="plugin-warning-fix-guide-copy">
               <p className="plugin-warning-fix-guide-label">
-                <Hammer size={14} aria-hidden="true" /> How to fix
+                <Hammer size={14} aria-hidden="true" /> {t("How to fix")}
               </p>
               <p className="plugin-warning-fix-copy">{finding.authorRemediation.summary}</p>
             </div>
@@ -535,14 +558,14 @@ function ValidationFindingCard({ finding }: { finding: PluginInspectorFinding })
                 rel="noreferrer"
                 className="plugin-warning-fix-link"
               >
-                View fix guide ↗
+                {t("View fix guide ↗")}
               </a>
             ) : null}
           </div>
         ) : null}
         {finding.evidence?.length ? (
           <div className="plugin-warning-evidence-block">
-            <p className="plugin-warning-evidence-label">Technical evidence</p>
+            <p className="plugin-warning-evidence-label">{t("Technical evidence")}</p>
             {finding.evidence.slice(0, 4).map((entry) => (
               <div className="plugin-warning-evidence-line" key={entry}>
                 {entry}
@@ -670,13 +693,18 @@ function issueTypeLabel(issueType: DashboardAttentionItem["issueType"]) {
   return "Security";
 }
 
-function reviewHeaderMeta(group: DashboardAttentionGroup) {
+function reviewHeaderMeta(group: DashboardAttentionGroup, t: Translate, locale: Locale) {
   const { primary } = group;
   return [
     { key: "kind", label: attentionKindLabel(primary) },
     primary.ownerHandle ? { key: "owner", label: `@${primary.ownerHandle}` } : null,
     primary.version ? { key: "version", label: `v${primary.version}` } : null,
-    primary.updatedAt ? { key: "updated", label: `Updated ${timeAgo(primary.updatedAt)}` } : null,
+    primary.updatedAt
+      ? {
+          key: "updated",
+          label: t("Updated {{time}}", { time: timeAgo(primary.updatedAt, locale) }),
+        }
+      : null,
   ].filter((item): item is { key: string; label: string } => item !== null);
 }
 
@@ -708,35 +736,37 @@ function isReasonRedundantWithStatus(item: DashboardAttentionItem) {
   return normalized === "needs security review";
 }
 
-function attentionContextLine(group: DashboardAttentionGroup) {
+function attentionContextLine(group: DashboardAttentionGroup, t: Translate) {
   return group.items
     .flatMap((item) => {
       if (item.issueType === "visibility") return [];
       const preview = item.preview?.trim();
       if (preview) return [preview];
       if (isReasonRedundantWithStatus(item)) return [];
-      return [item.reason];
+      return [t(item.reason)];
     })
     .join(" · ");
 }
 
-function attentionIssueSummary(item: DashboardAttentionItem) {
-  const label = issueTypeLabel(item.issueType);
+function attentionIssueSummary(item: DashboardAttentionItem, t: Translate) {
+  const label = t(issueTypeLabel(item.issueType));
   const preview = item.preview?.trim();
   if (preview) return `${label}: ${preview}`;
-  if (isReasonRedundantWithStatus(item)) return `${label}: ${severityLabel(item.severity)}`;
-  return `${label}: ${item.reason}`;
+  if (isReasonRedundantWithStatus(item)) return `${label}: ${t(severityLabel(item.severity))}`;
+  return `${label}: ${t(item.reason)}`;
 }
 
-function attentionRowLabel(group: DashboardAttentionGroup) {
+function attentionRowLabel(group: DashboardAttentionGroup, t: Translate) {
   const { primary } = group;
   const issueCount = group.items.filter((item) => item.issueType !== "retirement").length;
   const parts = [
     group.title,
-    ...(issueCount ? [`${issueCount} issue${issueCount === 1 ? "" : "s"}`] : []),
-    ...group.items.map((item) => attentionIssueSummary(item)),
-    severityLabel(primary.severity),
+    ...(issueCount
+      ? [t(issueCount === 1 ? "{{count}} issue" : "{{count}} issues", { count: issueCount })]
+      : []),
+    ...group.items.map((item) => attentionIssueSummary(item, t)),
+    t(severityLabel(primary.severity)),
   ];
-  parts.push(primary.actionLabel.replace(" →", ""));
+  parts.push(t(primary.actionLabel).replace(" →", ""));
   return parts.join(". ");
 }

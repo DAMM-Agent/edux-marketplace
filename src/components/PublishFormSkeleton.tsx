@@ -1,10 +1,13 @@
+import { useTranslation } from "../i18n";
 import { Container } from "./layout/Container";
 import { Card, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
 
 export function PublishFormSkeleton() {
+  const { t } = useTranslation();
+
   return (
-    <main className="py-10" aria-busy="true" aria-label="Loading publish form">
+    <main className="py-10" aria-busy="true" aria-label={t("Loading publish form")}>
       <Container size="narrow">
         <div className="mb-6 flex flex-col gap-2">
           <Skeleton className="h-9 w-56" />

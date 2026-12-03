@@ -2,6 +2,7 @@ import type {
   PackageSkillSpectorIssue as SkillSpectorIssue,
   PackageSkillSpectorAnalysis as SkillSpectorAnalysis,
 } from "clawhub-schema";
+import { useTranslation } from "../i18n";
 import { MarkdownPreview } from "./MarkdownPreview";
 import { getScanStatusInfo } from "./securityAuditModel";
 import { Badge, type BadgeProps } from "./ui/badge";
@@ -15,6 +16,8 @@ export function ScanResultBadge({
   label?: string;
   className?: string;
 }) {
+  const { t } = useTranslation();
+
   const statusInfo = getScanStatusInfo(status);
   const variant = statusInfo.badgeVariant;
   return (
@@ -22,7 +25,7 @@ export function ScanResultBadge({
       variant={variant as BadgeProps["variant"]}
       className={`min-h-0 rounded-[var(--oc-radius-control)] px-2.5 py-0.5 text-[var(--oc-font-size-xs)] leading-[1.3] ${statusInfo.className}${className ? ` ${className}` : ""}`}
     >
-      {label ?? statusInfo.label}
+      {t(label ?? statusInfo.label)}
     </Badge>
   );
 }
@@ -51,8 +54,10 @@ function getFindingSeverityBadgeMeta(severity: string): {
 }
 
 function FindingSeverityBadge({ severity }: { severity: string }) {
+  const { t } = useTranslation();
+
   const severityBadge = getFindingSeverityBadgeMeta(severity);
-  return <Badge variant={severityBadge.variant}>{severityBadge.label}</Badge>;
+  return <Badge variant={severityBadge.variant}>{t(severityBadge.label)}</Badge>;
 }
 
 function formatSkillSpectorConfidence(confidence?: number) {
@@ -155,6 +160,8 @@ function SkillSpectorContent({
   issue: SkillSpectorIssue;
   contentSnippet?: string | null;
 }) {
+  const { t } = useTranslation();
+
   const scannerSnippet = issue.codeSnippet?.trim() ? issue.codeSnippet : undefined;
   const isMarkdownFile = !issue.file || /\.(?:md|mdx|markdown)$/i.test(issue.file);
   const fileSnippet = contentSnippet?.trim() ? contentSnippet : undefined;
@@ -168,7 +175,7 @@ function SkillSpectorContent({
   if (!snippet)
     return (
       <p className="skill-spector-evidence-meta">
-        No source excerpt is available for this finding.
+        {t("No source excerpt is available for this finding.")}
       </p>
     );
 
@@ -191,14 +198,16 @@ function SkillSpectorContent({
     <div className="skill-spector-evidence" data-analytics-public-detail="">
       <p className="skill-spector-evidence-meta">
         {label}
-        {scannerSnippet ? <span>May include surrounding context.</span> : null}
+        {scannerSnippet ? <span>{t("May include surrounding context.")}</span> : null}
       </p>
       <MarkdownPreview variant="report">
         {isMarkdownSnippet ? snippet : sourceAsMarkdown(snippet, issue.file)}
       </MarkdownPreview>
       {!scannerSnippet && reportedLineCount > lineCount ? (
         <p className="skill-spector-evidence-meta">
-          Showing {lineCount} of {reportedLineCount} reported lines.
+          {t("Showing") + " "}
+          {lineCount} {" " + t("of") + " "}
+          {reportedLineCount} {" " + t("reported lines.")}
         </p>
       ) : null}
     </div>
@@ -212,6 +221,8 @@ function SkillSpectorFindingCard({
   contentSnippet?: string | null;
   issue: SkillSpectorIssue;
 }) {
+  const { t } = useTranslation();
+
   const confidence = formatSkillSpectorConfidence(issue.confidence);
   return (
     <article className="static-analysis-finding">
@@ -223,15 +234,15 @@ function SkillSpectorFindingCard({
       </div>
       <dl className="static-analysis-finding-details">
         <div>
-          <dt>Category</dt>
-          <dd>{issue.category || "Not specified by scanner"}</dd>
+          <dt>{t("Category")}</dt>
+          <dd>{issue.category || t("Not specified by scanner")}</dd>
         </div>
         <div>
-          <dt>Confidence</dt>
-          <dd>{confidence || "Not specified by scanner"}</dd>
+          <dt>{t("Confidence")}</dt>
+          <dd>{confidence || t("Not specified by scanner")}</dd>
         </div>
         <div>
-          <dt>Finding</dt>
+          <dt>{t("Finding")}</dt>
           <dd data-analytics-public-detail="">
             <MarkdownPreview variant="report" highlight={false}>
               {issue.explanation?.trim() || issue.finding || ""}
@@ -239,7 +250,7 @@ function SkillSpectorFindingCard({
           </dd>
         </div>
         <div>
-          <dt>Content</dt>
+          <dt>{t("Content")}</dt>
           <dd>
             <SkillSpectorContent issue={issue} contentSnippet={contentSnippet} />
           </dd>

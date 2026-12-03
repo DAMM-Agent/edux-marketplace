@@ -1,3 +1,7 @@
+import { translate, type Translate } from "../../i18n/translate";
+
+const english: Translate = (key, values) => translate("en", key, values);
+
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -78,12 +82,12 @@ export function resolveOwnerParam(
   return handle?.trim().toLowerCase() || (ownerId ? String(ownerId) : "unknown");
 }
 
-export function formatTimestamp(value: number) {
-  return new Date(value).toLocaleString();
+export function formatTimestamp(value: number, locale = "en") {
+  return new Date(value).toLocaleString(locale);
 }
 
-export function formatShortTimestamp(value: number) {
-  return new Date(value).toLocaleString(undefined, {
+export function formatShortTimestamp(value: number, locale = "en") {
+  return new Date(value).toLocaleString(locale, {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -91,30 +95,30 @@ export function formatShortTimestamp(value: number) {
   });
 }
 
-export function formatWholeNumber(value: number | null | undefined) {
+export function formatWholeNumber(value: number | null | undefined, locale = "en") {
   if (typeof value !== "number" || !Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat().format(Math.round(value));
+  return new Intl.NumberFormat(locale).format(Math.round(value));
 }
 
-export function formatRatio(value: number | null | undefined) {
+export function formatRatio(value: number | null | undefined, locale = "en") {
   if (typeof value !== "number" || !Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(locale, {
     maximumFractionDigits: value < 1 ? 2 : 1,
     minimumFractionDigits: value < 1 ? 2 : 0,
   }).format(value);
 }
 
-export function formatPercent(value: number | null | undefined) {
+export function formatPercent(value: number | null | undefined, locale = "en") {
   if (typeof value !== "number" || !Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(locale, {
     style: "percent",
     maximumFractionDigits: 1,
     minimumFractionDigits: 0,
   }).format(value);
 }
 
-export function formatScore(value: number) {
-  return new Intl.NumberFormat(undefined, {
+export function formatScore(value: number, locale = "en") {
+  return new Intl.NumberFormat(locale, {
     maximumFractionDigits: 2,
     minimumFractionDigits: 2,
   }).format(value);
@@ -135,32 +139,34 @@ export function formatManagementUserLabel(
   return "unknown user";
 }
 
-export function formatAuditActionLabel(action: string, metadata?: unknown) {
+export function formatAuditActionLabel(action: string, metadata?: unknown, t: Translate = english) {
   const record = asAuditMetadataRecord(metadata);
   if (action === "skill.manual_override.set") {
     const verdict = typeof record?.verdict === "string" ? record.verdict : "unknown";
-    return `Override set to ${formatVerdictLabel(verdict)}`;
+    return t("Override set to {{verdict}}", { verdict: t(formatVerdictLabel(verdict)) });
   }
   if (action === "skill.manual_override.clear") {
-    return "Override cleared";
+    return t("Override cleared");
   }
   if (action === "skill.owner.change") {
-    return "Owner changed";
+    return t("Owner changed");
   }
   if (action === "skill.duplicate.set") {
-    return "Duplicate target set";
+    return t("Duplicate target set");
   }
   if (action === "skill.duplicate.clear") {
-    return "Duplicate target cleared";
+    return t("Duplicate target cleared");
   }
   if (action === "skill.auto_hide") {
-    return "Skill auto-hidden";
+    return t("Skill auto-hidden");
   }
   if (action === "skill.hard_delete") {
-    return "Skill hard-deleted";
+    return t("Skill hard-deleted");
   }
   if (action.startsWith("skill.transfer.")) {
-    return `Transfer ${action.slice("skill.transfer.".length).replaceAll("_", " ")}`;
+    return t("Transfer {{action}}", {
+      action: action.slice("skill.transfer.".length).replaceAll("_", " "),
+    });
   }
   if (action.startsWith("skill.")) {
     return action.slice("skill.".length).replaceAll(".", " ").replaceAll("_", " ");
@@ -168,7 +174,11 @@ export function formatAuditActionLabel(action: string, metadata?: unknown) {
   return action.replaceAll(".", " ").replaceAll("_", " ");
 }
 
-export function formatAuditMetadataSummary(action: string, metadata?: unknown) {
+export function formatAuditMetadataSummary(
+  action: string,
+  metadata?: unknown,
+  t: Translate = english,
+) {
   const record = asAuditMetadataRecord(metadata);
   if (!record) return null;
 
@@ -177,7 +187,9 @@ export function formatAuditMetadataSummary(action: string, metadata?: unknown) {
     if (note) return note;
     const previousVerdict =
       typeof record.previousVerdict === "string" ? record.previousVerdict : null;
-    return previousVerdict ? `Previous verdict: ${formatVerdictLabel(previousVerdict)}` : null;
+    return previousVerdict
+      ? t("Previous verdict: {{verdict}}", { verdict: t(formatVerdictLabel(previousVerdict)) })
+      : null;
   }
 
   if (action === "skill.manual_override.clear") {
@@ -186,32 +198,39 @@ export function formatAuditMetadataSummary(action: string, metadata?: unknown) {
     const previousVerdict =
       typeof record.previousVerdict === "string" ? record.previousVerdict : null;
     return previousVerdict
-      ? `Previous override verdict: ${formatVerdictLabel(previousVerdict)}`
+      ? t("Previous override verdict: {{verdict}}", {
+          verdict: t(formatVerdictLabel(previousVerdict)),
+        })
       : null;
   }
 
   if (action === "skill.owner.change") {
     const from = typeof record.from === "string" ? record.from : null;
     const to = typeof record.to === "string" ? record.to : null;
-    if (from || to) return `from ${from ?? "unknown"} to ${to ?? "unknown"}`;
+    if (from || to)
+      return t("from {{from}} to {{to}}", { from: from ?? t("unknown"), to: to ?? t("unknown") });
   }
 
   if (action === "skill.duplicate.set") {
     return typeof record.canonicalSlug === "string"
-      ? `Canonical skill: ${record.canonicalSlug}`
+      ? t("Canonical skill: {{slug}}", { slug: record.canonicalSlug })
       : null;
   }
 
   if (action === "skill.duplicate.clear") {
-    return "Canonical skill cleared.";
+    return t("Canonical skill cleared.");
   }
 
   if (action === "skill.auto_hide") {
-    return typeof record.reportCount === "number" ? `${record.reportCount} active reports` : null;
+    return typeof record.reportCount === "number"
+      ? t("{{count}} active reports", { count: record.reportCount })
+      : null;
   }
 
   if (action === "skill.hard_delete") {
-    return typeof record.slug === "string" ? `Deleted slug: ${record.slug}` : null;
+    return typeof record.slug === "string"
+      ? t("Deleted slug: {{slug}}", { slug: record.slug })
+      : null;
   }
 
   if (typeof record.note === "string" && record.note.trim()) {

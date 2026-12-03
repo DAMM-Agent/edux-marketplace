@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { useTranslation } from "../../i18n";
 import {
   BrowseActions,
   BrowseControls,
@@ -48,6 +49,8 @@ export function DashboardToolbar({
   onSortChange,
   onViewChange,
 }: DashboardToolbarProps) {
+  const { t } = useTranslation();
+
   const searchInputRef = useRef<HTMLInputElement>(null);
   const browseSearch = useBrowseSearchDisclosure({
     value: query,
@@ -59,8 +62,8 @@ export function DashboardToolbar({
     <BrowseControls>
       <BrowseControlsRow>
         <BrowseSegmentedTabs
-          ariaLabel="Filter catalog by type"
-          options={KIND_OPTIONS}
+          ariaLabel={t("Filter catalog by type")}
+          options={KIND_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
           value={kind}
           onChange={(value) => {
             if (
@@ -77,7 +80,7 @@ export function DashboardToolbar({
         <BrowseSortSelect
           options={SORT_OPTIONS.map((option) => ({
             value: option.value,
-            label: option.label,
+            label: t(option.label),
           }))}
           value={sort}
           onChange={(value) => {
@@ -95,7 +98,7 @@ export function DashboardToolbar({
           <BrowseSearchTrigger
             open={browseSearch.open}
             onOpen={browseSearch.openSearch}
-            label="Search catalog"
+            label={t("Search catalog")}
           />
           <BrowseViewToggle
             view={view}
@@ -105,12 +108,12 @@ export function DashboardToolbar({
         <BrowseSearchPanel open={browseSearch.open}>
           <BrowseSearchInput
             inputRef={searchInputRef}
-            label="Search catalog"
-            placeholder="Search by name…"
+            label={t("Search catalog")}
+            placeholder={t("Search by name…")}
             value={query}
             onChange={onQueryChange}
             onClear={browseSearch.closeSearch}
-            closeLabel="Close search"
+            closeLabel={t("Close search")}
           />
         </BrowseSearchPanel>
       </BrowseControlsRow>

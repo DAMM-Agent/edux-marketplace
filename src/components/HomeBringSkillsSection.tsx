@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Sparkles } from "lucide-react";
 import type { PointerEvent } from "react";
 import { useState } from "react";
+import { useTranslation } from "../i18n";
 import { InstallCopyButton } from "./InstallCopyButton";
 
 const BYOS_ASCII = [
@@ -103,6 +104,8 @@ function GitHubGlyph() {
 }
 
 function Terminal({ tab }: { tab: TerminalTab }) {
+  const { t } = useTranslation();
+
   return (
     <div className="home-v2-byos-term">
       <div className="home-v2-byos-term-bar" aria-hidden="true">
@@ -130,7 +133,7 @@ function Terminal({ tab }: { tab: TerminalTab }) {
         </pre>
         <InstallCopyButton
           text={copyTextFor(tab)}
-          ariaLabel={`Copy ${tab.label} commands`}
+          ariaLabel={t("Copy {{audience}} commands", { audience: t(tab.label) })}
           className="home-v2-byos-copy"
           showLabel={false}
         />
@@ -140,6 +143,8 @@ function Terminal({ tab }: { tab: TerminalTab }) {
 }
 
 function PromptCard({ tab }: { tab: PromptTab }) {
+  const { t } = useTranslation();
+
   return (
     <div className="home-v2-byos-term home-v2-byos-prompt-card">
       <div className="home-v2-byos-term-bar" aria-hidden="true">
@@ -150,7 +155,7 @@ function PromptCard({ tab }: { tab: PromptTab }) {
         <p className="home-v2-byos-prompt-text">{tab.prompt}</p>
         <InstallCopyButton
           text={tab.prompt}
-          ariaLabel={`Copy ${tab.label} prompt`}
+          ariaLabel={t("Copy {{audience}} prompt", { audience: t(tab.label) })}
           className="home-v2-byos-copy"
           showLabel={false}
         />
@@ -160,6 +165,8 @@ function PromptCard({ tab }: { tab: PromptTab }) {
 }
 
 export function HomeBringSkillsSection() {
+  const { t } = useTranslation();
+
   const [audience, setAudience] = useState<Audience>("humans");
   const activeTab = TABS.find((tab) => tab.id === audience) ?? TABS[0];
 
@@ -188,14 +195,14 @@ export function HomeBringSkillsSection() {
         <header className="home-v2-byos-head oc-section-heading">
           <span className="home-v2-byos-eyebrow oc-eyebrow">ClawHub CLI</span>
           <h2 id="home-v2-byos-title" className="home-v2-byos-title oc-section-title">
-            Bring your skills to ClawHub
+            {t("Bring your skills to ClawHub")}
           </h2>
           <p className="home-v2-byos-lede oc-section-copy">
-            Publish and sync your skills to ClawHub, your way.
+            {t("Publish and sync your skills to ClawHub, your way.")}
           </p>
         </header>
 
-        <div className="home-v2-byos-tabs" role="tablist" aria-label="Choose an audience">
+        <div className="home-v2-byos-tabs" role="tablist" aria-label={t("Choose an audience")}>
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -207,7 +214,7 @@ export function HomeBringSkillsSection() {
               className="home-v2-byos-tab"
               onClick={() => setAudience(tab.id)}
             >
-              {tab.label}
+              {t(tab.label)}
             </button>
           ))}
         </div>
@@ -232,7 +239,7 @@ export function HomeBringSkillsSection() {
             className="home-v2-byos-import oc-action oc-action-ghost"
           >
             <GitHubGlyph />
-            or import from your GitHub
+            {t("or import from your GitHub")}
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>

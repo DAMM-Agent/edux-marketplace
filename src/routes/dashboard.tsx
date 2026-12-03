@@ -34,6 +34,7 @@ import { SignInPrompt } from "../components/SignInPrompt";
 import { DashboardSkeleton } from "../components/skeletons/DashboardSkeleton";
 import { Button } from "../components/ui/button";
 import { TooltipProvider } from "../components/ui/tooltip";
+import { useTranslation } from "../i18n";
 import { getActivityTrendEndDay } from "../lib/activityTrend";
 import { addSearchParams } from "../lib/addRoutes";
 import {
@@ -59,6 +60,8 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 export function Dashboard() {
+  const { t } = useTranslation();
+
   const { isAuthenticated, isLoading: isAuthLoading, me } = useAuthStatus();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -198,13 +201,13 @@ export function Dashboard() {
   }
 
   if (!isAuthenticated || !me) {
-    return <SignInPrompt title="Sign in to access your dashboard." />;
+    return <SignInPrompt title={t("Sign in to access your dashboard.")} />;
   }
 
   const publisherSelector =
     resolvedPublishers.length > 1 ? (
       <div className="dashboard-welcome-publisher-control">
-        <span className="dashboard-welcome-publisher-label">Viewing as</span>
+        <span className="dashboard-welcome-publisher-label">{t("Viewing as")}</span>
         <DashboardPublisherSelect
           publishers={resolvedPublishers}
           value={activePublisherId}
@@ -279,14 +282,14 @@ export function Dashboard() {
                         size="sm"
                         onClick={() => loadMore(50)}
                       >
-                        Load more
+                        {t("Load more")}
                       </Button>
                     </div>
                   ) : null}
                   {skillsStatus === "LoadingMore" ? (
                     <div className="dashboard-footer-row flex items-center justify-center gap-2 text-sm text-muted-foreground">
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      <span>Loading more…</span>
+                      <span>{t("Loading more…")}</span>
                     </div>
                   ) : null}
                 </>
@@ -332,12 +335,14 @@ export function Dashboard() {
 }
 
 function DashboardLoadError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
+
   return (
     <div className="empty-state">
-      <p className="empty-state-title">Couldn't load your dashboard</p>
-      <p className="empty-state-body">Check your connection and try again.</p>
+      <p className="empty-state-title">{t("Couldn't load your dashboard")}</p>
+      <p className="empty-state-body">{t("Check your connection and try again.")}</p>
       <Button type="button" size="sm" className="mt-4" onClick={onRetry}>
-        Retry
+        {t("Retry")}
       </Button>
     </div>
   );
@@ -356,11 +361,16 @@ function CatalogEmpty({
   ownerHandle: string;
   attentionCount: number;
 }) {
+  const { t } = useTranslation();
+
   if (hasQuery) {
     return (
       <div className="empty-state">
-        <p className="empty-state-title">No matches for “{query.trim()}”</p>
-        <p className="empty-state-body">Try a different name, or clear the search.</p>
+        <p className="empty-state-title">
+          {t("No matches for “")}
+          {query.trim()}”
+        </p>
+        <p className="empty-state-body">{t("Try a different name, or clear the search.")}</p>
       </div>
     );
   }
@@ -369,17 +379,19 @@ function CatalogEmpty({
     return (
       <div className="empty-state">
         <p className="empty-state-title">
-          {attentionCount === 0 ? "Nothing needs attention" : "No attention items match"}
+          {attentionCount === 0 ? t("Nothing needs attention") : t("No attention items match")}
         </p>
         <p className="empty-state-body">
           {attentionCount === 0
-            ? "Skills, plugins, and templates with security, visibility, or validation issues appear here."
-            : "Clear filters or switch tabs to see the full catalog."}
+            ? t(
+                "Skills, plugins, and templates with security, visibility, or validation issues appear here.",
+              )
+            : t("Clear filters or switch tabs to see the full catalog.")}
         </p>
         {attentionCount === 0 ? (
           <Button asChild size="sm" className="mt-4" variant="outline">
             <Link to="/dashboard" search={dashboardSearchParams({ kind: "all" })}>
-              View all items
+              {t("View all items")}
             </Link>
           </Button>
         ) : null}
@@ -390,12 +402,12 @@ function CatalogEmpty({
   if (kind === "template") {
     return (
       <div className="empty-state">
-        <p className="empty-state-title">No templates yet</p>
+        <p className="empty-state-title">{t("No templates yet")}</p>
         <p className="empty-state-body">
-          Publish an agent template to share it with the community.
+          {t("Publish an agent template to share it with the community.")}
         </p>
         <Button asChild size="sm" className="mt-4">
-          <a href="/docs/templates#validate-build-and-publish">Publish a template</a>
+          <a href="/docs/templates#validate-build-and-publish">{t("Publish a template")}</a>
         </Button>
       </div>
     );
@@ -404,11 +416,11 @@ function CatalogEmpty({
   const isPlugin = kind === "plugin";
   return (
     <div className="empty-state">
-      <p className="empty-state-title">{isPlugin ? "No plugins yet" : "No skills yet"}</p>
+      <p className="empty-state-title">{isPlugin ? t("No plugins yet") : t("No skills yet")}</p>
       <p className="empty-state-body">
         {isPlugin
-          ? "Publish your first plugin release to validate and distribute it."
-          : "Publish your first skill to share it with the community."}
+          ? t("Publish your first plugin release to validate and distribute it.")
+          : t("Publish your first skill to share it with the community.")}
       </p>
       <Button asChild size="sm" className="mt-4">
         <Link
@@ -418,7 +430,7 @@ function CatalogEmpty({
             ownerHandle,
           })}
         >
-          {isPlugin ? "Add plugin" : "Add skill"}
+          {isPlugin ? t("Add plugin") : t("Add skill")}
         </Link>
       </Button>
     </div>

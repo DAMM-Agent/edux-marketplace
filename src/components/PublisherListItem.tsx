@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Download } from "lucide-react";
+import { useTranslation } from "../i18n";
 import { formatCompactStat } from "../lib/numberFormat";
 import { buildPublisherProfileHref } from "../lib/ownerRoute";
 import { presentationTitle } from "../lib/presentationTitle";
@@ -21,9 +22,11 @@ type PublisherListItemProps = {
 };
 
 function PublishedRail({ items }: { items: PublicPublisherPublishedItem[] }) {
+  const { t } = useTranslation();
+
   if (items.length === 0) return null;
   return (
-    <span className="publisher-published-rail" aria-label="Published packages">
+    <span className="publisher-published-rail" aria-label={t("Published packages")}>
       {items.slice(0, 3).map((item) => (
         <span className="publisher-published-rail-item" key={`${item.kind}:${item.displayName}`}>
           <MarketplaceIcon
@@ -42,6 +45,8 @@ export function PublisherListItem({
   showOfficialBadge = true,
   showPublishedRail = true,
 }: PublisherListItemProps) {
+  const { t, locale } = useTranslation();
+
   const handle = publisher.handle.trim();
   if (!handle) return null;
 
@@ -79,8 +84,8 @@ export function PublisherListItem({
           {showPublishedRail && publisher.publishedItems ? (
             <PublishedRail items={publisher.publishedItems} />
           ) : null}
-          <strong>{formatCompactStat(publishedCount)}</strong>
-          published
+          <strong>{formatCompactStat(publishedCount, locale)}</strong>
+          {t("published")}
         </span>
         {showPublishedRail ? null : (
           <span className="publisher-card-stat-separator" aria-hidden="true">
@@ -89,8 +94,8 @@ export function PublisherListItem({
         )}
         <span className="publisher-card-stat is-primary">
           <Download size={14} aria-hidden="true" />
-          <strong>{formatCompactStat(publisher.stats.downloads)}</strong>
-          downloads
+          <strong>{formatCompactStat(publisher.stats.downloads, locale)}</strong>
+          {t("downloads")}
         </span>
       </div>
     </Link>

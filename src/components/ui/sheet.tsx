@@ -1,8 +1,14 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import * as React from "react";
+import { useTranslation } from "../../i18n";
 import { cn } from "../../lib/utils";
 import { Button } from "./button";
+
+function CloseLabel() {
+  const { t } = useTranslation();
+  return <span className="sr-only">{t("Close")}</span>;
+}
 
 const Sheet = DialogPrimitive.Root;
 const SheetClose = DialogPrimitive.Close;
@@ -62,7 +68,7 @@ const SheetContent = React.forwardRef<
             className="absolute top-4 right-4 text-[color:var(--ink-soft)] opacity-70 transition-opacity hover:opacity-100"
           >
             <X className="h-5 w-5" />
-            <span className="sr-only">Close</span>
+            <CloseLabel />
           </Button>
         </DialogPrimitive.Close>
       )}

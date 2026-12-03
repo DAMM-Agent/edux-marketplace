@@ -30,8 +30,12 @@ export const Route = createFileRoute("/plugins/$scope/$name/security-audit")({
   },
   loader: async ({ params, deps }) =>
     loadPluginSecurityAudit(packageNameFromParams(params), deps.version),
-  head: ({ params, loaderData }) =>
-    pluginSecurityAuditHead(packageNameFromParams(params), loaderData),
+  head: ({ params, loaderData, match }) =>
+    pluginSecurityAuditHead(
+      packageNameFromParams(params),
+      loaderData,
+      match?.context?.locale ?? "en",
+    ),
   component: ScopedPluginSecurityAuditRoute,
 });
 

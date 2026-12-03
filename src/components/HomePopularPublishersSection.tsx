@@ -3,6 +3,7 @@ import { ArrowRight, RefreshCw } from "lucide-react";
 import { type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { convexHttp } from "../convex/client";
+import { useTranslation } from "../i18n";
 import { formatCompactStat } from "../lib/numberFormat";
 import type { PublicPublisherSummary } from "../lib/publicUser";
 import { MarketplaceIcon } from "./MarketplaceIcon";
@@ -10,8 +11,10 @@ import { MarketplaceIcon } from "./MarketplaceIcon";
 const HOME_OFFICIAL_CREATOR_LIMIT = 12;
 
 function OfficialCreatorCard({ publisher }: { publisher: PublicPublisherSummary }) {
+  const { t, locale } = useTranslation();
+
   const name = publisher.displayName.trim() || publisher.handle;
-  const bio = publisher.bio?.trim() || "Official creator on ClawHub.";
+  const bio = publisher.bio?.trim() || t("Official creator on ClawHub.");
   const downloads = publisher.stats.downloads;
 
   return (
@@ -34,7 +37,7 @@ function OfficialCreatorCard({ publisher }: { publisher: PublicPublisherSummary 
       <div className="home-v2-popular-publisher-copy">
         <p className="home-v2-popular-publisher-bio">{bio}</p>
         <span className="home-v2-popular-publisher-stats">
-          {formatCompactStat(downloads)} {downloads === 1 ? "download" : "downloads"}
+          {formatCompactStat(downloads, locale)} {downloads === 1 ? t("download") : t("downloads")}
           <ArrowRight size={13} aria-hidden="true" />
         </span>
       </div>
@@ -43,6 +46,8 @@ function OfficialCreatorCard({ publisher }: { publisher: PublicPublisherSummary 
 }
 
 export function HomePopularPublishersSection() {
+  const { t } = useTranslation();
+
   const viewportRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef({ pointerId: -1, startX: 0, scrollLeft: 0, moved: false });
   const [dragging, setDragging] = useState(false);
@@ -142,12 +147,15 @@ export function HomePopularPublishersSection() {
       <header className="home-v2-popular-publishers-header oc-section-header">
         <div className="home-v2-popular-publishers-heading oc-section-heading">
           <h2 id="official-creators-title" className="oc-section-title">
-            Official creators
+            {t("Official creators")}
           </h2>
-          <p className="oc-section-copy">Explore skills and plugins from official creators.</p>
+          <p className="oc-section-copy">
+            {t("Explore skills and plugins from official creators.")}
+          </p>
         </div>
         <Link to="/official" className="home-v2-popular-publishers-link oc-action oc-action-ghost">
-          Browse official <ArrowRight size={14} aria-hidden="true" />
+          {t("Browse official") + " "}
+          <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </header>
       <div
@@ -177,7 +185,7 @@ export function HomePopularPublishersSection() {
             onClick={() => void hydratePublishers()}
           >
             <RefreshCw size={14} aria-hidden="true" />
-            Retry
+            {t("Retry")}
           </button>
         ) : null}
       </div>

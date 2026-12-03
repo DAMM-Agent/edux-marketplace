@@ -1,6 +1,8 @@
+import type { Locale } from "../i18n/config";
+import { translate } from "../i18n/translate";
 import { buildSkillDetailHref, buildPublisherProfileHref } from "./ownerRoute";
 import { buildPluginDetailHref } from "./pluginRoutes";
-import { getClawHubSiteUrl, SITE_DESCRIPTION } from "./site";
+import { getClawHubSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "./site";
 
 type SkillMetaSource = {
   slug: string;
@@ -58,16 +60,19 @@ function getSiteUrl() {
   return getClawHubSiteUrl();
 }
 
-export function buildSkillMeta(source: SkillMetaSource): SkillMeta {
+export function buildSkillMeta(source: SkillMetaSource, locale: Locale = "en"): SkillMeta {
   const siteUrl = getSiteUrl();
   const owner = clean(source.owner);
   const ownerId = clean(source.ownerId);
   const displayName = clean(source.displayName) || clean(source.slug);
   const summary = clean(source.summary);
   const version = clean(source.version);
-  const title = `${displayName} — ClawHub`;
+  const title = `${displayName} — ${SITE_NAME}`;
   const description =
-    summary || (owner ? `Agent skill by @${owner} on ClawHub.` : SITE_DESCRIPTION);
+    summary ||
+    (owner
+      ? translate(locale, "Agent skill by @{{owner}} on EduxHub.", { owner })
+      : translate(locale, SITE_DESCRIPTION));
   const ownerPath = owner || ownerId || "unknown";
   const url = `${siteUrl}${buildSkillDetailHref(ownerPath, source.slug)}`;
   const imageParams = new URLSearchParams();
@@ -84,14 +89,18 @@ export function buildSkillMeta(source: SkillMetaSource): SkillMeta {
   };
 }
 
-export function buildPluginMeta(source: PluginMetaSource): BasicMeta {
+export function buildPluginMeta(source: PluginMetaSource, locale: Locale = "en"): BasicMeta {
   const siteUrl = getSiteUrl();
   const displayName = clean(source.displayName) || clean(source.name);
   const summary = clean(source.summary);
   const owner = clean(source.owner);
   const latestVersion = clean(source.latestVersion);
-  const title = `${displayName} — ClawHub Plugins`;
-  const description = summary || (owner ? `Plugin by @${owner} on ClawHub.` : SITE_DESCRIPTION);
+  const title = `${displayName} — ${SITE_NAME} ${translate(locale, "Plugins")}`;
+  const description =
+    summary ||
+    (owner
+      ? translate(locale, "Plugin by @{{owner}} on EduxHub.", { owner })
+      : translate(locale, SITE_DESCRIPTION));
   const url = `${siteUrl}${buildPluginDetailHref(source.name, { ownerHandle: owner })}`;
   const imageParams = new URLSearchParams();
   imageParams.set("v", OG_PLUGIN_IMAGE_LAYOUT_VERSION);
@@ -105,14 +114,14 @@ export function buildPluginMeta(source: PluginMetaSource): BasicMeta {
   };
 }
 
-export function buildPublisherMeta(source: PublisherMetaSource): BasicMeta {
+export function buildPublisherMeta(source: PublisherMetaSource, locale: Locale = "en"): BasicMeta {
   const siteUrl = getSiteUrl();
   const handle = clean(source.handle).replace(/^@+/, "");
   const displayName = clean(source.displayName) || `@${handle}`;
   const bio = clean(source.bio);
   const image = clean(source.image);
-  const title = `${displayName} — ClawHub`;
-  const description = bio || `Publisher @${handle} on ClawHub.`;
+  const title = `${displayName} — ${SITE_NAME}`;
+  const description = bio || translate(locale, "Publisher @{{handle}} on EduxHub.", { handle });
   const imageParams = new URLSearchParams();
   imageParams.set("v", OG_PUBLISHER_IMAGE_LAYOUT_VERSION);
   imageParams.set("handle", handle);

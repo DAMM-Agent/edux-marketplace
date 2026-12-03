@@ -30,9 +30,9 @@ import { EmptyState } from "../../components/EmptyState";
 import { InlineMarkdownSummary } from "../../components/InlineMarkdownSummary";
 import { InstallCopyButton } from "../../components/InstallCopyButton";
 import { Container } from "../../components/layout/Container";
-import "./-plugin-catalog-detail.css";
 import { MarketplaceIcon } from "../../components/MarketplaceIcon";
 import { OfficialBadge } from "../../components/OfficialBadge";
+import "./-plugin-catalog-detail.css";
 import { OpenClawInstall } from "../../components/OpenClawInstall";
 import { PluginCatalogOverview } from "../../components/PluginCatalogOverview";
 import { PluginCatalogRail } from "../../components/PluginCatalogRail";
@@ -57,6 +57,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../components/ui/dialog";
+import { type Locale } from "../../i18n";
+import { useTranslation } from "../../i18n";
 import { getActivityTrendEndDay } from "../../lib/activityTrend";
 import { hasOfficialBadge } from "../../lib/badges";
 import { formatRetryDelay } from "../../lib/formatRetryDelay";
@@ -198,14 +200,21 @@ export async function loadPluginDetail(
   }
 }
 
-export function pluginDetailHead(name: string, loaderData?: PluginDetailLoaderData) {
-  const meta = buildPluginMeta({
-    name: loaderData?.detail.package?.name ?? name,
-    displayName: loaderData?.detail.package?.displayName,
-    summary: loaderData?.detail.package?.summary,
-    owner: loaderData?.detail.owner?.handle,
-    latestVersion: loaderData?.detail.package?.latestVersion,
-  });
+export function pluginDetailHead(
+  name: string,
+  loaderData?: PluginDetailLoaderData,
+  locale: Locale = "en",
+) {
+  const meta = buildPluginMeta(
+    {
+      name: loaderData?.detail.package?.name ?? name,
+      displayName: loaderData?.detail.package?.displayName,
+      summary: loaderData?.detail.package?.summary,
+      owner: loaderData?.detail.owner?.handle,
+      latestVersion: loaderData?.detail.package?.latestVersion,
+    },
+    locale,
+  );
   return buildSocialMetaHead(meta);
 }
 
@@ -279,6 +288,8 @@ function formatCompatibilityLabel(key: string): string {
 }
 
 function PluginManifestConfigurationPanel({ fields }: { fields: PluginConfigField[] }) {
+  const { t } = useTranslation();
+
   return (
     <div className="plugin-manifest-capabilities">
       <section className="plugin-manifest-section">
@@ -290,8 +301,8 @@ function PluginManifestConfigurationPanel({ fields }: { fields: PluginConfigFiel
                 {field.description ? <p>{field.description}</p> : null}
               </div>
               <div className="plugin-manifest-badges">
-                {field.required ? <Badge variant="warning">Required</Badge> : null}
-                {field.sensitive ? <Badge variant="review">Sensitive</Badge> : null}
+                {field.required ? <Badge variant="warning">{t("Required")}</Badge> : null}
+                {field.sensitive ? <Badge variant="review">{t("Sensitive")}</Badge> : null}
               </div>
             </article>
           ))}
@@ -358,13 +369,18 @@ function ValidationSummaryHint({
   packageName: string;
   version: string | null;
 }) {
+  const { t } = useTranslation();
+
   const issueLabel = issueCount === 1 ? "1 issue" : `${issueCount} issues`;
   const versionLabel = version ? `version ${version}` : "this release";
 
   return (
     <>
-      We found <strong>{issueLabel}</strong> with {versionLabel} of <strong>{packageName}</strong>.
-      Review the findings below, apply the fix, and upload a new version.
+      {t("We found") + " "}
+      <strong>{issueLabel}</strong> {" " + t("with") + " "}
+      {versionLabel} {" " + t("of") + " "}
+      <strong>{packageName}</strong>
+      {t(". Review the findings below, apply the fix, and upload a new version.")}
     </>
   );
 }
@@ -503,6 +519,8 @@ function PluginValidationFindingCard({
   finding: PluginInspectorFinding;
   compact?: boolean;
 }) {
+  const { t } = useTranslation();
+
   const kind = finding.findingKind ?? "warning";
   const categoryLabel = formatInspectorIssueClassLabel(finding.issueClass);
   const evidence = finding.evidence ?? [];
@@ -554,7 +572,7 @@ function PluginValidationFindingCard({
       <div className="plugin-warning-fix-guide-copy">
         <p className="plugin-warning-fix-guide-label">
           <Hammer size={14} aria-hidden="true" />
-          How to fix
+          {t("How to fix")}
         </p>
         <p className="plugin-warning-fix-copy">{finding.authorRemediation.summary}</p>
       </div>
@@ -565,7 +583,7 @@ function PluginValidationFindingCard({
           target="_blank"
           rel="noreferrer"
         >
-          View fix guide ↗
+          {t("View fix guide ↗")}
         </a>
       ) : null}
     </div>
@@ -575,18 +593,18 @@ function PluginValidationFindingCard({
     <dl className="plugin-warning-meta-group">
       {finding.version ? (
         <div className="plugin-warning-meta-field">
-          <dt className="plugin-warning-meta-key">Release</dt>
+          <dt className="plugin-warning-meta-key">{t("Release")}</dt>
           <dd className="plugin-warning-meta-value">v{finding.version}</dd>
         </div>
       ) : null}
       {finding.targetOpenClawVersion ? (
         <>
           <div className="plugin-warning-meta-field">
-            <dt className="plugin-warning-meta-key">Target</dt>
+            <dt className="plugin-warning-meta-key">{t("Target")}</dt>
             <dd className="plugin-warning-meta-value">OpenClaw {finding.targetOpenClawVersion}</dd>
           </div>
           <div className="plugin-warning-meta-field">
-            <dt className="plugin-warning-meta-key">Reproduce</dt>
+            <dt className="plugin-warning-meta-key">{t("Reproduce")}</dt>
             <dd className="plugin-warning-meta-value">
               <code>{pluginValidateCommand(finding.targetOpenClawVersion)}</code>
             </dd>
@@ -599,14 +617,16 @@ function PluginValidationFindingCard({
   const evidenceBlock =
     visibleEvidence.length > 0 ? (
       <div className="plugin-warning-evidence-block">
-        <p className="plugin-warning-evidence-label">Technical evidence</p>
+        <p className="plugin-warning-evidence-label">{t("Technical evidence")}</p>
         {visibleEvidence.map((entry) => (
           <div className="plugin-warning-evidence-line" key={entry}>
             {entry}
           </div>
         ))}
         {hiddenEvidenceCount > 0 ? (
-          <p className="plugin-warning-evidence-more">+{hiddenEvidenceCount} more</p>
+          <p className="plugin-warning-evidence-more">
+            +{hiddenEvidenceCount} {" " + t("more")}
+          </p>
         ) : null}
       </div>
     ) : null;
@@ -642,12 +662,14 @@ function PluginValidationFindingCard({
 }
 
 export function PluginDetailPending() {
+  const { t } = useTranslation();
+
   return (
     <main className="catalog-detail-page plugin-detail-page" aria-busy="true">
       <div
         className="catalog-detail plugin-catalog-loading"
         role="status"
-        aria-label="Loading plugin details"
+        aria-label={t("Loading plugin details")}
       >
         <div aria-hidden="true" className="catalog-detail__breadcrumb">
           <span className="plugin-catalog-loading__crumb" />
@@ -676,12 +698,14 @@ export function PluginDetailPending() {
 }
 
 export function PluginNotFound() {
+  const { t } = useTranslation();
+
   return (
     <main className="py-10">
       <Container size="narrow">
         <EmptyState
-          title="Plugin not found"
-          description="This plugin does not exist or has been removed."
+          title={t("Plugin not found")}
+          description={t("This plugin does not exist or has been removed.")}
         />
       </Container>
     </main>
@@ -701,6 +725,8 @@ export function PluginDetailPage(props: PluginDetailPageProps) {
 }
 
 function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDetailPageProps) {
+  const { t, locale } = useTranslation();
+
   const { detail, version, versions, readme, rateLimited } = loaderData;
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -815,9 +841,10 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
         <Container size="narrow">
           <EmptyState
             icon={AlertTriangle}
-            title="Plugin details are temporarily unavailable"
+            title={t("Plugin details are temporarily unavailable")}
             description={`The public plugin API is rate-limited right now. Try again ${formatRetryDelay(
               rateLimited.retryAfterSeconds,
+              locale,
             )}.`}
             action={{
               label: "Try again",
@@ -907,32 +934,33 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
           ) : null}
           {artifact ? (
             <>
-              <PluginKvRow label="Artifact" icon={Package}>
-                {artifact.kind === "npm-pack" ? "ClawPack" : "Legacy ZIP"}
+              <PluginKvRow label={t("Artifact")} icon={Package}>
+                {artifact.kind === "npm-pack" ? t("ClawPack") : t("Legacy ZIP")}
               </PluginKvRow>
               {artifact.kind === "legacy-zip" ? (
-                <PluginKvRow label="Compatibility note" icon={Info}>
-                  This plugin uses the legacy ZIP path and may have compatibility issues until the
-                  publisher uploads a ClawPack.
+                <PluginKvRow label={t("Compatibility note")} icon={Info}>
+                  {t(
+                    "This plugin uses the legacy ZIP path and may have compatibility issues until the publisher uploads a ClawPack.",
+                  )}
                 </PluginKvRow>
               ) : null}
               {artifact.kind === "npm-pack" && artifact.npmTarballName ? (
-                <PluginKvRow label="Tarball" icon={FileArchive} mono>
+                <PluginKvRow label={t("Tarball")} icon={FileArchive} mono>
                   {artifact.npmTarballName}
                 </PluginKvRow>
               ) : null}
               {artifact.kind === "npm-pack" && formatArtifactSize(artifact.size) ? (
-                <PluginKvRow label="Size" icon={HardDrive}>
+                <PluginKvRow label={t("Size")} icon={HardDrive}>
                   {formatArtifactSize(artifact.size)}
                 </PluginKvRow>
               ) : null}
               {artifact.kind === "npm-pack" && typeof artifact.npmFileCount === "number" ? (
-                <PluginKvRow label="Files" icon={Files}>
+                <PluginKvRow label={t("Files")} icon={Files}>
                   {artifact.npmFileCount}
                 </PluginKvRow>
               ) : null}
               {artifact.kind === "npm-pack" && artifact.npmIntegrity ? (
-                <PluginKvRow label="Integrity" icon={Fingerprint} hash>
+                <PluginKvRow label={t("Integrity")} icon={Fingerprint} hash>
                   {artifact.npmIntegrity}
                 </PluginKvRow>
               ) : null}
@@ -959,7 +987,7 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
     <Alert variant="warn" className="plugin-validation-alert">
       <AlertTriangle size={16} aria-hidden="true" />
       <AlertDescription>
-        Compatibility details are temporarily unavailable. Please try again later.
+        {t("Compatibility details are temporarily unavailable. Please try again later.")}
       </AlertDescription>
     </Alert>
   ) : null;
@@ -992,10 +1020,10 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
         <header className="plugin-validation-overview">
           <div className="plugin-validation-panel-title-row">
             <h2 id="validation-heading" className="plugin-validation-panel-title">
-              Validation
+              {t("Validation")}
             </h2>
             <div className="plugin-validation-panel-title-actions">
-              <span className="plugin-validation-panel-stats" aria-label="Validation summary">
+              <span className="plugin-validation-panel-stats" aria-label={t("Validation summary")}>
                 <span
                   className={
                     validationErrors.length > 0
@@ -1003,7 +1031,8 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
                       : "plugin-validation-panel-stat is-muted"
                   }
                 >
-                  {validationErrors.length} {validationErrors.length === 1 ? "error" : "errors"}
+                  {validationErrors.length}{" "}
+                  {validationErrors.length === 1 ? t("error") : t("errors")}
                 </span>
                 <span className="plugin-validation-panel-stats-sep" aria-hidden="true">
                   ·
@@ -1016,7 +1045,7 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
                   }
                 >
                   {validationWarnings.length}{" "}
-                  {validationWarnings.length === 1 ? "warning" : "warnings"}
+                  {validationWarnings.length === 1 ? t("warning") : t("warnings")}
                 </span>
               </span>
             </div>
@@ -1030,7 +1059,11 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
               />
             </p>
           ) : null}
-          <div className="plugin-validation-actions" role="toolbar" aria-label="Validation actions">
+          <div
+            className="plugin-validation-actions"
+            role="toolbar"
+            aria-label={t("Validation actions")}
+          >
             <div className="plugin-validation-actions-row">
               <div className="plugin-validation-command-block">
                 <span id="validation-toolbar-label" className="plugin-validation-toolbar-label">
@@ -1045,7 +1078,7 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
                     <code className="plugin-validation-command">{validationCliCommand}</code>
                     <InstallCopyButton
                       text={validationCliCommand}
-                      ariaLabel="Copy validate command"
+                      ariaLabel={t("Copy validate command")}
                       showLabel={false}
                       className="plugin-validation-toolbar-copy"
                     />
@@ -1056,9 +1089,9 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
                 <div className="plugin-validation-toolbar-agent">
                   <InstallCopyButton
                     text={validationAgentFixPrompt}
-                    label="Copy instructions"
-                    tooltip="Paste into your coding agent to fix these findings."
-                    ariaLabel="Copy fix instructions"
+                    label={t("Copy instructions")}
+                    tooltip={t("Paste into your coding agent to fix these findings.")}
+                    ariaLabel={t("Copy fix instructions")}
                     className="plugin-validation-panel-agent"
                   />
                 </div>
@@ -1066,12 +1099,13 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
             </div>
           </div>
         </header>
-        <section className="plugin-validation-panel-findings" aria-label="Issues to review">
+        <section className="plugin-validation-panel-findings" aria-label={t("Issues to review")}>
           {validationErrors.length > 0 ? (
             <div className="plugin-validation-findings-group is-error">
               {showValidationGroups ? (
                 <h4 className="plugin-validation-group-label is-error">
-                  Errors ({validationErrors.length})
+                  {t("Errors (")}
+                  {validationErrors.length})
                 </h4>
               ) : null}
               <div className="plugin-warning-list">
@@ -1089,7 +1123,8 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
             <div className="plugin-validation-findings-group is-warning">
               {showValidationGroups ? (
                 <h4 className="plugin-validation-group-label is-warning">
-                  Warnings ({validationWarnings.length})
+                  {t("Warnings (")}
+                  {validationWarnings.length})
                 </h4>
               ) : null}
               <div className="plugin-warning-list">
@@ -1116,7 +1151,7 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
   };
   const activityPanel = (
     <SidebarMetadata
-      ariaLabel="Package activity"
+      ariaLabel={t("Package activity")}
       blocks={[downloadsMetricBlock, { label: "Type", value: familyLabel(pkg.family) }]}
     />
   );
@@ -1128,7 +1163,7 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
         breadcrumb={
           <CatalogDetailBreadcrumb
             href={isPlugin ? "/plugins" : "/skills"}
-            label={isPlugin ? "Plugins" : "Skills"}
+            label={isPlugin ? t("Plugins") : t("Skills")}
             current={title}
           />
         }
@@ -1198,7 +1233,7 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
               <div className="plugin-catalog-utilities">
                 <a className="plugin-catalog-utility" href={newVersionHref}>
                   <Upload size={14} aria-hidden="true" />
-                  New version
+                  {t("New version")}
                 </a>
               </div>
             ) : null}
@@ -1208,12 +1243,12 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
         {pendingNotice}
         {isDownloadBlocked ? (
           <div id="plugin-blocked-notice" role="status">
-            <Badge variant="destructive">Download blocked</Badge>
+            <Badge variant="destructive">{t("Download blocked")}</Badge>
           </div>
         ) : null}
         {rateLimited?.scope === "metadata" ? (
           <div role="status">
-            <Badge variant="compact">Some metadata is temporarily unavailable</Badge>
+            <Badge variant="compact">{t("Some metadata is temporarily unavailable")}</Badge>
           </div>
         ) : null}
         {validationAvailabilityAlert}
@@ -1231,8 +1266,10 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
         <Dialog open={isCatalogMetadataDialogOpen} onOpenChange={setIsCatalogMetadataDialogOpen}>
           <DialogContent className="plugin-catalog-metadata-dialog">
             <DialogHeader>
-              <DialogTitle>Edit plugin topics</DialogTitle>
-              <DialogDescription>Add topics to make this plugin easier to find.</DialogDescription>
+              <DialogTitle>{t("Edit plugin topics")}</DialogTitle>
+              <DialogDescription>
+                {t("Add topics to make this plugin easier to find.")}
+              </DialogDescription>
             </DialogHeader>
             <CatalogMetadataEditor
               kind="plugin"
@@ -1245,7 +1282,7 @@ function PluginDetailPageContent({ name, loaderData, pendingNotice }: PluginDeta
                   packageId: manageContext.package._id,
                   topics: value.topics,
                 });
-                toast.success("Catalog metadata updated.");
+                toast.success(t("Catalog metadata updated."));
                 setIsCatalogMetadataDialogOpen(false);
                 await router.invalidate();
               }}

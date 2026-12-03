@@ -42,10 +42,15 @@ import { Card, CardContent, CardTitle } from "../components/ui/card";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/ui/tooltip";
+import { useTranslation } from "../i18n";
+import { translateAccountMessage } from "../i18n/accountMessages";
+import { getRequestLocale } from "../i18n/request";
+import { translate } from "../i18n/translate";
 import { copyText } from "../lib/clipboard";
 import { getUserFacingConvexError } from "../lib/convexError";
 import { getClawHubSiteUrl, getPublicClawHubSiteUrl, SITE_NAME } from "../lib/site";
 import { getPublicSlugCollision } from "../lib/slugCollision";
+import { timeAgo } from "../lib/timeAgo";
 import { formatBytes } from "../lib/uploadUtils";
 import { useAuthStatus } from "../lib/useAuthStatus";
 
@@ -55,9 +60,11 @@ export const Route = createFileRoute("/import")({
   }),
   head: () => {
     const siteUrl = getClawHubSiteUrl();
-    const title = `Import from GitHub | ${SITE_NAME}`;
-    const description =
-      "Import SKILL.md and skills.md files from your public GitHub repositories into ClawHub.";
+    const title = `${translate(getRequestLocale(), "Import from GitHub")} | ${SITE_NAME}`;
+    const description = translate(
+      getRequestLocale(),
+      "Import SKILL.md and skills.md files from your public GitHub repositories into ClawHub.",
+    );
 
     return {
       links: [
@@ -141,6 +148,8 @@ const DEV_MOCK_SKILL_NAMES = [
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function ImportGitHub() {
+  const { t, locale } = useTranslation();
+
   const { isAuthenticated, isLoading, me } = useAuthStatus();
   const { ownerHandle: requestedOwnerHandle } = useSearch({ from: "/import" });
   const listOwnedRepos = useAction(api.githubImport.listOwnedPublicGitHubRepos);
@@ -574,7 +583,7 @@ export function ImportGitHub() {
       }
       setStatus(`Published ${results.filter((item) => item.ok).length} of ${orderedDrafts.length}`);
     } catch (e) {
-      toast.error(getUserFacingConvexError(e, "Import failed"));
+      toast.error(getUserFacingConvexError(e, t("Import failed")));
       setStatus(null);
     } finally {
       setIsBusy(false);
@@ -588,8 +597,8 @@ export function ImportGitHub() {
   if (!isAuthenticated || !me) {
     return (
       <SignInPrompt
-        title="Sign in to import and publish skills"
-        description="You need to be signed in to import skills from GitHub."
+        title={t("Sign in to import and publish skills")}
+        description={t("You need to be signed in to import skills from GitHub.")}
       />
     );
   }
@@ -612,14 +621,14 @@ export function ImportGitHub() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-col gap-1.5">
                 <h1 className="font-display text-2xl font-bold text-[color:var(--ink)]">
-                  Import from GitHub
+                  {t("Import from GitHub")}
                 </h1>
                 <p className="text-sm text-[color:var(--ink-soft)]">
                   {publishSucceeded
-                    ? "Ready to share"
+                    ? t("Ready to share")
                     : isReviewing
-                      ? "Review selected skills before publishing"
-                      : "Select skills"}
+                      ? t("Review selected skills before publishing")
+                      : t("Select skills")}
                 </p>
               </div>
               <div className="w-full sm:max-w-[320px]">
@@ -651,7 +660,7 @@ export function ImportGitHub() {
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5 text-xs text-[color:var(--ink-soft)]">
                         <GitHubMark size={11} />
-                        GitHub account
+                        {t("GitHub account")}
                       </span>
                       <span className="block truncate text-sm font-medium sm:text-[15px]">
                         {accountLogin ?? me?.handle ?? me?.name ?? "GitHub"}
@@ -667,14 +676,14 @@ export function ImportGitHub() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 shrink-0 border-transparent bg-transparent text-[color:var(--ink-soft)] hover:bg-transparent hover:text-[color:var(--ink)]"
-                            aria-label="Update list"
+                            aria-label={t("Update list")}
                             onClick={() => void loadRepos({ query: repoSearch })}
                           >
                             <RefreshCw className="h-4 w-4" aria-hidden="true" />
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent side="top" align="end">
-                          Update list
+                          {t("Update list")}
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
@@ -682,16 +691,18 @@ export function ImportGitHub() {
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2 text-sm text-[color:var(--ink-soft)]">
-                    <span>{selectedRepoItems.length} selected</span>
+                    <span>
+                      {selectedRepoItems.length} {t("selected")}
+                    </span>
                     {visibleRepos.length > 0 ? (
                       <>
-                        <span aria-hidden="true">&middot;</span>
+                        <span aria-hidden="true">{t("·")}</span>
                         <button
                           type="button"
                           onClick={toggleAllVisibleRepos}
                           className="cursor-pointer font-medium text-[color:var(--ink)] hover:text-[color:var(--accent-deep)]"
                         >
-                          {allVisibleReposSelected ? "Clear selection" : "Select all"}
+                          {allVisibleReposSelected ? t("Clear selection") : t("Select all")}
                         </button>
                       </>
                     ) : null}
@@ -708,7 +719,7 @@ export function ImportGitHub() {
                     className="github-import-input min-h-[46px] pl-10 pr-10 text-sm"
                     value={repoSearch}
                     onChange={(e) => setRepoSearch(e.target.value)}
-                    placeholder="Search..."
+                    placeholder={t("Search...")}
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}
@@ -717,7 +728,7 @@ export function ImportGitHub() {
                     <button
                       type="button"
                       className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[color:var(--ink-soft)] transition-colors hover:bg-[color:var(--surface-muted)] hover:text-[color:var(--ink)]"
-                      aria-label="Clear search"
+                      aria-label={t("Clear search")}
                       onClick={() => setRepoSearch("")}
                     >
                       <CircleX className="h-4 w-4" aria-hidden="true" />
@@ -728,20 +739,20 @@ export function ImportGitHub() {
 
               {repoListError ? (
                 <div className="rounded-[var(--oc-radius-control)] border border-status-error-fg/30 bg-status-error-bg px-3 py-2 text-sm text-status-error-fg">
-                  {repoListError}
+                  {translateAccountMessage(repoListError, t)}
                 </div>
               ) : null}
 
               {error ? (
                 <div className="rounded-[var(--oc-radius-control)] border border-status-error-fg/30 bg-status-error-bg px-3 py-2 text-sm text-status-error-fg">
-                  {error}
+                  {translateAccountMessage(error, t)}
                 </div>
               ) : null}
 
               {isRepoListBusy ? (
                 <LoadingPanel
-                  label="Finding skills"
-                  description="Scanning your public GitHub repos for SKILL.md files"
+                  label={t("Finding skills")}
+                  description={t("Scanning your public GitHub repos for SKILL.md files")}
                 />
               ) : visibleRepos.length > 0 ? (
                 <>
@@ -763,8 +774,8 @@ export function ImportGitHub() {
                                 {repo.name}
                               </div>
                               <div className="truncate text-xs leading-5 text-[color:var(--ink-soft)]">
-                                {repo.repoFullName} &middot;{" "}
-                                {formatRepoDate(repo.pushedAt ?? repo.updatedAt)}
+                                {repo.repoFullName} {t("·")}{" "}
+                                {formatRepoDate(repo.pushedAt ?? repo.updatedAt, locale)}
                               </div>
                             </div>
                           </div>
@@ -793,7 +804,7 @@ export function ImportGitHub() {
                           })
                         }
                       >
-                        Load more
+                        {t("Load more")}
                       </Button>
                     ) : (
                       <span />
@@ -804,22 +815,24 @@ export function ImportGitHub() {
                       loading={isBusy}
                       onClick={() => void startReview()}
                     >
-                      Review selected
+                      {t("Review selected")}
                     </Button>
                   </div>
                 </>
               ) : repoSearch.trim() ? (
-                <p className="text-sm text-[color:var(--ink-soft)]">No matching skills.</p>
+                <p className="text-sm text-[color:var(--ink-soft)]">{t("No matching skills.")}</p>
               ) : repoListStatus ? (
-                <p className="text-sm text-[color:var(--ink-soft)]">{repoListStatus}</p>
+                <p className="text-sm text-[color:var(--ink-soft)]">
+                  {translateAccountMessage(repoListStatus, t)}
+                </p>
               ) : null}
             </section>
           ) : null}
 
           {isReviewLoading ? (
             <LoadingPanel
-              label={reviewLoadStatus ?? "Preparing import"}
-              description="Setting up your skills"
+              label={reviewLoadStatus ?? t("Preparing import")}
+              description={t("Setting up your skills")}
             />
           ) : null}
 
@@ -833,7 +846,7 @@ export function ImportGitHub() {
             <section className="flex flex-col gap-4">
               {error ? (
                 <div className="rounded-[var(--oc-radius-control)] border border-status-error-fg/30 bg-status-error-bg px-3 py-2 text-sm text-status-error-fg">
-                  {error}
+                  {translateAccountMessage(error, t)}
                 </div>
               ) : null}
 
@@ -863,19 +876,22 @@ export function ImportGitHub() {
               <Card>
                 <CardContent className="gap-4">
                   <div>
-                    <CardTitle>License</CardTitle>
+                    <CardTitle>{t("License")}</CardTitle>
                     <p className="text-sm text-[color:var(--ink-soft)]">
-                      {PLATFORM_SKILL_LICENSE} &middot; {PLATFORM_SKILL_LICENSE_NAME}
+                      {PLATFORM_SKILL_LICENSE} {t("· ")}
+                      {PLATFORM_SKILL_LICENSE_NAME}
                     </p>
                   </div>
                   <div className="space-y-1 text-sm text-[color:var(--ink-soft)]">
                     <p>
-                      All skills published on ClawHub are licensed under MIT-0. Free to use, modify,
-                      and redistribute. No attribution required.
+                      {t(
+                        "All skills published on ClawHub are licensed under MIT-0. Free to use, modify, and redistribute. No attribution required.",
+                      )}
                     </p>
                     <p>
-                      ClawHub does not support paid skills, per-skill pricing, or paywalled
-                      releases.
+                      {t(
+                        "ClawHub does not support paid skills, per-skill pricing, or paywalled releases.",
+                      )}
                     </p>
                   </div>
                   <label className="flex cursor-pointer items-center gap-3 rounded-[var(--radius-sm)] border border-[color:var(--line)] bg-[linear-gradient(90deg,var(--surface-muted)_0%,var(--surface-muted)_68%,color-mix(in_srgb,var(--accent)_10%,var(--surface-muted))_100%)] p-3 text-sm">
@@ -887,9 +903,9 @@ export function ImportGitHub() {
                       disabled={isBusy}
                     />
                     <span>
-                      I have the rights to publish{" "}
-                      {orderedDrafts.length === 1 ? "this skill" : "these skills"} under{" "}
-                      {PLATFORM_SKILL_LICENSE}.
+                      {t("I have the rights to publish")}{" "}
+                      {orderedDrafts.length === 1 ? t("this skill") : t("these skills")}{" "}
+                      {t("under")} {PLATFORM_SKILL_LICENSE}.
                     </span>
                   </label>
                 </CardContent>
@@ -904,7 +920,7 @@ export function ImportGitHub() {
                       : "text-[color:var(--ink-soft)]",
                   ].join(" ")}
                 >
-                  {publishStatus.message}
+                  {translateAccountMessage(publishStatus.message, t)}
                 </div>
                 <Button
                   variant="primary"
@@ -913,7 +929,7 @@ export function ImportGitHub() {
                   onClick={() => void publishReviewed()}
                 >
                   {!canPublish && !isBusy ? <Lock className="h-4 w-4" aria-hidden="true" /> : null}
-                  Publish selected
+                  {t("Publish selected")}
                 </Button>
               </div>
 
@@ -935,6 +951,8 @@ function PublishedImportSuccess({
   ownerHandle?: string | null;
   results: PublishResultRow[];
 }) {
+  const { t } = useTranslation();
+
   const [copiedAllLinks, setCopiedAllLinks] = useState(false);
   const successfulResults = results.filter((result) => result.ok && result.slug);
   const draftByKey = new Map(drafts.map((draft) => [getRepoKey(draft.repo), draft]));
@@ -952,9 +970,9 @@ function PublishedImportSuccess({
     if (copied) {
       setCopiedAllLinks(true);
       window.setTimeout(() => setCopiedAllLinks(false), 1800);
-      toast.success("Links copied");
+      toast.success(t("Links copied"));
     } else {
-      toast.error("Could not copy links");
+      toast.error(t("Could not copy links"));
     }
   };
 
@@ -967,11 +985,12 @@ function PublishedImportSuccess({
           </div>
           <div className="min-w-0">
             <h2 className="font-display text-2xl font-bold text-[color:var(--ink)]">
-              They're alive! <span aria-hidden="true">🦞</span>
+              {t("They're alive! ")}
+              <span aria-hidden="true">🦞</span>
             </h2>
             <p className="mt-1 text-sm text-[color:var(--ink-soft)]">
-              {publishedItems.length} {publishedItems.length === 1 ? "skill" : "skills"} imported
-              and ready to share.
+              {publishedItems.length} {publishedItems.length === 1 ? t("skill") : t("skills")}{" "}
+              {t("imported and ready to share.")}
             </p>
           </div>
         </div>
@@ -981,7 +1000,7 @@ function PublishedImportSuccess({
           ) : (
             <Copy className="h-4 w-4" aria-hidden="true" />
           )}
-          {copiedAllLinks ? "Copied" : "Copy links"}
+          {copiedAllLinks ? t("Copied") : t("Copy links")}
         </Button>
       </div>
 
@@ -1008,17 +1027,22 @@ function PublishedImportSuccess({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Copy ${item.name} link`}
+                  aria-label={t("Copy {{value1}} link", { value1: item.name })}
                   onClick={() => {
                     void copyText(item.url).then((copied) => {
-                      if (copied) toast.success("Link copied");
-                      else toast.error("Could not copy link");
+                      if (copied) toast.success(t("Link copied"));
+                      else toast.error(t("Could not copy link"));
                     });
                   }}
                 >
                   <Copy className="h-4 w-4" aria-hidden="true" />
                 </Button>
-                <Button asChild variant="ghost" size="icon-sm" aria-label={`View ${item.name}`}>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("View {{value1}}", { value1: item.name })}
+                >
                   <a href={item.href}>
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
                   </a>
@@ -1038,10 +1062,10 @@ function PublishedImportSuccess({
         >
           <span className="flex min-w-0 items-center gap-3">
             <DiscordIcon className="h-4 w-4 shrink-0" />
-            <span>Share on Discord</span>
-            <span className="text-[color:var(--ink-soft)]">&middot;</span>
+            <span>{t("Share on Discord")}</span>
+            <span className="text-[color:var(--ink-soft)]">{t("·")}</span>
             <span className="truncate text-[color:var(--ink-soft)]">
-              #skills / Friends of the Crustacean 🦞🤝
+              {t("#skills / Friends of the Crustacean 🦞🤝")}
             </span>
           </span>
           <ExternalLink
@@ -1057,7 +1081,7 @@ function PublishedImportSuccess({
         >
           <span className="flex min-w-0 items-center gap-3">
             <XIcon className="h-4 w-4 shrink-0" />
-            <span>Share on Twitter</span>
+            <span>{t("Share on Twitter")}</span>
           </span>
           <ExternalLink
             className="h-4 w-4 shrink-0 text-[color:var(--ink-soft)]"
@@ -1070,6 +1094,8 @@ function PublishedImportSuccess({
 }
 
 function PublishResultList({ results }: { results: PublishResultRow[] }) {
+  const { t } = useTranslation();
+
   return (
     <div className="github-import-publish-results overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--line)] bg-[color:var(--surface)]">
       {results.map((result) => {
@@ -1099,7 +1125,9 @@ function PublishResultList({ results }: { results: PublishResultRow[] }) {
                   result.ok ? "text-[color:var(--ink-soft)]" : "text-status-error-fg",
                 ].join(" ")}
               >
-                {result.ok ? "Published." : normalizePublishResultMessage(result.message)}
+                {result.ok
+                  ? t("Published.")
+                  : translateAccountMessage(normalizePublishResultMessage(result.message), t)}
               </p>
             </div>
           </div>
@@ -1120,6 +1148,7 @@ function ImportStepper({
   onReview?: () => void;
   onPublish?: () => void;
 }) {
+  const { t } = useTranslation();
   const stepClass = (id: 1 | 2 | 3, isEnabled: boolean) =>
     [
       "inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 transition-colors",
@@ -1146,7 +1175,7 @@ function ImportStepper({
       aria-current={current === id ? "step" : undefined}
     >
       {icon}
-      {label}
+      {t(label)}
     </button>
   );
   return (
@@ -1203,6 +1232,8 @@ function ReviewSkillCard({
   onToggleFile: (path: string) => void;
   onApplyFileSelection: (mode: "skill" | "all") => void;
 }) {
+  const { t } = useTranslation();
+
   const selectedCount = Object.values(draft.selected).filter(Boolean).length;
   const selectedBytes = draft.preview.files.reduce(
     (sum, file) => sum + (draft.selected[file.path] ? file.size : 0),
@@ -1254,7 +1285,8 @@ function ReviewSkillCard({
                 </span>
                 <span className="text-[color:var(--ink-soft)]">
                   {" "}
-                  &middot; {draft.preview.candidate.path || "repo root"}
+                  {t("· ")}
+                  {draft.preview.candidate.path || t("repo root")}
                 </span>
               </div>
             </div>
@@ -1264,7 +1296,7 @@ function ReviewSkillCard({
             onClick={onToggleExpanded}
             className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[color:var(--ink-soft)] hover:text-[color:var(--ink)]"
           >
-            {selectedCount} {selectedCount === 1 ? "file" : "files"} selected
+            {selectedCount} {selectedCount === 1 ? t("file") : t("files")} {t("selected")}
             <ChevronDown
               className={["h-3.5 w-3.5 transition-transform", isExpanded ? "rotate-180" : ""].join(
                 " ",
@@ -1280,7 +1312,7 @@ function ReviewSkillCard({
               htmlFor={`${fieldIdPrefix}-display`}
               className="text-xs font-semibold uppercase tracking-[0.14em] text-[color:var(--label-fg)]"
             >
-              Display name
+              {t("Display name")}
             </Label>
             <Input
               id={`${fieldIdPrefix}-display`}
@@ -1288,7 +1320,7 @@ function ReviewSkillCard({
               value={draft.displayName}
               onChange={(event) => onChangeDraft({ displayName: event.target.value })}
               disabled={isBusy}
-              placeholder="Display name"
+              placeholder={t("Display name")}
             />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -1296,7 +1328,7 @@ function ReviewSkillCard({
               htmlFor={`${fieldIdPrefix}-slug`}
               className="text-xs font-semibold uppercase tracking-[0.14em] text-[color:var(--label-fg)]"
             >
-              Slug
+              {t("Slug")}
             </Label>
             <div className="relative">
               <Input
@@ -1311,23 +1343,23 @@ function ReviewSkillCard({
                 autoCorrect="off"
                 spellCheck={false}
                 disabled={isBusy}
-                placeholder="slug"
+                placeholder={t("slug")}
               />
               {isSlugPending ? (
                 <span
-                  aria-label="Checking slug availability"
+                  aria-label={t("Checking slug availability")}
                   className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-current/20 border-t-current text-[color:var(--ink-soft)]"
                 />
               ) : null}
               {showSlugAvailableIcon ? (
                 <Check
-                  aria-label="Slug available"
+                  aria-label={t("Slug available")}
                   className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-status-success-fg"
                 />
               ) : null}
               {showSlugUnavailableIcon ? (
                 <CircleX
-                  aria-label="Slug unavailable"
+                  aria-label={t("Slug unavailable")}
                   className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-status-error-fg"
                 />
               ) : null}
@@ -1350,12 +1382,12 @@ function ReviewSkillCard({
 
         {issues.length > 0 ? (
           <div className="rounded-[var(--oc-radius-control)] border border-status-error-fg/30 bg-status-error-bg px-3 py-2 text-sm text-status-error-fg">
-            {issues[0]}
+            {translateAccountMessage(issues[0]!, t)}
             {slugCollision?.url ? (
               <>
                 {" "}
                 <a href={slugCollision.url} className="underline">
-                  View existing
+                  {t("View existing")}
                 </a>
               </>
             ) : null}
@@ -1366,9 +1398,10 @@ function ReviewSkillCard({
           <div className="flex flex-col gap-3 border-t border-[color:var(--line)] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-sm font-semibold text-[color:var(--ink)]">Files</div>
+                <div className="text-sm font-semibold text-[color:var(--ink)]">{t("Files")}</div>
                 <div className="text-xs text-[color:var(--ink-soft)]">
-                  {selectedCount} selected &middot; {formatBytes(selectedBytes)}
+                  {selectedCount} {t("selected · ")}
+                  {formatBytes(selectedBytes)}
                 </div>
               </div>
               {hasOptionalFiles ? (
@@ -1380,7 +1413,7 @@ function ReviewSkillCard({
                     onApplyFileSelection(fileSelectionMode === "skill" ? "all" : "skill")
                   }
                 >
-                  {fileSelectionMode === "skill" ? "Select all" : "Select only SKILL.md"}
+                  {fileSelectionMode === "skill" ? t("Select all") : t("Select only SKILL.md")}
                 </Button>
               ) : null}
             </div>
@@ -1483,7 +1516,11 @@ function getDraftIssues({
   return issues;
 }
 
-function formatRepoDate(value: string | null | undefined) {
+function formatRepoDate(value: string | null | undefined, locale: "en" | "zh-CN" = "en") {
+  if (locale === "zh-CN") {
+    const timestamp = value ? Date.parse(value) : NaN;
+    return Number.isFinite(timestamp) ? timeAgo(timestamp, locale) : "近期无活动";
+  }
   if (!value) return "No recent activity";
   const timestamp = Date.parse(value);
   if (!Number.isFinite(timestamp)) return "No recent activity";
@@ -1583,6 +1620,8 @@ function nextNumericSlug(value: string, used: Set<string>) {
 }
 
 function DiscordIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
+  const { t } = useTranslation();
+
   return (
     <svg
       role="img"
@@ -1591,7 +1630,7 @@ function DiscordIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
       className={className}
       {...props}
     >
-      <title>Discord</title>
+      <title>{t("Discord")}</title>
       <path
         fill="currentColor"
         d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import { useTranslation } from "../../i18n";
 import { addSearchParams } from "../../lib/addRoutes";
 import { Button } from "../ui/button";
 import { DashboardPublisherSelect } from "./DashboardPublisherSelect";
@@ -18,6 +19,8 @@ export function DashboardHeader({
   onPublisherChange,
   ownerHandle,
 }: DashboardHeaderProps) {
+  const { t } = useTranslation();
+
   const showPublisherSelector = publishers.length > 1;
 
   return (
@@ -25,7 +28,7 @@ export function DashboardHeader({
       <div className="browse-page-header-main dashboard-page-header-main">
         <div className="dashboard-header-top">
           <div className="dashboard-header-intro">
-            <h1 className="browse-title">Dashboard</h1>
+            <h1 className="browse-title">{t("Dashboard")}</h1>
           </div>
           {showPublisherSelector ? (
             <div className="dashboard-header-publisher-center">
@@ -42,7 +45,7 @@ export function DashboardHeader({
             <Button asChild size="sm">
               <Link to="/add" search={addSearchParams({ ownerHandle })}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                Add skill or plugin
+                {t("Add skill or plugin")}
               </Link>
             </Button>
           </div>

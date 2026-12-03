@@ -14,6 +14,7 @@ import {
 import { PluginListItem } from "../../components/PluginListItem";
 import { BrowseResultsSkeleton } from "../../components/skeletons/BrowseResultsSkeleton";
 import { Button } from "../../components/ui/button";
+import { useTranslation } from "../../i18n";
 import { analyticsSearchFilter } from "../../lib/analyticsEvents";
 import { emitPublicSearchSubmission } from "../../lib/analyticsEvents";
 import { formatBrowseCount } from "../../lib/browseCount";
@@ -301,15 +302,17 @@ export const Route = createFileRoute("/plugins/")({
 });
 
 function PluginsIndexPending() {
+  const { t } = useTranslation();
+
   return (
     <main className="browse-page browse-page-borderless-header plugins-browse-page catalog-browse-page">
       <div className="browse-page-header">
-        <h1 className="browse-title">Plugins</h1>
+        <h1 className="browse-title">{t("Plugins")}</h1>
       </div>
       <BrowseControls>
         <BrowseSearchInput
-          label="plugin search"
-          placeholder="Search plugins..."
+          label={t("plugin search")}
+          placeholder={t("Search plugins...")}
           value=""
           onChange={() => {}}
           onClear={() => {}}
@@ -324,7 +327,7 @@ function PluginsIndexPending() {
       </BrowseControls>
       <div className="browse-layout browse-layout-with-sidebar">
         <BrowseCategorySidebar
-          ariaLabel="Plugin categories"
+          ariaLabel={t("Plugin categories")}
           categories={PLUGIN_CATEGORIES}
           value={undefined}
           onChange={() => {}}
@@ -339,6 +342,8 @@ function PluginsIndexPending() {
 }
 
 function PluginsIndex() {
+  const { t, locale } = useTranslation();
+
   const routeSearch = Route.useSearch();
   const navigate = Route.useNavigate();
   const { search, activeTopic } = useBrowseTopicSearch(routeSearch, navigate);
@@ -386,7 +391,8 @@ function PluginsIndex() {
   const { totalPluginsCount } = useQueries(totalCountQueries);
   const totalCount =
     catalogData.totalCount ?? (typeof totalPluginsCount === "number" ? totalPluginsCount : null);
-  const formattedCount = !hasActiveFilters && !search.cursor ? formatBrowseCount(totalCount) : null;
+  const formattedCount =
+    !hasActiveFilters && !search.cursor ? formatBrowseCount(totalCount, locale) : null;
 
   useEffect(() => {
     if (initialLoaderData) {
@@ -566,7 +572,7 @@ function PluginsIndex() {
       <div className="browse-page-header">
         <div className="browse-page-header-main">
           <h1 className="browse-title">
-            Plugins
+            {t("Plugins")}
             {formattedCount ? (
               <>
                 {" "}
@@ -580,8 +586,8 @@ function PluginsIndex() {
         <BrowseSearchInput
           inputRef={searchInputRef}
           focusShortcut
-          label="plugin search"
-          placeholder="Search plugins..."
+          label={t("plugin search")}
+          placeholder={t("Search plugins...")}
           value={query}
           onChange={handleQueryChange}
           onClear={handleClearSearch}
@@ -602,7 +608,7 @@ function PluginsIndex() {
       </BrowseControls>
       <div className="browse-layout browse-layout-with-sidebar">
         <BrowseCategorySidebar
-          ariaLabel="Plugin categories"
+          ariaLabel={t("Plugin categories")}
           categories={PLUGIN_CATEGORIES}
           value={activeCategory}
           onChange={handleCategoryChange}
@@ -613,28 +619,33 @@ function PluginsIndex() {
           ) : apiError ? (
             <div className="empty-state">
               <PackageSearch size={22} className="empty-state-icon" aria-hidden="true" />
-              <p className="empty-state-title">Unable to load plugins</p>
+              <p className="empty-state-title">{t("Unable to load plugins")}</p>
               <p className="empty-state-body">
-                The plugin catalog is temporarily unavailable. Please try again later.
+                {t("The plugin catalog is temporarily unavailable. Please try again later.")}
               </p>
             </div>
           ) : rateLimited ? (
             <div className="empty-state">
               <PackageSearch size={22} className="empty-state-icon" aria-hidden="true" />
-              <p className="empty-state-title">Plugin catalog is temporarily unavailable</p>
-              <p className="empty-state-body">Try again {formatRetryDelay(retryAfterSeconds)}.</p>
+              <p className="empty-state-title">{t("Plugin catalog is temporarily unavailable")}</p>
+              <p className="empty-state-body">
+                {t("Try again") + " "}
+                {formatRetryDelay(retryAfterSeconds, locale)}.
+              </p>
             </div>
           ) : visibleItems.length === 0 ? (
             <div className="empty-state">
-              <p className="empty-state-title">No plugins found</p>
-              <p className="empty-state-body">Try a different search term or remove filters.</p>
+              <p className="empty-state-title">{t("No plugins found")}</p>
+              <p className="empty-state-body">
+                {t("Try a different search term or remove filters.")}
+              </p>
               <Button asChild size="sm" className="mt-4">
                 <Link
                   to="/add"
                   search={{ kind: "plugin", ownerHandle: undefined, method: undefined }}
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
-                  Add a plugin
+                  {t("Add a plugin")}
                 </Link>
               </Button>
             </div>
@@ -651,7 +662,7 @@ function PluginsIndex() {
           {!isLoading && !hasQuery && (nextCursor || isLoadingMore) ? (
             <div ref={loadMoreRef} className="mt-5 flex justify-center">
               <Button variant="primary" type="button" onClick={loadMore} disabled={isLoadingMore}>
-                {isLoadingMore ? "Loading..." : "Load more"}
+                {isLoadingMore ? t("Loading...") : t("Load more")}
               </Button>
             </div>
           ) : null}

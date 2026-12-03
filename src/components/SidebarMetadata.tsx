@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "../i18n";
 import { cn } from "../lib/utils";
 
 type SidebarMetadataItem = {
@@ -24,6 +25,7 @@ function getSidebarMetadataItemKey(item: SidebarMetadataItem, fallback: string) 
 }
 
 function SidebarMetadataRow({ item }: { item: SidebarMetadataItem }) {
+  const { t } = useTranslation();
   if (item.value === null || item.value === undefined || item.value === "") return null;
   return (
     <div
@@ -33,7 +35,9 @@ function SidebarMetadataRow({ item }: { item: SidebarMetadataItem }) {
         item.inline && "sidebar-metadata-row-inline",
       )}
     >
-      <dt className="sidebar-metadata-label">{item.label}</dt>
+      <dt className="sidebar-metadata-label">
+        {typeof item.label === "string" ? t(item.label) : item.label}
+      </dt>
       <dd className="sidebar-metadata-value">{item.value}</dd>
     </div>
   );
@@ -50,6 +54,7 @@ export function SidebarMetadata({
   className?: string;
   density?: "default" | "compact";
 }) {
+  const { t } = useTranslation();
   return (
     <dl
       className={cn(
@@ -57,7 +62,7 @@ export function SidebarMetadata({
         density === "compact" && "sidebar-metadata-compact",
         className,
       )}
-      aria-label={ariaLabel}
+      aria-label={t(ariaLabel)}
     >
       {blocks.map((block, index) =>
         isGridBlock(block) ? (

@@ -3,6 +3,7 @@ import { History } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Doc } from "../../convex/_generated/dataModel";
+import { useTranslation } from "../i18n";
 import { skillTabFromHash } from "../lib/skillDetailTabs";
 import { SkillVersionsPanel } from "./SkillVersionsPanel";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./ui/dialog";
@@ -12,6 +13,8 @@ type HistoryProps = Omit<ComponentProps<typeof SkillVersionsPanel>, "versions"> 
 };
 
 export function SkillVersionHistory({ displayName, ...props }: HistoryProps) {
+  const { t } = useTranslation();
+
   const [open, setOpen] = useState(false);
   const previousHash = useRef("");
   useEffect(() => {
@@ -46,11 +49,11 @@ export function SkillVersionHistory({ displayName, ...props }: HistoryProps) {
       <DialogTrigger asChild>
         <button type="button" className="skill-sidebar-action-link">
           <History size={14} aria-hidden="true" />
-          Version history
+          {t("Version history")}
         </button>
       </DialogTrigger>
       <DialogContent className="skill-version-history-dialog">
-        <DialogTitle>Version history</DialogTitle>
+        <DialogTitle>{t("Version history")}</DialogTitle>
         <DialogDescription>{displayName}</DialogDescription>
         <SkillVersionsPanel {...props} versions={versions} />
       </DialogContent>

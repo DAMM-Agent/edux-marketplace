@@ -22,8 +22,8 @@ import {
 
 const loadSkillDetailRouteData = createSkillRouteLoader("/$owner/skills/$slug");
 
-function skillDetailRouteHead({ params, loaderData }: SkillRouteHeadArgs) {
-  const meta = buildSkillRouteMeta({ params, loaderData });
+function skillDetailRouteHead({ params, loaderData, locale = "en" }: SkillRouteHeadArgs) {
+  const meta = buildSkillRouteMeta({ params, loaderData, locale });
   return {
     links: [
       {
@@ -117,7 +117,8 @@ export const Route = createFileRoute("/$owner/skills/$slug")({
     if (!isOwnerRouteHandleOrIdSegment(params.owner)) throw notFound();
   },
   loader: async ({ params }) => loadSkillDetailRouteData(params),
-  head: ({ params, loaderData }) => skillDetailRouteHead({ params, loaderData }),
+  head: ({ params, loaderData, match }) =>
+    skillDetailRouteHead({ params, loaderData, locale: match?.context?.locale ?? "en" }),
   component: OwnerSkill,
 });
 

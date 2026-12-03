@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "../../i18n";
 import { GitHubIcon as GitHubLogo } from "../BrandIcons";
 
 const DASHBOARD_IMPORT_BANNER_DISMISSED_KEY = "clawhub.dashboard.importBannerDismissed";
@@ -9,6 +10,8 @@ type DashboardImportBannerProps = {
 };
 
 export function DashboardImportBanner({ ownerHandle }: DashboardImportBannerProps) {
+  const { t } = useTranslation();
+
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
@@ -27,12 +30,12 @@ export function DashboardImportBanner({ ownerHandle }: DashboardImportBannerProp
       <div className="dashboard-import-banner-text">
         <div className="dashboard-import-banner-heading">
           <h2 id="dashboard-import-banner-title" className="dashboard-import-banner-title">
-            Import from GitHub
+            {t("Import from GitHub")}
           </h2>
-          <span className="dashboard-import-banner-badge">New</span>
+          <span className="dashboard-import-banner-badge">{t("New")}</span>
         </div>
         <p className="dashboard-import-banner-copy">
-          Import skills directly from your GitHub repositories.
+          {t("Import skills directly from your GitHub repositories.")}
         </p>
       </div>
       <div className="dashboard-import-banner-art-wrap">
@@ -51,15 +54,15 @@ export function DashboardImportBanner({ ownerHandle }: DashboardImportBannerProp
           className="dashboard-import-banner-action"
         >
           <GitHubLogo className="h-4 w-4" />
-          Import skills
+          {t("Import skills")}
         </Link>
         <button
           type="button"
           className="dashboard-import-banner-dismiss"
-          aria-label="Dismiss GitHub import banner"
+          aria-label={t("Dismiss GitHub import banner")}
           onClick={dismiss}
         >
-          <span>Dismiss</span>
+          <span>{t("Dismiss")}</span>
         </button>
       </div>
     </section>

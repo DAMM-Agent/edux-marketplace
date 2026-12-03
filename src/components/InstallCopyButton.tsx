@@ -1,5 +1,6 @@
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "../i18n";
 import { copyInstallText } from "../lib/copyInstallText";
 import { cn } from "../lib/utils";
 import { Button } from "./ui/button";
@@ -30,6 +31,7 @@ export function InstallCopyButton({
   size?: "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg";
   analyticsMethod?: "cli" | "skills" | "prompt" | "link";
 }) {
+  const { t } = useTranslation();
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const resetTimeoutRef = useRef<number | null>(null);
 
@@ -62,8 +64,8 @@ export function InstallCopyButton({
       size={size}
       variant={variant}
       className={cn("skill-install-copy-button", className)}
-      aria-label={ariaLabel ?? label}
-      title={tooltip ? undefined : title}
+      aria-label={t(ariaLabel ?? label)}
+      title={tooltip || !title ? undefined : t(title)}
       data-copy-state={copyState}
       onClick={() => {
         void copyInstallText(text, analyticsMethod).then((copied) => {
@@ -77,7 +79,7 @@ export function InstallCopyButton({
       ) : (
         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
       )}
-      {showLabel ? <span aria-live="polite">{buttonLabel}</span> : null}
+      {showLabel ? <span aria-live="polite">{t(buttonLabel)}</span> : null}
     </Button>
   );
 
@@ -90,7 +92,7 @@ export function InstallCopyButton({
       <Tooltip>
         <TooltipTrigger asChild>{button}</TooltipTrigger>
         <TooltipContent side="top" align="end">
-          {tooltip}
+          {t(tooltip)}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

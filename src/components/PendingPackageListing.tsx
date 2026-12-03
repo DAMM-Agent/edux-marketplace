@@ -4,6 +4,7 @@ import type { FunctionArgs, FunctionReturnType } from "convex/server";
 import { Clock3 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
+import { useTranslation } from "../i18n";
 import { presentationTitle } from "../lib/presentationTitle";
 import { ClientOnly } from "./ClientOnly";
 import { EmptyState } from "./EmptyState";
@@ -43,6 +44,8 @@ export function PendingPackageListing(props: Props) {
 }
 
 function ViewerPendingListing(props: Props) {
+  const { t } = useTranslation();
+
   const { owner, slug, routeKind } = props.target;
   const { isAuthenticated, isLoading } = useConvexAuth();
   const queries = useMemo((): RequestForQueries => {
@@ -89,8 +92,8 @@ function ViewerPendingListing(props: Props) {
       <main className="py-10">
         <Container size="narrow">
           <EmptyState
-            title="Could not load this listing"
-            description="The registry could not return the listing. Please try again."
+            title={t("Could not load this listing")}
+            description={t("The registry could not return the listing. Please try again.")}
             action={{ label: "Try again", onClick: () => window.location.reload() }}
           />
         </Container>
@@ -107,16 +110,22 @@ function ReviewNotice({
   listing: Listing;
   routeKind: Target["routeKind"];
 }) {
+  const { t } = useTranslation();
+
   return (
     <Alert role="status" className="pending-package-notice" variant="warn">
       <Clock3 size={16} aria-hidden="true" />
       <div className="min-w-0 text-ink [overflow-wrap:anywhere]">
-        <p className="m-0 font-semibold">Version {listing.version} is under review</p>
+        <p className="m-0 font-semibold">
+          {t("Version") + " "}
+          {listing.version} {" " + t("is under review")}
+        </p>
         <AlertDescription className="mt-1 text-ink-soft leading-snug">
-          Only the publisher and ClawHub staff can see this release. Once it’s published, anyone can
-          view and install it.
+          {t(
+            "Only the publisher and ClawHub staff can see this release. Once it’s published, anyone can view and install it.",
+          )}
           {routeKind === "template" && listing.isAuditEmailRecipient
-            ? " We’ll email you the result when the audit is complete."
+            ? " " + t("We’ll email you the result when the audit is complete.")
             : null}
         </AlertDescription>
       </div>
@@ -131,6 +140,8 @@ function PreviewShell({
   listing: Listing;
   routeKind: Target["routeKind"];
 }) {
+  const { t } = useTranslation();
+
   const isTemplate = routeKind === "template";
   return (
     <main
@@ -173,7 +184,7 @@ function PreviewShell({
               routeKind={routeKind}
               renderPanel={() => (
                 <p className="m-0 text-sm leading-relaxed text-ink-soft">
-                  Release contents will be available after publication.
+                  {t("Release contents will be available after publication.")}
                 </p>
               )}
             />

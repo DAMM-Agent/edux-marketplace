@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ShieldX } from "lucide-react";
 import { Button } from "../components/ui/button";
+import { useTranslation } from "../i18n";
 import { ACCOUNT_APPEAL_URL } from "../lib/authErrorMessage";
 
 export const Route = createFileRoute("/account-banned")({
@@ -8,6 +9,8 @@ export const Route = createFileRoute("/account-banned")({
 });
 
 export function AccountBannedPage() {
+  const { t } = useTranslation();
+
   return (
     <main className="relative mx-auto flex min-h-[430px] w-full flex-col overflow-hidden px-4 pb-12 pt-20 sm:px-6 sm:pt-24 lg:px-6">
       <div
@@ -27,18 +30,19 @@ export function AccountBannedPage() {
           <ShieldX size={22} />
         </span>
         <h1 className="font-display text-2xl font-black leading-tight text-[color:var(--ink)] sm:text-4xl">
-          Your ClawHub account has been banned
+          {t("Your ClawHub account has been banned")}
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-7 text-[color:var(--ink-soft)]">
-          This account cannot sign in to ClawHub.
+          {t("This account cannot sign in to ClawHub.")}
         </p>
         <p className="mt-2 max-w-2xl text-base leading-7 text-[color:var(--ink-soft)]">
-          Check your email for details about this ban. If you believe this was a mistake, you can
-          open an appeal.
+          {t(
+            "Check your email for details about this ban. If you believe this was a mistake, you can open an appeal.",
+          )}
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Button asChild variant="primary">
-            <a href={ACCOUNT_APPEAL_URL}>Open an appeal</a>
+            <a href={ACCOUNT_APPEAL_URL}>{t("Open an appeal")}</a>
           </Button>
         </div>
       </section>

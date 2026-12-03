@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Download } from "lucide-react";
+import { useTranslation } from "../i18n";
 import { hasOfficialBadge, isSkillOfficial } from "../lib/badges";
 import type { HomeSkillListingEntry } from "../lib/homeListingData";
 import { formatCompactStat } from "../lib/numberFormat";
@@ -17,8 +18,10 @@ export function SkillListingSkeleton({
   count?: number;
   showDownloads?: boolean;
 }) {
+  const { t } = useTranslation();
+
   return (
-    <div role="status" aria-label="Loading results">
+    <div role="status" aria-label={t("Loading results")}>
       {Array.from({ length: count }, (_, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholder count
         <div key={index} className="home-v2-listing-row skill-listing-row">
@@ -37,6 +40,8 @@ export function SkillListingRow({
   entry: HomeSkillListingEntry;
   showDownloads?: boolean;
 }) {
+  const { t, locale } = useTranslation();
+
   const item = "external" in entry ? entry.external : "trending" in entry ? entry.trending : null;
   const isSkillsSh = item?.source === "skills-sh";
   const native = "skill" in entry ? entry : null;
@@ -91,14 +96,14 @@ export function SkillListingRow({
                   skills.sh
                 </Badge>
               </TooltipTrigger>
-              <TooltipContent>Synced from skills.sh</TooltipContent>
+              <TooltipContent>{t("Synced from skills.sh")}</TooltipContent>
             </Tooltip>
           ) : null}
           {showDownloads ? (
             <span title={metricLabel}>
               <Download size={14} aria-hidden="true" />
               <span className="sr-only">{metricLabel}: </span>
-              {typeof downloads === "number" ? formatCompactStat(downloads) : "—"}
+              {typeof downloads === "number" ? formatCompactStat(downloads, locale) : "—"}
             </span>
           ) : null}
         </div>

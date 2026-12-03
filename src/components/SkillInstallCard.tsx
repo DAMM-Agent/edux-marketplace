@@ -1,5 +1,6 @@
 import type { ClawdisSkillMetadata } from "clawhub-schema";
 import type { ReactNode } from "react";
+import { useTranslation } from "../i18n";
 import type { SkillInstallTabId } from "../lib/skillDetailTabs";
 import { formatInstallCommand, formatInstallLabel } from "./skillDetailUtils";
 
@@ -26,13 +27,17 @@ function uniqueValues(values: string[] | undefined) {
 }
 
 function RequirementHeader({ title }: { title: string }) {
-  return <h3 className="requirements-panel-title">{title}</h3>;
+  const { t } = useTranslation();
+
+  return <h3 className="requirements-panel-title">{t(title)}</h3>;
 }
 
 function RequirementSection({ title, children }: { title: string; children: ReactNode }) {
+  const { t } = useTranslation();
+
   return (
     <section className="requirements-section">
-      <h4>{title}</h4>
+      <h4>{t(title)}</h4>
       {children}
     </section>
   );
@@ -51,11 +56,13 @@ function TokenList({ items }: { items: string[] }) {
 }
 
 function AlternativeTokenList({ items }: { items: string[] }) {
+  const { t } = useTranslation();
+
   return (
     <div className="requirements-token-list requirements-token-list-alternatives">
       {items.map((item, index) => (
         <span key={item} className="requirements-token-group">
-          {index > 0 ? <span className="requirements-token-separator">or</span> : null}
+          {index > 0 ? <span className="requirements-token-separator">{t("or")}</span> : null}
           <span className="requirements-token">{item}</span>
         </span>
       ))}
@@ -114,6 +121,8 @@ function buildEnvironmentRows({
 }
 
 function EnvironmentRows({ rows }: { rows: EnvironmentRow[] }) {
+  const { t } = useTranslation();
+
   return (
     <div className="requirements-env-list">
       {rows.map((row) => (
@@ -123,11 +132,11 @@ function EnvironmentRows({ rows }: { rows: EnvironmentRow[] }) {
             <span
               className={`requirements-badge requirements-badge-${row.status.replace(" ", "-")}`}
             >
-              {row.status}
+              {t(row.status)}
             </span>
             {row.isPrimary ? (
               <span className="requirements-badge requirements-badge-primary">
-                primary credential
+                {t("primary credential")}
               </span>
             ) : null}
           </div>
@@ -145,6 +154,8 @@ function RuntimeRequirementsPanel({
   clawdis: ClawdisSkillMetadata;
   osLabels: string[];
 }) {
+  const { t } = useTranslation();
+
   const requirements = clawdis.requires;
   const requiredBins = uniqueValues(requirements?.bins);
   const alternativeBins = uniqueValues(requirements?.anyBins);
@@ -161,34 +172,36 @@ function RuntimeRequirementsPanel({
 
   return (
     <>
-      <RequirementHeader title="Requirements" />
+      <RequirementHeader title={t("Requirements")} />
       {osLabels.length ? (
-        <RequirementSection title="Platform">
+        <RequirementSection title={t("Platform")}>
           <TokenList items={osLabels} />
         </RequirementSection>
       ) : null}
       {hasBothToolGroups ? (
-        <RequirementSection title="Tools">
+        <RequirementSection title={t("Tools")}>
           <div className="requirements-subsection">
-            <h5>All required</h5>
+            <h5>{t("All required")}</h5>
             <TokenList items={requiredBins} />
           </div>
           <div className="requirements-subsection">
-            <h5>At least one required</h5>
+            <h5>{t("At least one required")}</h5>
             <AlternativeTokenList items={alternativeBins} />
           </div>
         </RequirementSection>
       ) : hasRequiredBins ? (
-        <RequirementSection title={requiredBins.length === 1 ? "Required tool" : "Required tools"}>
+        <RequirementSection
+          title={requiredBins.length === 1 ? t("Required tool") : t("Required tools")}
+        >
           <TokenList items={requiredBins} />
         </RequirementSection>
       ) : hasAlternativeBins ? (
-        <RequirementSection title="At least one required">
+        <RequirementSection title={t("At least one required")}>
           <AlternativeTokenList items={alternativeBins} />
         </RequirementSection>
       ) : null}
       {configPaths.length ? (
-        <RequirementSection title="Configuration">
+        <RequirementSection title={t("Configuration")}>
           <div className="requirements-path-list">
             {configPaths.map((path) => (
               <code key={path} className="requirements-path-token">
@@ -208,16 +221,18 @@ function RuntimeRequirementsPanel({
 }
 
 function InstallSpecSection({ spec, index }: { spec: SkillInstallSpec; index: number }) {
+  const { t } = useTranslation();
+
   const command = formatInstallCommand(spec);
   const bins = uniqueValues(spec.bins);
   const title = spec.label ?? formatInstallLabel(spec);
 
   return (
-    <RequirementSection title={title}>
+    <RequirementSection title={t(title)}>
       <div className="requirements-install-row">
         {command ? (
           <div className="requirements-subsection">
-            <h5>Command</h5>
+            <h5>{t("Command")}</h5>
             <pre className="requirements-code-block">
               <code>{command}</code>
             </pre>
@@ -225,12 +240,15 @@ function InstallSpecSection({ spec, index }: { spec: SkillInstallSpec; index: nu
         ) : null}
         {bins.length ? (
           <div className="requirements-subsection">
-            <h5>{bins.length === 1 ? "Binary" : "Binaries"}</h5>
+            <h5>{bins.length === 1 ? t("Binary") : t("Binaries")}</h5>
             <TokenList items={bins} />
           </div>
         ) : null}
         {!command && !bins.length ? (
-          <p className="requirements-muted">Install declaration {index + 1}</p>
+          <p className="requirements-muted">
+            {t("Install declaration") + " "}
+            {index + 1}
+          </p>
         ) : null}
       </div>
     </RequirementSection>
@@ -238,6 +256,8 @@ function InstallSpecSection({ spec, index }: { spec: SkillInstallSpec; index: nu
 }
 
 function DependencySection({ dependency }: { dependency: DependencyDeclaration }) {
+  const { t } = useTranslation();
+
   const links = [
     dependency.url ? { label: "Package", href: dependency.url } : null,
     dependency.repository && dependency.repository !== dependency.url
@@ -263,7 +283,7 @@ function DependencySection({ dependency }: { dependency: DependencyDeclaration }
               rel="noopener noreferrer"
               className="requirements-link-token"
             >
-              <span>{link.label}</span>
+              <span>{t(link.label)}</span>
               <code>{link.href}</code>
             </a>
           ))}
@@ -274,9 +294,11 @@ function DependencySection({ dependency }: { dependency: DependencyDeclaration }
 }
 
 function DependenciesPanel({ dependencies }: { dependencies: DependencyDeclaration[] }) {
+  const { t } = useTranslation();
+
   return (
     <>
-      <RequirementHeader title="Dependencies" />
+      <RequirementHeader title={t("Dependencies")} />
       {dependencies.map((dependency, index) => (
         <DependencySection key={`${dependency.name}-${index}`} dependency={dependency} />
       ))}
@@ -285,9 +307,11 @@ function DependenciesPanel({ dependencies }: { dependencies: DependencyDeclarati
 }
 
 function InstallSpecsPanel({ installSpecs }: { installSpecs: SkillInstallSpec[] }) {
+  const { t } = useTranslation();
+
   return (
     <>
-      <RequirementHeader title="Install" />
+      <RequirementHeader title={t("Install")} />
       {installSpecs.map((spec, index) => (
         <InstallSpecSection key={`${spec.id ?? spec.kind}-${index}`} spec={spec} index={index} />
       ))}
@@ -296,8 +320,10 @@ function InstallSpecsPanel({ installSpecs }: { installSpecs: SkillInstallSpec[] 
 }
 
 function LinkSection({ title, href }: { title: string; href: string }) {
+  const { t } = useTranslation();
+
   return (
-    <RequirementSection title={title}>
+    <RequirementSection title={t(title)}>
       <a href={href} target="_blank" rel="noopener noreferrer" className="requirements-link-token">
         <code>{href}</code>
       </a>
@@ -306,13 +332,15 @@ function LinkSection({ title, href }: { title: string; href: string }) {
 }
 
 function LinksPanel({ links }: { links: SkillLinks }) {
+  const { t } = useTranslation();
+
   return (
     <>
-      <RequirementHeader title="Links" />
-      {links.homepage ? <LinkSection title="Homepage" href={links.homepage} /> : null}
-      {links.repository ? <LinkSection title="Repository" href={links.repository} /> : null}
-      {links.documentation ? <LinkSection title="Docs" href={links.documentation} /> : null}
-      {links.changelog ? <LinkSection title="Changelog" href={links.changelog} /> : null}
+      <RequirementHeader title={t("Links")} />
+      {links.homepage ? <LinkSection title={t("Homepage")} href={links.homepage} /> : null}
+      {links.repository ? <LinkSection title={t("Repository")} href={links.repository} /> : null}
+      {links.documentation ? <LinkSection title={t("Docs")} href={links.documentation} /> : null}
+      {links.changelog ? <LinkSection title={t("Changelog")} href={links.changelog} /> : null}
     </>
   );
 }

@@ -1,11 +1,22 @@
+import type { Locale } from "../i18n/config";
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const WEEK = 7 * DAY;
 const MONTH = 30 * DAY;
 
-export function timeAgo(timestamp: number): string {
+export function timeAgo(timestamp: number, locale: Locale = "en"): string {
   const diff = Date.now() - timestamp;
+  if (locale === "zh-CN") {
+    if (diff < MINUTE) return "刚刚";
+    if (diff < HOUR) return `${Math.floor(diff / MINUTE)} 分钟前`;
+    if (diff < DAY) return `${Math.floor(diff / HOUR)} 小时前`;
+    if (diff < WEEK) return `${Math.floor(diff / DAY)} 天前`;
+    if (diff < MONTH) return `${Math.floor(diff / WEEK)} 周前`;
+    const months = Math.floor(diff / MONTH);
+    return months < 12 ? `${months} 个月前` : `${Math.floor(months / 12)} 年前`;
+  }
   if (diff < MINUTE) return "just now";
   if (diff < HOUR) {
     const m = Math.floor(diff / MINUTE);

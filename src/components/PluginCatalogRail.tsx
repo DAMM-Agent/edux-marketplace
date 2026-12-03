@@ -1,5 +1,6 @@
 import { ArrowUpRight, Pencil, Plus } from "lucide-react";
 import type { ReactNode } from "react";
+import { useTranslation } from "../i18n";
 import {
   buildPluginCategoryBrowseHref,
   buildPluginTopicBrowseHref,
@@ -74,6 +75,8 @@ export function PluginCatalogRail({
   releaseDetails: ReactNode;
   onEditTopics?: () => void;
 }) {
+  const { t } = useTranslation();
+
   const publishedDate = useCatalogDateFormatter();
   const categories = (pkg.categories ?? []).flatMap(
     (value) => getPluginCategoryBySlug(value) ?? [],
@@ -83,7 +86,7 @@ export function PluginCatalogRail({
   const blocked =
     pkg.scanStatus === "malicious" || release?.verification?.scanStatus === "malicious";
   return (
-    <div className="catalog-detail__facts" role="group" aria-label="Plugin metadata">
+    <div className="catalog-detail__facts" role="group" aria-label={t("Plugin metadata")}>
       {release || pkg.latestVersion ? (
         <CatalogDetailFact label={<DetailSecuritySummaryLabel />} wide>
           <DetailSecuritySummary
@@ -96,43 +99,45 @@ export function PluginCatalogRail({
           />
         </CatalogDetailFact>
       ) : null}
-      <CatalogDetailFact label="Version">{releaseDetails}</CatalogDetailFact>
-      <CatalogDetailFact label="Updated">
+      <CatalogDetailFact label={t("Version")}>{releaseDetails}</CatalogDetailFact>
+      <CatalogDetailFact label={t("Updated")}>
         <time dateTime={new Date(pkg.updatedAt).toISOString()}>
           {publishedDate.format(pkg.updatedAt)}
         </time>
       </CatalogDetailFact>
-      <CatalogDetailFact label="Published">
+      <CatalogDetailFact label={t("Published")}>
         <time dateTime={new Date(pkg.createdAt).toISOString()}>
           {publishedDate.format(pkg.createdAt)}
         </time>
       </CatalogDetailFact>
       {pkg.stats ? (
-        <CatalogDetailFact label="Downloads">{compactCount(pkg.stats.downloads)}</CatalogDetailFact>
+        <CatalogDetailFact label={t("Downloads")}>
+          {compactCount(pkg.stats.downloads)}
+        </CatalogDetailFact>
       ) : null}
       {categories.length ? (
-        <CatalogDetailFact label="Categories">
-          <span className="plugin-catalog-chips" aria-label="Categories">
+        <CatalogDetailFact label={t("Categories")}>
+          <span className="plugin-catalog-chips" aria-label={t("Categories")}>
             {categories.map((category) => (
               <a
                 key={category.slug}
                 href={buildPluginCategoryBrowseHref(category)}
-                aria-label={`View ${category.label} plugins`}
+                aria-label={`View ${t(category.label)} plugins`}
               >
-                {category.label}
+                {t(category.label)}
               </a>
             ))}
           </span>
         </CatalogDetailFact>
       ) : null}
       {repo ? (
-        <CatalogDetailFact label="Repository" wide>
+        <CatalogDetailFact label={t("Repository")} wide>
           {repo}
         </CatalogDetailFact>
       ) : null}
       {topics.length || onEditTopics ? (
-        <CatalogDetailFact label="Topics" wide>
-          <span className="plugin-catalog-chips" aria-label="Topics">
+        <CatalogDetailFact label={t("Topics")} wide>
+          <span className="plugin-catalog-chips" aria-label={t("Topics")}>
             {topics.map((topic) => (
               <a
                 key={topic}
@@ -145,11 +150,11 @@ export function PluginCatalogRail({
             {onEditTopics ? (
               <button
                 type="button"
-                aria-label={topics.length ? "Edit topics" : "Add topics"}
+                aria-label={topics.length ? t("Edit topics") : t("Add topics")}
                 onClick={onEditTopics}
               >
                 {topics.length ? <Pencil size={12} /> : <Plus size={12} />}{" "}
-                {topics.length ? "Edit" : "Add topics"}
+                {topics.length ? t("Edit") : t("Add topics")}
               </button>
             ) : null}
           </span>

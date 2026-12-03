@@ -1,4 +1,5 @@
 import type { SkillPublicationProgress } from "../../convex/lib/skillPublicationProgress";
+import { useTranslation } from "../i18n";
 import { OPENCLAW_SUPPORT_URL } from "../lib/nav-items";
 import { cn } from "../lib/utils";
 
@@ -58,6 +59,8 @@ export function SkillPublicationNotice({
   progress: SkillPublicationProgress;
   publishedVersion?: string;
 }) {
+  const { t } = useTranslation();
+
   const notice = notices[progress.stage];
   const needsAttention = !["pending_checks", "ready_to_finalize", "finalizing"].includes(
     progress.stage,
@@ -70,24 +73,29 @@ export function SkillPublicationNotice({
       <div className="pending-banner-content">
         <strong>{notice.title}</strong>
         <p>
-          Version <b className="break-all">{progress.version}</b> is not yet public or installable.{" "}
-          {notice.detail}
+          {t("Version") + " "}
+          <b className="break-all">{progress.version}</b>{" "}
+          {" " + t("is not yet public or installable.")} {notice.detail}
         </p>
         {progress.checks ? (
           <p>
-            Secret check: {checkLabels[progress.checks.trufflehog]}. Security check:{" "}
-            {checkLabels[progress.checks.clawscan]}.
+            {t("Secret check:") + " "}
+            {checkLabels[progress.checks.trufflehog]}
+            {t(". Security check:")} {checkLabels[progress.checks.clawscan]}.
           </p>
         ) : null}
         {progress.retrying ? (
           <p>
-            This upload is waiting for another check attempt; you do not need to publish a new
-            version.
+            {t(
+              "This upload is waiting for another check attempt; you do not need to publish a new version.",
+            )}
           </p>
         ) : null}
         {publishedVersion ? (
           <p>
-            The install instructions and security result below are for the current public version,{" "}
+            {t(
+              "The install instructions and security result below are for the current public version,",
+            )}{" "}
             {publishedVersion}.
           </p>
         ) : null}
@@ -98,7 +106,7 @@ export function SkillPublicationNotice({
             rel="noopener noreferrer"
             className="underline underline-offset-4"
           >
-            Contact support
+            {t("Contact support")}
           </a>
         ) : null}
       </div>

@@ -1,8 +1,10 @@
 import { redirect } from "@tanstack/react-router";
+import { type Locale } from "../i18n";
 import { buildSkillMeta } from "./og";
 import { fetchSkillPageData } from "./skillPage";
 
 export type SkillRouteHeadArgs = {
+  locale?: Locale;
   params: { owner: string; slug: string };
   loaderData?: {
     owner?: string | null;
@@ -41,12 +43,15 @@ export function createSkillRouteLoader(to: SkillRouteTarget) {
   };
 }
 
-export function buildSkillRouteMeta({ params, loaderData }: SkillRouteHeadArgs) {
-  return buildSkillMeta({
-    slug: params.slug,
-    owner: loaderData?.owner ?? params.owner,
-    displayName: loaderData?.displayName,
-    summary: loaderData?.summary,
-    version: loaderData?.version ?? null,
-  });
+export function buildSkillRouteMeta({ params, loaderData, locale = "en" }: SkillRouteHeadArgs) {
+  return buildSkillMeta(
+    {
+      slug: params.slug,
+      owner: loaderData?.owner ?? params.owner,
+      displayName: loaderData?.displayName,
+      summary: loaderData?.summary,
+      version: loaderData?.version ?? null,
+    },
+    locale,
+  );
 }

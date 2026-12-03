@@ -5,6 +5,7 @@ import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Textarea } from "../../components/ui/textarea";
+import { useTranslation } from "../../i18n";
 import {
   formatTimestamp,
   type PromotionEntry,
@@ -184,6 +185,7 @@ export function PromotionsPage({
   onUpdate: (targetSlug: string, input: PromotionInput) => Promise<boolean>;
   onSetStatus: (slug: string, status: PromotionStatus) => void;
 }) {
+  const { t, locale } = useTranslation();
   const [form, setForm] = useState<PromotionFormState>(EMPTY_FORM);
   const [editing, setEditing] = useState<{ slug: string } | null>(null);
   const editingSlug = editing?.slug ?? null;
@@ -236,17 +238,20 @@ export function PromotionsPage({
 
   return (
     <div className="management-view">
-      <h2 className="section-title text-[1.2rem] m-0">Promotions</h2>
+      <h2 className="section-title text-[1.2rem] m-0">{t("Promotions")}</h2>
       <p className="section-subtitle m-0 mt-1">
-        Promotional offers surfaced to the OpenClaw CLI at runtime. New promotions start as drafts;
-        only active promotions inside their window are visible publicly.
+        {t(
+          "Promotional offers surfaced to the OpenClaw CLI at runtime. New promotions start as drafts; only active promotions inside their window are visible publicly.",
+        )}
       </p>
 
       <div className="management-list">
         {promotions === undefined ? (
-          <div className="management-empty">Loading promotions…</div>
+          <div className="management-empty">{t("Loading promotions…")}</div>
         ) : promotions.length === 0 ? (
-          <div className="management-empty">No promotions yet. Create the first one below.</div>
+          <div className="management-empty">
+            {t("No promotions yet. Create the first one below.")}
+          </div>
         ) : (
           promotions.map((promotion) => (
             <div key={promotion._id} className="management-item">
@@ -254,12 +259,15 @@ export function PromotionsPage({
                 <strong>{promotion.title}</strong>
                 <div className="section-subtitle m-0">
                   {promotion.slug}
-                  {promotion.sponsor ? ` · ${promotion.sponsor}` : ""}
-                  {promotion.provider ? ` · via ${promotion.provider}` : ""} ·{" "}
-                  {formatTimestamp(promotion.startsAt)} → {formatTimestamp(promotion.endsAt)}
+                  {promotion.sponsor ? t(" · {{value0}}", { value0: promotion.sponsor }) : ""}
+                  {promotion.provider
+                    ? t(" · via {{value0}}", { value0: promotion.provider })
+                    : ""}{" "}
+                  · {formatTimestamp(promotion.startsAt, locale)} →{" "}
+                  {formatTimestamp(promotion.endsAt, locale)}
                 </div>
                 <div className="management-tags">
-                  <Badge>{statusBadgeLabel(promotion, now)}</Badge>
+                  <Badge>{t(statusBadgeLabel(promotion, now))}</Badge>
                   {promotion.models.map((model) => (
                     <Badge key={model.modelRef}>
                       {model.modelRef}
@@ -279,7 +287,7 @@ export function PromotionsPage({
                     setFormError(null);
                   }}
                 >
-                  Edit
+                  {t("Edit")}
                 </Button>
                 {promotion.status === "draft" ? (
                   <Button
@@ -287,7 +295,7 @@ export function PromotionsPage({
                     type="button"
                     onClick={() => onSetStatus(promotion.slug, "active")}
                   >
-                    Activate
+                    {t("Activate")}
                   </Button>
                 ) : null}
                 {promotion.status === "active" ? (
@@ -296,7 +304,7 @@ export function PromotionsPage({
                     type="button"
                     onClick={() => onSetStatus(promotion.slug, "ended")}
                   >
-                    End
+                    {t("End")}
                   </Button>
                 ) : null}
               </div>
@@ -312,13 +320,13 @@ export function PromotionsPage({
             disabled={pageStatus === "LoadingMore"}
             onClick={onLoadMore}
           >
-            {pageStatus === "LoadingMore" ? "Loading..." : "Load more"}
+            {pageStatus === "LoadingMore" ? t("Loading...") : t("Load more")}
           </Button>
         </div>
       ) : null}
 
       <h3 ref={editorHeadingRef} tabIndex={-1} className="section-title text-[1.05rem] m-0 mt-6">
-        {editingSlug ? `Edit "${editingSlug}"` : "Create promotion"}
+        {editingSlug ? t('Edit "{{value0}}"', { value0: editingSlug }) : t("Create promotion")}
       </h3>
       {formError ? (
         <Alert
@@ -327,45 +335,49 @@ export function PromotionsPage({
           tabIndex={-1}
           className="mt-3 focus:outline-2 focus:outline-offset-2 focus:outline-[color:var(--oc-focus-ring)]"
         >
-          <AlertDescription>{formError.error}</AlertDescription>
+          <AlertDescription>{t(formError.error)}</AlertDescription>
         </Alert>
       ) : null}
       <div className="promotion-form-grid">
-        <PromotionField id="promotion-slug" label="Slug *">
+        <PromotionField id="promotion-slug" label={t("Slug *")}>
           <Input
             id="promotion-slug"
             value={form.slug}
-            placeholder="spring-models-launch"
+            placeholder={t("spring-models-launch")}
             onChange={(event) => setField("slug")(event.target.value)}
           />
         </PromotionField>
-        <PromotionField id="promotion-title" label="Title *">
+        <PromotionField id="promotion-title" label={t("Title *")}>
           <Input
             id="promotion-title"
             value={form.title}
-            placeholder="Free models from Acme"
+            placeholder={t("Free models from Acme")}
             onChange={(event) => setField("title")(event.target.value)}
           />
         </PromotionField>
-        <PromotionField id="promotion-sponsor" label="Sponsor">
+        <PromotionField id="promotion-sponsor" label={t("Sponsor")}>
           <Input
             id="promotion-sponsor"
             value={form.sponsor}
-            placeholder="Acme"
+            placeholder={t("Acme")}
             onChange={(event) => setField("sponsor")(event.target.value)}
           />
         </PromotionField>
-        <PromotionField id="promotion-blurb" label="Blurb *" className="promotion-form-field-wide">
+        <PromotionField
+          id="promotion-blurb"
+          label={t("Blurb *")}
+          className="promotion-form-field-wide"
+        >
           <Textarea
             id="promotion-blurb"
             rows={2}
             className="min-h-[64px]"
             value={form.blurb}
-            placeholder="A limited-time free model offer."
+            placeholder={t("A limited-time free model offer.")}
             onChange={(event) => setField("blurb")(event.target.value)}
           />
         </PromotionField>
-        <PromotionField id="promotion-starts" label="Starts *">
+        <PromotionField id="promotion-starts" label={t("Starts *")}>
           <Input
             id="promotion-starts"
             type="datetime-local"
@@ -374,7 +386,7 @@ export function PromotionsPage({
             onChange={(event) => setField("startsAt")(event.target.value)}
           />
         </PromotionField>
-        <PromotionField id="promotion-ends" label="Ends *">
+        <PromotionField id="promotion-ends" label={t("Ends *")}>
           <Input
             id="promotion-ends"
             type="datetime-local"
@@ -385,8 +397,10 @@ export function PromotionsPage({
         </PromotionField>
         <PromotionField
           id="promotion-models"
-          label="Models *"
-          hint="One per line: modelRef | alias | default — alias is a typed identifier (letters, digits, . _ : - only, no spaces)"
+          label={t("Models *")}
+          hint={t(
+            "One per line: modelRef | alias | default — alias is a typed identifier (letters, digits, . _ : - only, no spaces)",
+          )}
           className="promotion-form-field-wide"
         >
           <Textarea
@@ -394,43 +408,47 @@ export function PromotionsPage({
             rows={3}
             className="mono min-h-[84px]"
             value={form.models}
-            placeholder="provider/org/model-name | model-alias | default"
+            placeholder={t("provider/org/model-name | model-alias | default")}
             onChange={(event) => setField("models")(event.target.value)}
           />
         </PromotionField>
         <PromotionField
           id="promotion-provider"
-          label="Provider"
-          hint="Provider id the CLI resolves locally"
+          label={t("Provider")}
+          hint={t("Provider id the CLI resolves locally")}
         >
           <Input
             id="promotion-provider"
             value={form.provider}
-            placeholder="provider-id"
+            placeholder={t("provider-id")}
             onChange={(event) => setField("provider")(event.target.value)}
           />
         </PromotionField>
         <PromotionField
           id="promotion-auth-choice"
-          label="Auth choice"
-          hint="Onboarding auth choice id"
+          label={t("Auth choice")}
+          hint={t("Onboarding auth choice id")}
         >
           <Input
             id="promotion-auth-choice"
             value={form.authChoiceId}
-            placeholder="provider-api-key"
+            placeholder={t("provider-api-key")}
             onChange={(event) => setField("authChoiceId")(event.target.value)}
           />
         </PromotionField>
-        <PromotionField id="promotion-plugins" label="Plugins" hint="Comma-separated package names">
+        <PromotionField
+          id="promotion-plugins"
+          label={t("Plugins")}
+          hint={t("Comma-separated package names")}
+        >
           <Input
             id="promotion-plugins"
             value={form.pluginNames}
-            placeholder="plugin-name, another-plugin"
+            placeholder={t("plugin-name, another-plugin")}
             onChange={(event) => setField("pluginNames")(event.target.value)}
           />
         </PromotionField>
-        <PromotionField id="promotion-signup-url" label="Signup URL">
+        <PromotionField id="promotion-signup-url" label={t("Signup URL")}>
           <Input
             id="promotion-signup-url"
             value={form.signupUrl}
@@ -438,7 +456,7 @@ export function PromotionsPage({
             onChange={(event) => setField("signupUrl")(event.target.value)}
           />
         </PromotionField>
-        <PromotionField id="promotion-docs-url" label="Docs URL">
+        <PromotionField id="promotion-docs-url" label={t("Docs URL")}>
           <Input
             id="promotion-docs-url"
             value={form.docsUrl}
@@ -446,7 +464,7 @@ export function PromotionsPage({
             onChange={(event) => setField("docsUrl")(event.target.value)}
           />
         </PromotionField>
-        <PromotionField id="promotion-launch-url" label="Launch page URL">
+        <PromotionField id="promotion-launch-url" label={t("Launch page URL")}>
           <Input
             id="promotion-launch-url"
             value={form.launchPageUrl}
@@ -457,11 +475,11 @@ export function PromotionsPage({
       </div>
       <div className="mt-4 flex items-center gap-2">
         <Button type="button" onClick={submit} disabled={submitting}>
-          {editingSlug ? "Save changes" : "Create draft"}
+          {editingSlug ? t("Save changes") : t("Create draft")}
         </Button>
         {editingSlug ? (
           <Button type="button" variant="outline" onClick={resetForm} disabled={submitting}>
-            Cancel edit
+            {t("Cancel edit")}
           </Button>
         ) : null}
       </div>

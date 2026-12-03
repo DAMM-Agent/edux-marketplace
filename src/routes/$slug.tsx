@@ -10,19 +10,22 @@ export const Route = createFileRoute("/$slug")({
 
     return loadPublisherProfileData(target.publisher, abortController.signal);
   },
-  head: ({ params, loaderData }) => {
+  head: ({ params, loaderData, match }) => {
     if (!loaderData || !("publisher" in loaderData)) return {};
     const publisher = loaderData.publisher;
-    const meta = buildPublisherMeta({
-      handle: publisher.handle ?? params.slug,
-      displayName: publisher.displayName,
-      bio: publisher.bio,
-      image: publisher.image,
-      kind: publisher.kind,
-      official: publisher.official ?? null,
-      affiliations: publisher.affiliations ?? null,
-      downloads: publisher.stats.downloads,
-    });
+    const meta = buildPublisherMeta(
+      {
+        handle: publisher.handle ?? params.slug,
+        displayName: publisher.displayName,
+        bio: publisher.bio,
+        image: publisher.image,
+        kind: publisher.kind,
+        official: publisher.official ?? null,
+        affiliations: publisher.affiliations ?? null,
+        downloads: publisher.stats.downloads,
+      },
+      match?.context?.locale ?? "en",
+    );
     return buildSocialMetaHead(meta);
   },
   component: TopLevelPublisherProfile,

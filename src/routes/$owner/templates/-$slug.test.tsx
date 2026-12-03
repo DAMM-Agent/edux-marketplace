@@ -397,7 +397,7 @@ describe("publisher Template route invariants", () => {
       "https://clawhub.ai/og/template.png?v=2&name=%40maker%2Frelease-brief&owner=maker&version=0.1.0";
     expect(result?.meta).toEqual(
       expect.arrayContaining([
-        { title: "Release Brief — ClawHub Templates" },
+        { title: "Release Brief — EduxHub Templates" },
         { property: "og:image", content: image },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },

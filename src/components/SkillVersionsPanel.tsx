@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Doc } from "../../convex/_generated/dataModel";
 import type { Id } from "../../convex/_generated/dataModel";
+import { useTranslation } from "../i18n";
 import { emitAnalytics } from "../lib/analyticsEvents";
 import { useVersionWithdrawal } from "../lib/useVersionWithdrawal";
 import { Badge } from "./ui/badge";
@@ -57,6 +58,8 @@ export function SkillVersionsPanel({
   skillSlug,
   ownerHandle,
 }: SkillVersionsPanelProps) {
+  const { t, locale } = useTranslation();
+
   const deleteOwnedVersion = useMutation(api.skills.deleteOwnedVersion);
   const restoreOwnedVersion = useMutation(api.skills.restoreOwnedVersion);
   const {
@@ -100,7 +103,7 @@ export function SkillVersionsPanel({
     <>
       <div className="tab-body skill-versions-panel">
         <div className="skill-versions-header">
-          <h2>Versions</h2>
+          <h2>{t("Versions")}</h2>
         </div>
         <div className="skill-versions-scroll">
           <div className="skill-versions-list skill-versions-list-skills">
@@ -108,9 +111,9 @@ export function SkillVersionsPanel({
               className="skill-versions-column-header skill-versions-column-header-skills"
               aria-hidden="true"
             >
-              <span className="skill-versions-col-version">Version</span>
-              <span className="skill-versions-col-release">Release</span>
-              <span className="skill-versions-col-download">Download</span>
+              <span className="skill-versions-col-version">{t("Version")}</span>
+              <span className="skill-versions-col-release">{t("Release")}</span>
+              <span className="skill-versions-col-download">{t("Download")}</span>
               <span className="skill-versions-col-expand" />
             </div>
             {visibleVersions.map((version) => {
@@ -130,7 +133,7 @@ export function SkillVersionsPanel({
                 <VersionReleaseRow
                   key={version._id}
                   versionLabel={`v${version.version}`}
-                  dateLabel={new Date(version.createdAt).toLocaleDateString()}
+                  dateLabel={new Date(version.createdAt).toLocaleDateString(locale)}
                   isLatest={isLatest}
                   isExpanded={isExpanded}
                   changelogId={changelogId}
@@ -138,12 +141,12 @@ export function SkillVersionsPanel({
                     <>
                       {isLatest ? (
                         <Badge variant="compact" className="version-release-channel-badge">
-                          Latest
+                          {t("Latest")}
                         </Badge>
                       ) : null}
                       {isAutoChangelog ? (
                         <Badge variant="compact" className="version-release-channel-badge">
-                          auto
+                          {t("auto")}
                         </Badge>
                       ) : null}
                     </>
@@ -174,7 +177,7 @@ export function SkillVersionsPanel({
                             size={14}
                             aria-hidden="true"
                           />
-                          <span>Download version</span>
+                          <span>{t("Download version")}</span>
                         </a>
                       ) : null}
                       {canDeleteVersions && isAvailable && !isLatest ? (
@@ -185,7 +188,7 @@ export function SkillVersionsPanel({
                           aria-label={`Delete version ${version.version}`}
                           onClick={() => withdrawal.requestDelete(version._id, version.version)}
                         >
-                          Delete
+                          {t("Delete")}
                         </Button>
                       ) : null}
                       {canDeleteVersions && isWithdrawn ? (
@@ -196,7 +199,7 @@ export function SkillVersionsPanel({
                           aria-label={`Restore version ${version.version}`}
                           onClick={() => withdrawal.requestRestore(version._id, version.version)}
                         >
-                          Restore
+                          {t("Restore")}
                         </Button>
                       ) : null}
                     </>
@@ -217,7 +220,7 @@ export function SkillVersionsPanel({
                 loading={managerVersionsStatus === "LoadingMore"}
                 onClick={() => loadMoreManagerVersions(20)}
               >
-                Load more
+                {t("Load more")}
               </Button>
             </div>
           ) : null}

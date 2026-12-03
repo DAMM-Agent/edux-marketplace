@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
+import { useTranslation } from "../i18n";
 import { getUserFacingConvexError } from "../lib/convexError";
 import { CatalogMetadataEditor } from "./CatalogMetadataEditor";
 import { SettingsActionRow } from "./settings/SettingsActionRow";
@@ -55,6 +56,8 @@ function SummarySettingsEditor({
   summary?: string | null;
   onSaveSummary: (summary: string) => Promise<void>;
 }) {
+  const { t } = useTranslation();
+
   const [value, setValue] = useState(summary ?? "");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,12 +82,12 @@ function SummarySettingsEditor({
   return (
     <div className="summary-settings-editor">
       <Textarea
-        aria-label="Description"
+        aria-label={t("Description")}
         rows={3}
         value={value}
         maxLength={500}
         onChange={(event) => setValue(event.target.value)}
-        placeholder="Enter a brief description..."
+        placeholder={t("Enter a brief description...")}
       />
       <div className="summary-settings-footer">
         <span className="summary-settings-meta">{value.trim().length}/500</span>
@@ -94,7 +97,7 @@ function SummarySettingsEditor({
           loading={isSaving}
           onClick={() => void handleSave()}
         >
-          {isSaving ? "Saving" : "Save"}
+          {isSaving ? t("Saving") : t("Save")}
         </Button>
       </div>
       {error ? <p className="summary-settings-error">{error}</p> : null}
@@ -116,6 +119,8 @@ export function SkillOwnershipPanel({
   onSaveCatalogMetadata,
   canDeleteSkill,
 }: SkillOwnershipPanelProps) {
+  const { t } = useTranslation();
+
   const navigate = useNavigate();
   const renameOwnedSkill = useMutation(api.skills.renameOwnedSkill);
   const mergeOwnedSkillIntoCanonical = useMutation(api.skills.mergeOwnedSkillIntoCanonical);
@@ -208,8 +213,10 @@ export function SkillOwnershipPanel({
     <>
       <div className="skill-admin-panel" data-skill-id={skillId}>
         <SettingsActionRow
-          title="Publish a new version"
-          description="Upload a replacement release for this skill. New releases get a fresh scan."
+          title={t("Publish a new version")}
+          description={t(
+            "Upload a replacement release for this skill. New releases get a fresh scan.",
+          )}
         >
           <Button asChild variant="outline">
             <a
@@ -217,14 +224,14 @@ export function SkillOwnershipPanel({
                 ownerHandle ? `&ownerHandle=${encodeURIComponent(ownerHandle)}` : ""
               }`}
             >
-              New Version
+              {t("New Version")}
             </a>
           </Button>
         </SettingsActionRow>
 
         <SettingsActionRow
-          title="Short summary"
-          description="Update the short summary used in cards, search, and previews."
+          title={t("Short summary")}
+          description={t("Update the short summary used in cards, search, and previews.")}
         >
           {onSaveSummary ? (
             <SummarySettingsEditor summary={summary} onSaveSummary={onSaveSummary} />
@@ -232,8 +239,8 @@ export function SkillOwnershipPanel({
         </SettingsActionRow>
 
         <SettingsActionRow
-          title="Catalog metadata"
-          description="Choose browse categories and author topics for this skill."
+          title={t("Catalog metadata")}
+          description={t("Choose browse categories and author topics for this skill.")}
         >
           {onSaveCatalogMetadata ? (
             <CatalogMetadataEditor
@@ -247,13 +254,13 @@ export function SkillOwnershipPanel({
         </SettingsActionRow>
 
         <SettingsActionRow
-          title="Rename slug"
-          description="Change the canonical URL slug. Old slugs stay as redirects."
+          title={t("Rename slug")}
+          description={t("Change the canonical URL slug. Old slugs stay as redirects.")}
         >
           <div className="skill-admin-row-controls">
             <div className="skill-admin-control-line">
               <Input
-                aria-label="New slug"
+                aria-label={t("New slug")}
                 value={renameSlug}
                 onChange={(event) => setRenameSlug(event.target.value)}
                 placeholder="new-slug"
@@ -265,18 +272,19 @@ export function SkillOwnershipPanel({
                 onClick={() => setConfirmRename(true)}
                 disabled={isSubmitting || renameSlug.trim().toLowerCase() === slug}
               >
-                Update
+                {t("Update")}
               </Button>
             </div>
           </div>
         </SettingsActionRow>
 
         <SettingsActionRow
-          title="Merge listing"
+          title={t("Merge listing")}
           description={
             <p>
-              Fold this listing into another skill you own. The target remains live and this row is
-              hidden from search and browse.
+              {t(
+                "Fold this listing into another skill you own. The target remains live and this row is hidden from search and browse.",
+              )}
             </p>
           }
         >
@@ -287,12 +295,12 @@ export function SkillOwnershipPanel({
                 onValueChange={setMergeTargetSlug}
                 disabled={ownedSkills.length === 0 || isSubmitting}
               >
-                <SelectTrigger aria-label="Merge into">
+                <SelectTrigger aria-label={t("Merge into")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {ownedSkills.length === 0 ? (
-                    <SelectItem value="__none__">No other owned skills</SelectItem>
+                    <SelectItem value="__none__">{t("No other owned skills")}</SelectItem>
                   ) : null}
                   {ownedSkills.map((entry) => (
                     <SelectItem key={entry._id} value={entry.slug}>
@@ -306,7 +314,7 @@ export function SkillOwnershipPanel({
                 onClick={() => setConfirmMerge(true)}
                 disabled={isSubmitting || !mergeTargetSlug}
               >
-                Update
+                {t("Update")}
               </Button>
             </div>
           </div>
@@ -320,9 +328,9 @@ export function SkillOwnershipPanel({
                   <ShieldAlert size={17} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-status-error-fg">Delete skill</h3>
+                  <h3 className="text-sm font-bold text-status-error-fg">{t("Delete skill")}</h3>
                   <p className="text-sm text-[color:var(--ink-soft)]">
-                    Hide this skill from search, browse, and public install surfaces.
+                    {t("Hide this skill from search, browse, and public install surfaces.")}
                   </p>
                 </div>
               </div>
@@ -334,7 +342,7 @@ export function SkillOwnershipPanel({
                 disabled={isSubmitting}
               >
                 <Trash2 size={16} aria-hidden="true" />
-                Delete skill
+                {t("Delete skill")}
               </Button>
             </div>
           </div>
@@ -347,16 +355,19 @@ export function SkillOwnershipPanel({
       <Dialog open={confirmRename} onOpenChange={setConfirmRename}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Rename skill slug?</DialogTitle>
+            <DialogTitle>{t("Rename skill slug?")}</DialogTitle>
             <DialogDescription>
-              This will permanently rename <strong>{slug}</strong> to{" "}
-              <strong>{renameSlug.trim().toLowerCase()}</strong>. The old slug will become a
-              redirect. This cannot be undone without another rename.
+              {t("This will permanently rename") + " "}
+              <strong>{slug}</strong> {" " + t("to")}{" "}
+              <strong>{renameSlug.trim().toLowerCase()}</strong>
+              {t(
+                ". The old slug will become a redirect. This cannot be undone without another rename.",
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmRename(false)}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               variant="primary"
@@ -365,7 +376,7 @@ export function SkillOwnershipPanel({
                 void handleRename().finally(() => setConfirmRename(false));
               }}
             >
-              Rename
+              {t("Rename")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -375,16 +386,19 @@ export function SkillOwnershipPanel({
       <Dialog open={confirmMerge} onOpenChange={setConfirmMerge}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Merge into another skill?</DialogTitle>
+            <DialogTitle>{t("Merge into another skill?")}</DialogTitle>
             <DialogDescription>
-              This will hide <strong>{slug}</strong> and redirect it to{" "}
-              <strong>{mergeTargetSlug.trim().toLowerCase()}</strong>. The listing row will be
-              removed from search and browse views. This is not easily reversible.
+              {t("This will hide") + " "}
+              <strong>{slug}</strong> {" " + t("and redirect it to")}{" "}
+              <strong>{mergeTargetSlug.trim().toLowerCase()}</strong>
+              {t(
+                ". The listing row will be removed from search and browse views. This is not easily reversible.",
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmMerge(false)}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -393,7 +407,7 @@ export function SkillOwnershipPanel({
                 void handleMerge().finally(() => setConfirmMerge(false));
               }}
             >
-              Merge and hide
+              {t("Merge and hide")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -403,15 +417,16 @@ export function SkillOwnershipPanel({
       <Dialog open={canDeleteSkill && confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete skill</DialogTitle>
+            <DialogTitle>{t("Delete skill")}</DialogTitle>
             <DialogDescription>
-              Delete <strong>{slug}</strong> from public ClawHub surfaces. Accidental deletes can be
-              restored.
+              {t("Delete") + " "}
+              <strong>{slug}</strong>{" "}
+              {" " + t("from public ClawHub surfaces. Accidental deletes can be restored.")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -421,7 +436,7 @@ export function SkillOwnershipPanel({
               }}
             >
               <Trash2 size={16} aria-hidden="true" />
-              Delete skill
+              {t("Delete skill")}
             </Button>
           </DialogFooter>
         </DialogContent>

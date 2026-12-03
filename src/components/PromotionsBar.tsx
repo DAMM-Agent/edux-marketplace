@@ -1,6 +1,7 @@
 import { ApiRoutes } from "clawhub-schema/routes";
 import { ArrowUpRight, Gift, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "../i18n";
 import { analyticsExternalLinkParameters, emitAnalytics } from "../lib/analyticsEvents";
 import { publicApiUrl } from "../lib/publicApiUrl";
 
@@ -51,6 +52,8 @@ function PromotionBarItem({
   promotion: PublicPromotion;
   onDismiss: (promotion: PublicPromotion) => void;
 }) {
+  const { t } = useTranslation();
+
   const ctaUrl = promotionCtaUrl(promotion);
   const shown = useRef(false);
   useEffect(() => {
@@ -86,7 +89,8 @@ function PromotionBarItem({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Try it free <ArrowUpRight size={15} aria-hidden="true" />
+            {t("Try it free") + " "}
+            <ArrowUpRight size={15} aria-hidden="true" />
           </a>
         ) : null}
       </div>
@@ -94,7 +98,7 @@ function PromotionBarItem({
         type="button"
         className="promotion-bar-dismiss"
         aria-label={`Dismiss ${promotion.title} promotion`}
-        title="Dismiss promotion"
+        title={t("Dismiss promotion")}
         onClick={() => {
           emitAnalytics("popup_dismiss", {
             popup_id: "promotion",
@@ -111,6 +115,8 @@ function PromotionBarItem({
 }
 
 export function PromotionsBar() {
+  const { t } = useTranslation();
+
   const [promotions, setPromotions] = useState<PublicPromotion[]>([]);
   const dismissedKeys = useRef(new Set<string>());
 
@@ -171,7 +177,7 @@ export function PromotionsBar() {
   return (
     <section className="promotion-bar" aria-labelledby="active-promotions-title">
       <h2 id="active-promotions-title" className="sr-only">
-        Active promotions
+        {t("Active promotions")}
       </h2>
       <div className="promotion-bar-track">
         {promotions.map((promotion) => (

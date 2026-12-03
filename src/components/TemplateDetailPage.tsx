@@ -4,6 +4,7 @@ import {
   resolveDeclaredTemplateCategory,
 } from "clawhub-schema/catalogMetadata";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useTranslation } from "../i18n";
 import { hasOfficialBadge } from "../lib/badges";
 import { formatCompactStat } from "../lib/numberFormat";
 import { buildPublisherProfileHref } from "../lib/ownerRoute";
@@ -54,6 +55,8 @@ export function TemplateDetailPage({
   llmAnalysis?: LlmAnalysis | null;
   pendingNotice?: ReactNode;
 }) {
+  const { t, locale } = useTranslation();
+
   const pkg = detail.package!;
   const [documentResult, setDocumentResult] = useState<{
     contents: string | null;
@@ -131,7 +134,7 @@ export function TemplateDetailPage({
   const installRef = buildTemplateInstallRef(pkg.name, detail.owner?.handle ?? fallbackOwner);
 
   const installSurface = (
-    <section className="template-detail-install" aria-label="Install Template">
+    <section className="template-detail-install" aria-label={t("Install Template")}>
       <InstallCommandCard
         cliCommand={"openclaw templates add " + installRef}
         prompt={formatOpenClawPrompt(installRef, "template")}
@@ -141,12 +144,15 @@ export function TemplateDetailPage({
       />
       {manifestWarning ? (
         <p className="template-detail-install-warning" role="status">
-          {manifestWarning} Ask the publisher to migrate or repair CLAW.md and publish a new
-          version. <a href="/docs/templates">Template migration guide</a>.
+          {manifestWarning}{" "}
+          {" " +
+            t("Ask the publisher to migrate or repair CLAW.md and publish a new version.") +
+            " "}
+          <a href="/docs/templates">{t("Template migration guide")}</a>.
           {archivePath ? (
             <>
               {" "}
-              <a href={archivePath}>Download release archive</a>.
+              <a href={archivePath}>{t("Download release archive")}</a>.
             </>
           ) : null}
         </p>
@@ -185,7 +191,7 @@ export function TemplateDetailPage({
   const soul = supportedManifest ? (soulPath ? explicitSoulText : markdown) : null;
   const releaseDate = (value: number) => (
     <time dateTime={new Date(value).toISOString()}>
-      {new Intl.DateTimeFormat("en-US", {
+      {new Intl.DateTimeFormat(locale, {
         dateStyle: "medium",
         timeZone: deviceZone ?? "UTC",
       }).format(value)}
@@ -195,7 +201,9 @@ export function TemplateDetailPage({
     <main className="catalog-detail-page template-catalog-page">
       <CatalogDetailLayout
         className="template-catalog-detail"
-        breadcrumb={<CatalogDetailBreadcrumb href="/templates" label="Templates" current={title} />}
+        breadcrumb={
+          <CatalogDetailBreadcrumb href="/templates" label={t("Templates")} current={title} />
+        }
         title={title}
         icon={<MarketplaceIcon kind="template" label={pkg.name} imageUrl={pkg.icon} />}
         publisher={
@@ -215,7 +223,7 @@ export function TemplateDetailPage({
         sidebar={
           <>
             {installSurface}
-            <div className="catalog-detail__facts" role="group" aria-label="Template metadata">
+            <div className="catalog-detail__facts" role="group" aria-label={t("Template metadata")}>
               <CatalogDetailFact label={<DetailSecuritySummaryLabel />} wide>
                 <DetailSecuritySummary
                   auditHref={auditHref}
@@ -224,22 +232,26 @@ export function TemplateDetailPage({
                   description={
                     display?.security.overview ||
                     llmAnalysis?.summary ||
-                    "No completed security audit is available for this release."
+                    t("No completed security audit is available for this release.")
                   }
                 />
               </CatalogDetailFact>
-              <CatalogDetailFact label="Version">
-                {pkg.latestVersion ?? "Not available"}
+              <CatalogDetailFact label={t("Version")}>
+                {pkg.latestVersion ?? t("Not available")}
               </CatalogDetailFact>
-              <CatalogDetailFact label="Updated">{releaseDate(pkg.updatedAt)}</CatalogDetailFact>
-              <CatalogDetailFact label="Published">{releaseDate(pkg.createdAt)}</CatalogDetailFact>
+              <CatalogDetailFact label={t("Updated")}>
+                {releaseDate(pkg.updatedAt)}
+              </CatalogDetailFact>
+              <CatalogDetailFact label={t("Published")}>
+                {releaseDate(pkg.createdAt)}
+              </CatalogDetailFact>
               {pkg.stats?.downloads !== undefined && (
-                <CatalogDetailFact label="Downloads">
-                  {formatCompactStat(pkg.stats.downloads)}
+                <CatalogDetailFact label={t("Downloads")}>
+                  {formatCompactStat(pkg.stats.downloads, locale)}
                 </CatalogDetailFact>
               )}
               {categories.length > 0 && (
-                <CatalogDetailFact label="Categories">
+                <CatalogDetailFact label={t("Categories")}>
                   {categories.map((category) => (
                     <span key={category} className="template-catalog-category">
                       {category}
@@ -252,10 +264,10 @@ export function TemplateDetailPage({
         }
       >
         {pendingNotice}
-        {documentLoading && <p role="status">Loading Template instructions…</p>}
+        {documentLoading && <p role="status">{t("Loading Template instructions…")}</p>}
         {documentResult?.failed && (
           <p role="alert">
-            Could not load Template instructions.{" "}
+            {t("Could not load Template instructions.")}{" "}
             <button
               type="button"
               onClick={() => {
@@ -263,13 +275,13 @@ export function TemplateDetailPage({
                 setDocumentAttempt((n) => n + 1);
               }}
             >
-              Try again
+              {t("Try again")}
             </button>
           </p>
         )}
         {!supportedManifest && contents !== null && (
           <details className="template-detail-original">
-            <summary>View original CLAW.md</summary>
+            <summary>{t("View original CLAW.md")}</summary>
             <pre>
               <code>{contents}</code>
             </pre>

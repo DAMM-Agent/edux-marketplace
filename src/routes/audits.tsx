@@ -6,6 +6,7 @@ import { MarketplaceIcon } from "../components/MarketplaceIcon";
 import type { LlmAnalysis } from "../components/securityAuditModel";
 import { ScanResultBadge } from "../components/SkillSecurityScanResults";
 import { convexHttp } from "../convex/client";
+import { useTranslation } from "../i18n";
 import {
   PLUGIN_NAV_ICON,
   SKILL_NAV_ICON,
@@ -199,6 +200,8 @@ function downloadsForRow(row: AuditRow) {
 }
 
 function AuditsPage() {
+  const { t } = useTranslation();
+
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const type = search.type ?? "skills";
@@ -219,13 +222,13 @@ function AuditsPage() {
     <main className="browse-page audits-page">
       <div className="browse-page-header audits-page-header">
         <div>
-          <h1 className="audits-title">Security Audits</h1>
-          <p className="audits-subtitle">Latest security audits for skills and plugins</p>
+          <h1 className="audits-title">{t("Security Audits")}</h1>
+          <p className="audits-subtitle">{t("Latest security audits for skills and plugins")}</p>
         </div>
       </div>
 
       <div className="audits-table-toolbar">
-        <div className="audits-tabs" role="tablist" aria-label="Audit target">
+        <div className="audits-tabs" role="tablist" aria-label={t("Audit target")}>
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = type === tab.id;
@@ -255,7 +258,7 @@ function AuditsPage() {
             <div role="columnheader">{itemColumnLabel}</div>
             <div role="columnheader">ClawScan</div>
             <div role="columnheader" className="audits-downloads-header">
-              Downloads
+              {t("Downloads")}
             </div>
           </div>
           {isInitialLoading ? (
@@ -265,13 +268,15 @@ function AuditsPage() {
           )}
         </div>
         {error ? (
-          <p className="audits-error">Some audit rows could not load. Try again in a moment.</p>
+          <p className="audits-error">
+            {t("Some audit rows could not load. Try again in a moment.")}
+          </p>
         ) : null}
         <div ref={sentinelRef} className="audits-sentinel" aria-hidden="true" />
         {status === "loadingMore" ? <AuditSkeletonRows count={3} /> : null}
         {canLoadMore ? (
           <button type="button" className="button secondary audits-load-more" onClick={loadMore}>
-            Load more
+            {t("Load more")}
           </button>
         ) : null}
       </section>
@@ -280,6 +285,8 @@ function AuditsPage() {
 }
 
 function AuditTableRow({ row }: { row: AuditRow }) {
+  const { locale } = useTranslation();
+
   const latest = row.kind === "plugin" ? row.latestRelease : row.latestVersion;
   const clawScanStatus = getClawScanDisplayStatus(latest?.llmAnalysis ?? null);
   const ownerHandle = row.kind === "plugin" ? row.package.ownerHandle : row.ownerHandle;
@@ -308,7 +315,7 @@ function AuditTableRow({ row }: { row: AuditRow }) {
       </div>
       <AuditSignalCell status={clawScanStatus} />
       <div role="cell" className="audits-downloads-cell">
-        {formatCompactStat(downloadsForRow(row))}
+        {formatCompactStat(downloadsForRow(row), locale)}
       </div>
     </div>
   );

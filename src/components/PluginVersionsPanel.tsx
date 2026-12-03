@@ -3,6 +3,7 @@ import { useMutation, usePaginatedQuery } from "convex/react";
 import { Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
+import { useTranslation } from "../i18n";
 import { emitAnalytics } from "../lib/analyticsEvents";
 import { fetchPackageVersions } from "../lib/packageApi";
 import { getRuntimeEnv } from "../lib/runtimeEnv";
@@ -62,6 +63,8 @@ export function PluginVersionsPanel({
   labelledBy,
   hidden = false,
 }: PluginVersionsPanelProps) {
+  const { t, locale } = useTranslation();
+
   const isLoading = versions === undefined;
   const isUnavailable = versions === null;
   const deleteOwnedRelease = useMutation(api.packages.deleteOwnedRelease);
@@ -179,21 +182,21 @@ export function PluginVersionsPanel({
         hidden={hidden}
       >
         <div className="skill-versions-header">
-          <h2>Versions</h2>
+          <h2>{t("Versions")}</h2>
         </div>
         {isLoading ? (
           <div className="stat p-4" role="status">
-            Loading release history...
+            {t("Loading release history...")}
           </div>
         ) : isUnavailable ? (
           <div className="empty-state px-[var(--space-4)] py-[var(--space-6)]">
-            <p className="empty-state-title">Release history is temporarily unavailable.</p>
+            <p className="empty-state-title">{t("Release history is temporarily unavailable.")}</p>
             {onRetry ? (
               <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-                Try again
+                {t("Try again")}
               </Button>
             ) : (
-              <p className="empty-state-body">Try again later.</p>
+              <p className="empty-state-body">{t("Try again later.")}</p>
             )}
           </div>
         ) : visibleReleases.length > 0 ||
@@ -206,12 +209,12 @@ export function PluginVersionsPanel({
                 className="skill-versions-column-header skill-versions-column-header-plugins"
                 aria-hidden="true"
               >
-                <span className="skill-versions-col-version">Version</span>
-                <span className="skill-versions-col-tags">Tags</span>
-                <span className="skill-versions-col-release">Release</span>
+                <span className="skill-versions-col-version">{t("Version")}</span>
+                <span className="skill-versions-col-tags">{t("Tags")}</span>
+                <span className="skill-versions-col-release">{t("Release")}</span>
                 <span className="skill-versions-col-download">
                   <Download size={13} aria-hidden="true" />
-                  <span className="sr-only">Download</span>
+                  <span className="sr-only">{t("Download")}</span>
                 </span>
                 <span className="skill-versions-col-expand" />
               </div>
@@ -227,7 +230,7 @@ export function PluginVersionsPanel({
                   <VersionReleaseRow
                     key={release.version}
                     versionLabel={`v${release.version}`}
-                    dateLabel={new Date(release.createdAt).toLocaleDateString()}
+                    dateLabel={new Date(release.createdAt).toLocaleDateString(locale)}
                     isLatest={isLatest}
                     isExpanded={isExpanded}
                     changelogId={changelogId}
@@ -251,7 +254,7 @@ export function PluginVersionsPanel({
                       <>
                         {isLatest && !hasLatestTag ? (
                           <Badge variant="compact" className="version-release-channel-badge">
-                            Latest
+                            {t("Latest")}
                           </Badge>
                         ) : null}
                       </>
@@ -293,7 +296,7 @@ export function PluginVersionsPanel({
                               withdrawal.requestDelete(release.version, release.version)
                             }
                           >
-                            Delete
+                            {t("Delete")}
                           </Button>
                         ) : null}
                         {canDeleteVersions && isWithdrawn ? (
@@ -306,7 +309,7 @@ export function PluginVersionsPanel({
                               withdrawal.requestRestore(release.version, release.version)
                             }
                           >
-                            Restore
+                            {t("Restore")}
                           </Button>
                         ) : null}
                       </>
@@ -333,14 +336,14 @@ export function PluginVersionsPanel({
                   loading={isLoadingMore || managerVersionsStatus === "LoadingMore"}
                   onClick={() => void loadMore()}
                 >
-                  Load more
+                  {t("Load more")}
                 </Button>
               </div>
             ) : null}
           </div>
         ) : (
           <div className="empty-state px-[var(--space-4)] py-[var(--space-6)]">
-            <p className="empty-state-title">No active releases are available.</p>
+            <p className="empty-state-title">{t("No active releases are available.")}</p>
           </div>
         )}
       </div>

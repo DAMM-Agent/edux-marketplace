@@ -3,6 +3,7 @@ import { Binoculars, CloudOff, Download, Loader2, Moon, Plus, X } from "lucide-r
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { convexHttp } from "../convex/client";
+import { useTranslation } from "../i18n";
 import { hasOfficialBadge } from "../lib/badges";
 import { CATALOG_TABS } from "../lib/catalogTabs";
 import { PLUGIN_CATEGORIES, SKILL_CATEGORIES } from "../lib/categories";
@@ -60,6 +61,8 @@ function HomeListingEmptyPanel({
   onClear?: () => void;
   kind?: ListingKind;
 }) {
+  const { t } = useTranslation();
+
   const Icon =
     variant === "error" || variant === "trendingUnavailable"
       ? CloudOff
@@ -74,13 +77,13 @@ function HomeListingEmptyPanel({
         : variant === "error"
           ? "Listings took a coffee break"
           : variant === "search"
-            ? `No results for “${query}”`
+            ? t("No results for “{{query}}”", { query: query ?? "" })
             : "Quiet shelf";
   const body =
     variant === "trendingUnavailable"
       ? "The canonical 24-hour feed isn't available right now. Try another tab."
       : variant === "trendingEmpty"
-        ? `No ${kind} have eligible activity in the current 24-hour window.`
+        ? t("No {{kind}} have eligible activity in the current 24-hour window.", { kind: t(kind) })
         : variant === "error"
           ? "We couldn't load this slice of the catalog. Give it another try in a moment."
           : variant === "search"
@@ -94,12 +97,12 @@ function HomeListingEmptyPanel({
       <div className="home-v2-listing-empty-icon" aria-hidden="true">
         <Icon size={26} strokeWidth={1.6} />
       </div>
-      <p className="home-v2-listing-empty-title">{title}</p>
-      <p className="home-v2-listing-empty-body">{body}</p>
+      <p className="home-v2-listing-empty-title">{t(title)}</p>
+      <p className="home-v2-listing-empty-body">{t(body)}</p>
       {onClear ? (
         <button type="button" className="home-v2-listing-empty-action" onClick={onClear}>
           <X size={15} aria-hidden="true" />
-          {variant === "search" ? "Clear search" : "Clear category"}
+          {variant === "search" ? t("Clear search") : t("Clear category")}
         </button>
       ) : null}
     </div>
@@ -117,6 +120,8 @@ function HomeListingResults({
   onSeeMore: () => void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className={`home-v2-listing-results${showMore ? " is-collapsed" : ""} is-list`}>
       {children}
@@ -135,7 +140,7 @@ function HomeListingResults({
             ) : (
               <Plus size={14} aria-hidden="true" />
             )}
-            {loadingMore ? "Loading…" : "Load more"}
+            {loadingMore ? t("Loading…") : t("Load more")}
           </button>
         </div>
       ) : null}
@@ -152,6 +157,8 @@ function HomeListingPluginRow({
   showDownloads: boolean;
   showFeaturedPublisherArt: boolean;
 }) {
+  const { t, locale } = useTranslation();
+
   const name = presentationTitle(plugin.displayName, plugin.name);
   const pluginHref = buildPluginDetailHref(plugin.name, { ownerHandle: plugin.ownerHandle });
   const trendingDownloads = plugin.trending24h?.downloads;
@@ -188,15 +195,15 @@ function HomeListingPluginRow({
           {hasOfficialBadge(plugin.isOfficial, plugin.ownerOfficial) ? <OfficialBadge /> : null}
         </div>
         <p className="home-v2-listing-row-summary">
-          {truncateText(plugin.summary || "Gateway plugin for OpenClaw workflows.", 80)}
+          {truncateText(plugin.summary || t("Gateway plugin for OpenClaw workflows."), 80)}
         </p>
       </div>
       {showDownloads ? (
         <div className="home-v2-listing-row-stats">
-          <span title={downloadLabel}>
+          <span title={t(downloadLabel)}>
             <Download size={14} aria-hidden="true" />
             <span className="sr-only">{downloadLabel}: </span>
-            {formatCompactStat(trendingDownloads ?? plugin.stats?.downloads ?? 0)}
+            {formatCompactStat(trendingDownloads ?? plugin.stats?.downloads ?? 0, locale)}
           </span>
         </div>
       ) : null}
@@ -232,6 +239,8 @@ export function HomeListingSection({
   requestedView,
   onViewChange,
 }: HomeListingSectionProps = {}) {
+  const { t } = useTranslation();
+
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchRequestRef = useRef(0);
   const manualSearchRef = useRef<ManualCatalogSearch | null>(null);
@@ -580,7 +589,7 @@ export function HomeListingSection({
     <section
       id="home-v2-listing"
       className="home-v2-listing oc-section"
-      aria-label="Browse catalog"
+      aria-label={t("Browse catalog")}
     >
       <div className="home-v2-listing-controls">
         <div className="home-v2-listing-toolbar">
@@ -588,7 +597,7 @@ export function HomeListingSection({
             <div
               className="home-v2-listing-kind clawhub-segmented oc-segmented"
               role="group"
-              aria-label="Content type"
+              aria-label={t("Content type")}
             >
               <button
                 type="button"
@@ -598,7 +607,7 @@ export function HomeListingSection({
                 aria-pressed={kind === "plugins"}
                 onClick={() => handleKindChange("plugins")}
               >
-                Plugins
+                {t("Plugins")}
               </button>
               <button
                 type="button"
@@ -608,14 +617,18 @@ export function HomeListingSection({
                 aria-pressed={kind === "skills"}
                 onClick={() => handleKindChange("skills")}
               >
-                Skills
+                {t("Skills")}
               </button>
             </div>
 
             <BrowseControlsDivider />
 
             <div className="home-v2-listing-sort">
-              <div className="home-v2-listing-sort-tabs" role="tablist" aria-label="Catalog view">
+              <div
+                className="home-v2-listing-sort-tabs"
+                role="tablist"
+                aria-label={t("Catalog view")}
+              >
                 {visibleTabs.map((item) => (
                   <button
                     key={item.value}
@@ -625,7 +638,7 @@ export function HomeListingSection({
                     className={`home-v2-listing-tab${tab === item.value ? " is-active" : ""}`}
                     onClick={() => handleTabChange(item.value)}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </button>
                 ))}
               </div>
@@ -636,7 +649,7 @@ export function HomeListingSection({
             <BrowseSearchTrigger
               open={searchDisclosure.open}
               onOpen={searchDisclosure.openSearch}
-              label="Search catalog"
+              label={t("Search catalog")}
             />
             {tab === "trending" ? null : (
               <BrowseCategorySelect
@@ -653,8 +666,8 @@ export function HomeListingSection({
         <BrowseSearchPanel open={searchDisclosure.open}>
           <BrowseSearchInput
             inputRef={searchInputRef}
-            label={kind === "skills" ? "Search skills" : "Search plugins"}
-            placeholder={kind === "skills" ? "Search skills..." : "Search plugins..."}
+            label={kind === "skills" ? t("Search skills") : t("Search plugins")}
+            placeholder={kind === "skills" ? t("Search skills...") : t("Search plugins...")}
             value={searchQuery}
             onChange={(next) => {
               if (next.trim() !== trimmedSearch) {

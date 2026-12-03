@@ -81,8 +81,12 @@ export const Route = createFileRoute("/$owner/plugins/$slug")({
 
     return data;
   },
-  head: ({ params, loaderData }) =>
-    pluginDetailHead(loaderData?.detail.package?.name ?? packageNameFromParams(params), loaderData),
+  head: ({ params, loaderData, match }) =>
+    pluginDetailHead(
+      loaderData?.detail.package?.name ?? packageNameFromParams(params),
+      loaderData,
+      match?.context?.locale ?? "en",
+    ),
   pendingComponent: PluginDetailPending,
   notFoundComponent: PublisherPluginNotFound,
   component: PublisherPluginDetailRoute,

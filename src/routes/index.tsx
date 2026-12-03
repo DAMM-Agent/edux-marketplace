@@ -5,6 +5,7 @@ import { HomeBringSkillsSection } from "../components/HomeBringSkillsSection";
 import { HomeListingSection } from "../components/HomeListingSection";
 import { HomePopularPublishersSection } from "../components/HomePopularPublishersSection";
 import { HomeV2FoldBottomFade } from "../components/HomeV2FoldBottomFade";
+import { useTranslation } from "../i18n";
 import { FeatureFlagProvider, useFeatureFlag } from "../lib/featureFlags";
 import { loadInitialFeatureFlags, type InitialFeatureFlags } from "../lib/featureFlags.functions";
 import {
@@ -61,6 +62,8 @@ function SkillsHome() {
 }
 
 function SkillsHomeContent({ initialListing }: { initialListing: HomeListingInitialData | null }) {
+  const { t } = useTranslation();
+
   const showTestMessage = useFeatureFlag("homepageTestMessage");
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/" });
@@ -84,13 +87,15 @@ function SkillsHomeContent({ initialListing }: { initialListing: HomeListingInit
         <div className="home-v2-hero-bg" aria-hidden="true" />
 
         <h1 className="home-v2-headline oc-hero-title">
-          <span className="home-v2-action-word home-v2-static-headline">Tools for your agents</span>
+          <span className="home-v2-action-word home-v2-static-headline">
+            {t("Tools for your agents")}
+          </span>
         </h1>
 
         <p className="home-v2-sub oc-hero-lede">
           {showTestMessage
-            ? "Feature flag test is enabled."
-            : "Discover skills and plugins from top creators"}
+            ? t("Feature flag test is enabled.")
+            : t("Discover skills and plugins from top creators")}
         </p>
       </section>
 

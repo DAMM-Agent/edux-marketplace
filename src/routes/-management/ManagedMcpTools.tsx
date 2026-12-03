@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import { Textarea } from "../../components/ui/textarea";
+import { useTranslation } from "../../i18n";
 import { buildPluginDetailHref } from "../../lib/pluginRoutes";
 
 function message(error: unknown) {
@@ -35,6 +36,7 @@ type PublicationReceipt = Pick<
 > & { name: string; version: string };
 
 export function ManagedMcpTools({ packageName }: { packageName?: string }) {
+  const { t } = useTranslation();
   const getDefinition = useAction(api.managedMcp.getDefinition);
   const unpublish = useAction(api.managedMcp.unpublish);
   const [editor, setEditor] = useState<{ definition?: ManagedMcpDefinition } | null>(null);
@@ -99,7 +101,7 @@ export function ManagedMcpTools({ packageName }: { packageName?: string }) {
   }
 
   return (
-    <section className="my-4 grid gap-3" aria-label="Managed MCP integrations">
+    <section className="my-4 grid gap-3" aria-label={t("Managed MCP integrations")}>
       <div className="flex flex-wrap items-center gap-2">
         <Button
           onClick={() => {
@@ -109,12 +111,12 @@ export function ManagedMcpTools({ packageName }: { packageName?: string }) {
             setEditor({});
           }}
         >
-          Add MCP integration
+          {t("Add MCP integration")}
         </Button>
         {id && managedId === id ? (
           <>
             <Button variant="outline" disabled={busy} onClick={() => void edit()}>
-              Edit MCP integration
+              {t("Edit MCP integration")}
             </Button>
             <Button
               variant="outline"
@@ -124,30 +126,32 @@ export function ManagedMcpTools({ packageName }: { packageName?: string }) {
                 setConfirmUnpublish(true);
               }}
             >
-              Unpublish MCP integration
+              {t("Unpublish MCP integration")}
             </Button>
           </>
         ) : null}
       </div>
       {status ? (
         <p role="status" className="section-subtitle m-0">
-          {status}
+          {t(status)}
         </p>
       ) : null}
       {publication ? (
         <div className="grid gap-2">
           <p className="section-subtitle m-0">
-            Submission receipt · Release: {publication.releaseId}
-            {publication.attemptId ? ` · Publish attempt: ${publication.attemptId}` : ""}
+            {t("Submission receipt · Release:")} {publication.releaseId}
+            {publication.attemptId
+              ? t(" · Publish attempt: {{value0}}", { value0: publication.attemptId })
+              : ""}
           </p>
           {publication.publicationStatus === "published" ? (
             <a href={buildPluginDetailHref(publication.name, { ownerHandle: "openclaw" })}>
-              View published package
+              {t("View published package")}
             </a>
           ) : null}
         </div>
       ) : null}
-      {error && !confirmUnpublish ? <p role="alert">{error}</p> : null}
+      {error && !confirmUnpublish ? <p role="alert">{t(error)}</p> : null}
       <Dialog
         open={editor !== null}
         onOpenChange={(open) => {
@@ -157,11 +161,14 @@ export function ManagedMcpTools({ packageName }: { packageName?: string }) {
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {editor?.definition ? "Publish an updated MCP integration" : "Add MCP integration"}
+              {editor?.definition
+                ? t("Publish an updated MCP integration")
+                : t("Add MCP integration")}
             </DialogTitle>
             <DialogDescription>
-              Publish a remote service connection under OpenClaw. Changes create a new version;
-              installed connections keep their existing settings until updated.
+              {t(
+                "Publish a remote service connection under OpenClaw. Changes create a new version; installed connections keep their existing settings until updated.",
+              )}
             </DialogDescription>
           </DialogHeader>
           {editor ? (
@@ -181,19 +188,22 @@ export function ManagedMcpTools({ packageName }: { packageName?: string }) {
       <Dialog open={confirmUnpublish} onOpenChange={setConfirmUnpublish}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Unpublish {packageName}?</DialogTitle>
+            <DialogTitle>
+              {t("Unpublish")} {packageName}?
+            </DialogTitle>
             <DialogDescription>
-              This stops new availability through ClawHub. It does not remove or change existing
-              installations.
+              {t(
+                "This stops new availability through ClawHub. It does not remove or change existing installations.",
+              )}
             </DialogDescription>
           </DialogHeader>
-          {error ? <p role="alert">{error}</p> : null}
+          {error ? <p role="alert">{t(error)}</p> : null}
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setConfirmUnpublish(false)}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button disabled={busy} onClick={() => void remove()}>
-              {busy ? "Unpublishing…" : "Unpublish"}
+              {busy ? t("Unpublishing…") : t("Unpublish")}
             </Button>
           </div>
         </DialogContent>
@@ -209,6 +219,7 @@ function ManagedMcpForm({
   initial?: ManagedMcpDefinition;
   onPublished: (receipt: PublicationReceipt) => void;
 }) {
+  const { t } = useTranslation();
   const publish = useAction(api.managedMcp.publish);
   const [auth, setAuth] = useState<string>(initial?.connection.auth.kind ?? "oauth");
   const [busy, setBusy] = useState(false);
@@ -338,24 +349,24 @@ function ManagedMcpForm({
       <fieldset disabled={busy} className="grid gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
-            label="Integration id"
+            label={t("Integration id")}
             name="id"
             defaultValue={initial?.id}
             readOnly={Boolean(initial)}
-            placeholder="linear"
+            placeholder={t("linear")}
           />
-          <Field label="Version" name="version" defaultValue={nextVersion} />
-          <Field label="Display name" name="name" defaultValue={initial?.name} />
-          <Field label="Service company" name="company" defaultValue={initial?.company} />
+          <Field label={t("Version")} name="version" defaultValue={nextVersion} />
+          <Field label={t("Display name")} name="name" defaultValue={initial?.name} />
+          <Field label={t("Service company")} name="company" defaultValue={initial?.company} />
         </div>
         <Field
-          label="Brief description"
+          label={t("Brief description")}
           name="description"
           defaultValue={initial?.description}
           maxLength={300}
         />
         <SelectField
-          label="Category"
+          label={t("Category")}
           name="category"
           defaultValue={initial?.category ?? "integrations"}
           items={PLUGIN_CATEGORY_DEFINITIONS.map((item) => ({
@@ -364,7 +375,7 @@ function ManagedMcpForm({
           }))}
         />
         <Field
-          label="MCP endpoint"
+          label={t("MCP endpoint")}
           name="url"
           defaultValue={initial?.connection.url}
           type="url"
@@ -372,29 +383,29 @@ function ManagedMcpForm({
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField
-            label="Transport"
+            label={t("Transport")}
             name="transport"
             defaultValue={initial?.connection.transport ?? "streamable-http"}
             items={[
-              { value: "streamable-http", label: "Streamable HTTP" },
-              { value: "sse", label: "SSE" },
+              { value: "streamable-http", label: t("Streamable HTTP") },
+              { value: "sse", label: t("SSE") },
             ]}
           />
           <SelectField
-            label="Authentication"
+            label={t("Authentication")}
             name="auth"
             defaultValue={auth}
             onValueChange={setAuth}
             items={[
-              { value: "oauth", label: "OAuth" },
-              { value: "api-key", label: "API key" },
-              { value: "none", label: "No authentication" },
+              { value: "oauth", label: t("OAuth") },
+              { value: "api-key", label: t("API key") },
+              { value: "none", label: t("No authentication") },
             ]}
           />
         </div>
         {auth === "oauth" ? (
           <Field
-            label="OAuth scopes (optional)"
+            label={t("OAuth scopes (optional)")}
             name="scope"
             required={false}
             defaultValue={
@@ -405,7 +416,7 @@ function ManagedMcpForm({
         {auth === "api-key" ? (
           <>
             <Field
-              label="Credential header"
+              label={t("Credential header")}
               name="header"
               defaultValue={
                 initial?.connection.auth.kind === "api-key"
@@ -414,34 +425,34 @@ function ManagedMcpForm({
               }
             />
             <Field
-              label="Credential placeholder"
+              label={t("Credential placeholder")}
               name="placeholder"
               defaultValue={
                 initial?.connection.auth.kind === "api-key"
                   ? initial.connection.auth.placeholder
                   : ""
               }
-              placeholder="Bearer ${SERVICE_API_KEY}"
+              placeholder={t("Bearer ${SERVICE_API_KEY}")}
             />
             <p className="section-subtitle m-0">
-              Use an environment placeholder. Never enter an API key or token.
+              {t("Use an environment placeholder. Never enter an API key or token.")}
             </p>
           </>
         ) : null}
         <div className="grid gap-2">
-          <Label htmlFor="mcp-setup">Essential setup notes (optional)</Label>
+          <Label htmlFor="mcp-setup">{t("Essential setup notes (optional)")}</Label>
           <Textarea id="mcp-setup" name="setup" maxLength={2000} defaultValue={initial?.setup} />
         </div>
         <Field
-          label={initial ? "Replace icon (PNG, optional)" : "Icon (PNG)"}
+          label={initial ? t("Replace icon (PNG, optional)") : t("Icon (PNG)")}
           name="icon"
           type="file"
           accept="image/png"
           required={!initial}
           onChange={(event) => selectIcon(event.currentTarget.files?.[0])}
         />
-        {iconReading ? <p role="status">Reading icon…</p> : null}
-        {iconError ? <p role="alert">{iconError}</p> : null}
+        {iconReading ? <p role="status">{t("Reading icon…")}</p> : null}
+        {iconError ? <p role="alert">{t(iconError)}</p> : null}
         {iconPreview ? (
           <figure className="m-0 flex items-center gap-3">
             <img
@@ -449,28 +460,28 @@ function ManagedMcpForm({
               width="64"
               height="64"
               className="object-contain"
-              alt="Icon for this version"
+              alt={t("Icon for this version")}
               onError={() => setIconError("This image could not be displayed. Choose a valid PNG.")}
             />
-            <figcaption className="section-subtitle m-0">Icon for this version</figcaption>
+            <figcaption className="section-subtitle m-0">{t("Icon for this version")}</figcaption>
           </figure>
         ) : null}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
-            label="Icon license or rights"
+            label={t("Icon license or rights")}
             name="iconLicense"
             value={iconLicense}
             onChange={(event) => setIconLicense(event.currentTarget.value)}
-            placeholder="MIT or provider brand terms"
+            placeholder={t("MIT or provider brand terms")}
           />
           <Field
-            label="Icon attribution"
+            label={t("Icon attribution")}
             name="iconAttribution"
             value={iconAttribution}
             onChange={(event) => setIconAttribution(event.currentTarget.value)}
           />
           <Field
-            label="Official icon source URL"
+            label={t("Official icon source URL")}
             name="iconSourceUrl"
             type="url"
             value={iconSourceUrl}
@@ -478,7 +489,7 @@ function ManagedMcpForm({
             onChange={(event) => setIconSourceUrl(event.currentTarget.value)}
           />
           <Field
-            label="Icon license or brand terms URL"
+            label={t("Icon license or brand terms URL")}
             name="iconLicenseUrl"
             type="url"
             value={iconLicenseUrl}
@@ -487,26 +498,28 @@ function ManagedMcpForm({
           />
         </div>
         <p className="section-subtitle m-0">
-          Company logos keep their own rights and attribution. The wrapper’s MIT license does not
-          license the logo.
+          {t(
+            "Company logos keep their own rights and attribution. The wrapper’s MIT license does not license the logo.",
+          )}
         </p>
         <label className="flex items-start gap-2 text-sm">
-          <input className="mt-1" type="checkbox" required />I have the rights to publish this
-          wrapper and icon under their stated licenses.
+          <input className="mt-1" type="checkbox" required />
+          {t("I have the rights to publish this wrapper and icon under their stated licenses.")}
         </label>
       </fieldset>
       <p className="section-subtitle m-0">
-        Normal publication checks apply. Scanning the package does not certify the remote service or
-        its future tools.
+        {t(
+          "Normal publication checks apply. Scanning the package does not certify the remote service or its future tools.",
+        )}
       </p>
       <div ref={publishActionsRef} className="grid gap-2">
         {publishError ? (
           <Alert ref={publishAlertRef} variant="destructive" tabIndex={-1}>
-            <AlertDescription>{publishError.message}</AlertDescription>
+            <AlertDescription>{t(publishError.message)}</AlertDescription>
           </Alert>
         ) : null}
         <Button type="submit" disabled={busy || iconReading || Boolean(iconError)}>
-          {busy ? "Submitting…" : "Publish version"}
+          {busy ? t("Submitting…") : t("Publish version")}
         </Button>
       </div>
     </form>
@@ -538,6 +551,7 @@ function SelectField({
   defaultValue: string;
   onValueChange?: (value: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="grid gap-2">
       <Label htmlFor={`mcp-${name}`}>{label}</Label>
@@ -548,7 +562,7 @@ function SelectField({
         <SelectContent>
           {items.map((item) => (
             <SelectItem key={item.value} value={item.value}>
-              {item.label}
+              {t(item.label)}
             </SelectItem>
           ))}
         </SelectContent>

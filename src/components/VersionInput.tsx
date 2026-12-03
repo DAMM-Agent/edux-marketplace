@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type * as React from "react";
 import semver from "semver";
+import { useTranslation } from "../i18n";
 import { cn } from "../lib/utils";
 import { Input } from "./ui/input";
 
@@ -16,6 +17,8 @@ export function VersionInput({
   disabled,
   ...props
 }: VersionInputProps) {
+  const { t } = useTranslation();
+
   const baseVersion = getBaseVersion(value);
   const canStepDown = Boolean(baseVersion && baseVersion.patch > 0);
 
@@ -38,7 +41,7 @@ export function VersionInput({
       <div className="absolute right-2 top-1/2 flex -translate-y-1/2 flex-col">
         <button
           type="button"
-          aria-label="Increase patch version"
+          aria-label={t("Increase patch version")}
           className="flex h-5 w-7 items-center justify-center rounded-[var(--radius-sm)] text-[color:var(--ink-soft)] transition-colors hover:bg-[color:var(--surface-muted)] hover:text-[color:var(--ink)] disabled:pointer-events-none disabled:opacity-40"
           disabled={disabled}
           onClick={() => stepPatch(1)}
@@ -47,7 +50,7 @@ export function VersionInput({
         </button>
         <button
           type="button"
-          aria-label="Decrease patch version"
+          aria-label={t("Decrease patch version")}
           className="flex h-5 w-7 items-center justify-center rounded-[var(--radius-sm)] text-[color:var(--ink-soft)] transition-colors hover:bg-[color:var(--surface-muted)] hover:text-[color:var(--ink)] disabled:pointer-events-none disabled:opacity-40"
           disabled={disabled || !canStepDown}
           onClick={() => stepPatch(-1)}

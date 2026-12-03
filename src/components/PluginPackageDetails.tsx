@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, type ReactNode } from "react";
+import { useTranslation } from "../i18n";
 import {
   Dialog,
   DialogContent,
@@ -44,6 +45,8 @@ export function PluginPackageDetails({
   compatibility: ReactNode;
   versionsPanel: (hidden: boolean) => ReactNode;
 }) {
+  const { t } = useTranslation();
+
   const tabs = [
     { id: "activity", label: "Activity", panel: activity },
     ...(configuration
@@ -66,22 +69,26 @@ export function PluginPackageDetails({
         <button
           className="catalog-detail__release"
           type="button"
-          aria-label={version ? "View release " + version : "View releases"}
+          aria-label={version ? "View release " + version : t("View releases")}
         >
-          {version ?? "View releases"}
+          {version ?? t("View releases")}
         </button>
       </DialogTrigger>
       <DialogContent className="plugin-package-dialog">
         <DialogHeader>
-          <DialogTitle>Release details</DialogTitle>
+          <DialogTitle>{t("Release details")}</DialogTitle>
           <DialogDescription>{name}</DialogDescription>
         </DialogHeader>
         {downloadHref ? (
           <a className="plugin-package-dialog__download" href={downloadHref}>
-            Download
+            {t("Download")}
           </a>
         ) : null}
-        <div role="tablist" aria-label="Plugin detail tabs" className="plugin-package-dialog__tabs">
+        <div
+          role="tablist"
+          aria-label={t("Plugin detail tabs")}
+          className="plugin-package-dialog__tabs"
+        >
           {tabs.map((tab, index) => (
             <button
               key={tab.id}
@@ -112,7 +119,7 @@ export function PluginPackageDetails({
                 refs.current[next]?.focus();
               }}
             >
-              {tab.label}
+              {t(tab.label)}
             </button>
           ))}
         </div>

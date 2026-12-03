@@ -13,6 +13,8 @@ import {
 } from "../../components/BrowseControls";
 import { PublisherListItem } from "../../components/PublisherListItem";
 import { convexHttp } from "../../convex/client";
+import { translate } from "../../i18n";
+import { useTranslation } from "../../i18n";
 import { getClawHubSiteUrl, SITE_NAME } from "../../lib/site";
 
 type OfficialSearchState = {
@@ -61,10 +63,14 @@ export const Route = createFileRoute("/official/")({
   validateSearch: (search): OfficialSearchState => ({
     q: typeof search.q === "string" && search.q.trim() ? search.q.trim() : undefined,
   }),
-  head: () => {
+  head: (options) => {
+    const match = options?.match;
     const siteUrl = getClawHubSiteUrl();
-    const title = `Official · ${SITE_NAME}`;
-    const description = "The organizations behind the top skills and plugins on ClawHub.";
+    const title = `${translate(match?.context?.locale ?? "en", "Official")} · ${SITE_NAME}`;
+    const description = translate(
+      match?.context?.locale ?? "en",
+      "The organizations behind the top skills and plugins on ClawHub.",
+    );
 
     return {
       links: [
@@ -90,6 +96,8 @@ export const Route = createFileRoute("/official/")({
 });
 
 function OfficialIndex() {
+  const { t } = useTranslation();
+
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const organizations = Route.useLoaderData();
@@ -164,9 +172,9 @@ function OfficialIndex() {
     <main className="browse-page browse-page-borderless-header official-browse-page">
       <div className="browse-page-header official-page-header">
         <div className="browse-page-header-main">
-          <h1 className="browse-title">Official</h1>
+          <h1 className="browse-title">{t("Official")}</h1>
           <p className="official-page-description">
-            The organizations behind the top skills and plugins on ClawHub
+            {t("The organizations behind the top skills and plugins on ClawHub")}
           </p>
         </div>
       </div>
@@ -177,15 +185,15 @@ function OfficialIndex() {
             <BrowseSearchTrigger
               open={browseSearch.open}
               onOpen={browseSearch.openSearch}
-              label="Search official organizations"
+              label={t("Search official organizations")}
             />
           </BrowseActions>
         </BrowseControlsRow>
         <BrowseSearchPanel open={browseSearch.open}>
           <BrowseSearchInput
             inputRef={searchInputRef}
-            label="official organization search"
-            placeholder="Search official organizations..."
+            label={t("official organization search")}
+            placeholder={t("Search official organizations...")}
             value={query}
             onChange={handleQueryChange}
             onClear={browseSearch.closeSearch}
@@ -199,7 +207,7 @@ function OfficialIndex() {
         <div className="browse-results">
           {publishers.length === 0 ? (
             <div className="empty-state">
-              <p className="empty-state-title">No official organizations found</p>
+              <p className="empty-state-title">{t("No official organizations found")}</p>
             </div>
           ) : (
             <div className="browse-list-stack">

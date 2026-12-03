@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import type { Doc } from "../../../convex/_generated/dataModel";
 import { Button } from "../../components/ui/button";
+import { useTranslation } from "../../i18n";
 import { formatTimestamp, resolveOwnerParam, type ReportedSkillEntry } from "./managementShared";
 
 export function ReportsPage({
@@ -23,23 +24,24 @@ export function ReportsPage({
   onHardDeleteSkill: (skill: Doc<"skills">) => void;
   onToggleSkillHidden: (skill: Doc<"skills">) => void;
 }) {
+  const { t, locale } = useTranslation();
   const searchId = useId();
 
   return (
     <div className="management-view">
-      <h2 className="section-title text-[1.2rem] m-0">Reported skills</h2>
+      <h2 className="section-title text-[1.2rem] m-0">{t("Reported skills")}</h2>
       <p className="section-subtitle m-0 mt-1">
-        Skills the community has flagged. Review each report and take action.
+        {t("Skills the community has flagged. Review each report and take action.")}
       </p>
       <div className="management-controls">
         <div className="management-control management-search">
           <label className="mono" htmlFor={searchId}>
-            Filter
+            {t("Filter")}
           </label>
           <input
             id={searchId}
             type="search"
-            placeholder="Search reported skills"
+            placeholder={t("Search reported skills")}
             value={search}
             onChange={(event) => onChangeSearch(event.target.value)}
           />
@@ -50,7 +52,7 @@ export function ReportsPage({
       </div>
       <div className="management-list">
         {!items ? (
-          <div className="management-empty">Loading reports…</div>
+          <div className="management-empty">{t("Loading reports…")}</div>
         ) : items.length === 0 ? (
           <div className="management-empty">{reportCountLabel}</div>
         ) : (
@@ -73,9 +75,14 @@ export function ReportsPage({
                     <span className="wrap-anywhere">{skillTarget}</span> · v
                     {latestVersion?.version ?? "—"}
                     {" · "}
-                    {skill.reportCount ?? 0} report
-                    {(skill.reportCount ?? 0) === 1 ? "" : "s"}
-                    {skill.lastReportedAt ? ` · last ${formatTimestamp(skill.lastReportedAt)}` : ""}
+                    {t((skill.reportCount ?? 0) === 1 ? "{{count}} report" : "{{count}} reports", {
+                      count: skill.reportCount ?? 0,
+                    })}
+                    {skill.lastReportedAt
+                      ? t(" · last {{value0}}", {
+                          value0: formatTimestamp(skill.lastReportedAt, locale),
+                        })
+                      : ""}
                   </div>
                   {reportEntries.length > 0 ? (
                     <div className="management-sublist">
@@ -85,46 +92,51 @@ export function ReportsPage({
                           className="management-report-item"
                         >
                           <span className="management-report-meta">
-                            {formatTimestamp(report.createdAt)}
-                            {report.reporterHandle ? ` · @${report.reporterHandle}` : ""}
+                            {formatTimestamp(report.createdAt, locale)}
+                            {report.reporterHandle
+                              ? t(" · @{{value0}}", { value0: report.reporterHandle })
+                              : ""}
                           </span>
                           <span>{report.reason}</span>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <div className="section-subtitle m-0">No report reasons yet.</div>
+                    <div className="section-subtitle m-0">{t("No report reasons yet.")}</div>
                   )}
                 </div>
                 <div className="management-actions">
                   <Button asChild>
                     <Link
                       to="/management"
-                      aria-label={`Manage ${skillTarget}`}
+                      aria-label={t("Manage {{value0}}", { value0: skillTarget })}
                       search={{
                         view: "skills",
                         skill: skill.slug,
                         plugin: undefined,
                       }}
                     >
-                      Manage
+                      {t("Manage")}
                     </Link>
                   </Button>
                   <Button
                     type="button"
-                    aria-label={`${visibilityAction} ${skillTarget}`}
+                    aria-label={t("{{value0}} {{value1}}", {
+                      value0: t(visibilityAction),
+                      value1: skillTarget,
+                    })}
                     onClick={() => onToggleSkillHidden(skill)}
                   >
-                    {visibilityAction}
+                    {t(visibilityAction)}
                   </Button>
                   {admin ? (
                     <Button
                       type="button"
                       variant="destructive"
-                      aria-label={`Hard delete ${skillTarget}`}
+                      aria-label={t("Hard delete {{value0}}", { value0: skillTarget })}
                       onClick={() => onHardDeleteSkill(skill)}
                     >
-                      Hard delete
+                      {t("Hard delete")}
                     </Button>
                   ) : null}
                 </div>

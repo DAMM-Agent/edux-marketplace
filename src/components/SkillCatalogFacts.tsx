@@ -1,4 +1,5 @@
 import type { NormalizedSecurityStatus } from "clawhub-schema/securityAudit";
+import { useTranslation } from "../i18n";
 import { CatalogDetailFact, useCatalogDateFormatter } from "./CatalogDetailLayout";
 
 const verdicts = {
@@ -25,6 +26,8 @@ export function SkillCatalogFacts({
   license?: string | null;
   platforms?: string[];
 }) {
+  const { t } = useTranslation();
+
   const dateFormatter = useCatalogDateFormatter();
   const date = typeof updatedAt === "number" ? new Date(updatedAt) : null;
   const updated = date && Number.isFinite(date.valueOf()) ? date : null;
@@ -34,16 +37,16 @@ export function SkillCatalogFacts({
   const Score = auditHref ? "a" : "span";
   if (!verdict && !version && !updated && !license && !platforms?.length) return null;
   return (
-    <div className="catalog-detail__facts" role="group" aria-label="Skill metadata">
+    <div className="catalog-detail__facts" role="group" aria-label={t("Skill metadata")}>
       {verdict && (
-        <CatalogDetailFact label="Security check" wide>
+        <CatalogDetailFact label={t("Security check")} wide>
           <Score
             className="skill-catalog-security-score"
             href={auditHref}
-            aria-label={auditHref ? `Full security report: ${verdict.label}` : undefined}
-            title={auditHref ? "Full security report" : undefined}
+            aria-label={auditHref ? `Full security report: ${t(verdict.label)}` : undefined}
+            title={auditHref ? t("Full security report") : undefined}
           >
-            <span>{verdict.label}</span>
+            <span>{t(verdict.label)}</span>
             <span className="security-audit-meter" data-level={verdict.bars} aria-hidden="true">
               <span />
               <span />
@@ -52,15 +55,15 @@ export function SkillCatalogFacts({
           </Score>
         </CatalogDetailFact>
       )}
-      {version && <CatalogDetailFact label="Version">{version}</CatalogDetailFact>}
+      {version && <CatalogDetailFact label={t("Version")}>{version}</CatalogDetailFact>}
       {updated && (
-        <CatalogDetailFact label="Updated">
+        <CatalogDetailFact label={t("Updated")}>
           <time dateTime={updated.toISOString()}>{dateFormatter.format(updated)}</time>
         </CatalogDetailFact>
       )}
-      {license && <CatalogDetailFact label="License">{license}</CatalogDetailFact>}
+      {license && <CatalogDetailFact label={t("License")}>{license}</CatalogDetailFact>}
       {platforms?.length ? (
-        <CatalogDetailFact label="Platforms">
+        <CatalogDetailFact label={t("Platforms")}>
           {platforms.map((os) => (
             <span className="skill-catalog-chip" key={os}>
               {os}

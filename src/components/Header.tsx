@@ -29,6 +29,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { api } from "../../convex/_generated/api";
+import { useTranslation } from "../i18n";
 import {
   emitPublicSearchSubmission,
   emitAnalytics,
@@ -59,6 +60,7 @@ import {
   type UnifiedSkillResult,
 } from "../lib/useUnifiedSearch";
 import { GitHubIcon as GitHubLogo } from "./BrandIcons";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MarketplaceIcon } from "./MarketplaceIcon";
 import { OfficialBadge } from "./OfficialBadge";
 import { Button } from "./ui/button";
@@ -98,6 +100,8 @@ function useAppleSearchShortcut() {
 }
 
 function NavSearchShortcutKbd({ isApple }: { isApple: boolean }) {
+  const { t } = useTranslation();
+
   return (
     <kbd className="navbar-search-kbd" aria-hidden="true">
       {isApple ? (
@@ -107,7 +111,7 @@ function NavSearchShortcutKbd({ isApple }: { isApple: boolean }) {
         </>
       ) : (
         <>
-          <span className="navbar-search-kbd-key">Ctrl</span>
+          <span className="navbar-search-kbd-key">{t("Ctrl")}</span>
           <span className="navbar-search-kbd-plus">+</span>
           <span className="navbar-search-kbd-key">K</span>
         </>
@@ -160,6 +164,8 @@ type TypeaheadSnapshot = {
 };
 
 export default function Header() {
+  const { t } = useTranslation();
+
   const { isAuthenticated, isLoading, me } = useAuthStatus();
   const { signIn, signOut } = useAuthActions();
   const { theme, mode, setMode } = useThemeMode();
@@ -224,11 +230,11 @@ export default function Header() {
         kind: "footer",
         key: "footer-skills",
         section: "skills",
-        label: `See skill results for "${trimmedNavSearchQuery}"`,
+        label: t('See skill results for "{{query}}"', { query: trimmedNavSearchQuery }),
       });
     }
     return items;
-  }, [hasNavSearchQuery, skillResults, trimmedNavSearchQuery]);
+  }, [hasNavSearchQuery, skillResults, trimmedNavSearchQuery, t]);
 
   const typeaheadPluginItems = useMemo<TypeaheadItem[]>(() => {
     if (!hasNavSearchQuery) return [];
@@ -241,11 +247,11 @@ export default function Header() {
         kind: "footer",
         key: "footer-plugins",
         section: "plugins",
-        label: `See plugin results for "${trimmedNavSearchQuery}"`,
+        label: t('See plugin results for "{{query}}"', { query: trimmedNavSearchQuery }),
       });
     }
     return items;
-  }, [hasNavSearchQuery, pluginResults, trimmedNavSearchQuery]);
+  }, [hasNavSearchQuery, pluginResults, trimmedNavSearchQuery, t]);
 
   const typeaheadTemplateItems = useMemo<TypeaheadItem[]>(() => {
     if (!hasNavSearchQuery) return [];
@@ -258,11 +264,11 @@ export default function Header() {
         kind: "footer",
         key: "footer-templates",
         section: "templates",
-        label: `See template results for "${trimmedNavSearchQuery}"`,
+        label: t('See template results for "{{query}}"', { query: trimmedNavSearchQuery }),
       });
     }
     return items;
-  }, [hasNavSearchQuery, templateResults, trimmedNavSearchQuery]);
+  }, [hasNavSearchQuery, templateResults, trimmedNavSearchQuery, t]);
 
   const typeaheadCreatorItems = useMemo<TypeaheadItem[]>(() => {
     if (!hasNavSearchQuery) return [];
@@ -275,11 +281,11 @@ export default function Header() {
         kind: "footer",
         key: "footer-creators",
         section: "creators",
-        label: `See creator results for "${trimmedNavSearchQuery}"`,
+        label: t('See creator results for "{{query}}"', { query: trimmedNavSearchQuery }),
       });
     }
     return items;
-  }, [creatorResults, hasNavSearchQuery, trimmedNavSearchQuery]);
+  }, [creatorResults, hasNavSearchQuery, trimmedNavSearchQuery, t]);
 
   const availableTypeahead = useMemo<TypeaheadSnapshot>(() => {
     const groups: TypeaheadGroup[] = [];
@@ -538,7 +544,7 @@ export default function Header() {
                 <button
                   className="nav-mobile-trigger"
                   type="button"
-                  aria-label="Open menu"
+                  aria-label={t("Open menu")}
                   onClick={() => setMobileMenuOpen(true)}
                 >
                   <Menu className="h-4 w-4" aria-hidden="true" />
@@ -560,7 +566,7 @@ export default function Header() {
                   <div className="mobile-nav-section">
                     <SheetClose asChild>
                       <Link to="/" className="mobile-nav-link">
-                        Home
+                        {t("Home")}
                       </Link>
                     </SheetClose>
                     {PRIMARY_NAV_ITEMS.map((item) => (
@@ -570,7 +576,7 @@ export default function Header() {
                           search={(item.search ?? {}) as never}
                           className="mobile-nav-link"
                         >
-                          {item.label}
+                          {t(item.label)}
                         </Link>
                       </SheetClose>
                     ))}
@@ -583,7 +589,7 @@ export default function Header() {
                             target="_blank"
                             rel="noreferrer"
                           >
-                            <span>{item.label}</span>
+                            <span>{t(item.label)}</span>
                             <ExternalLink
                               size={16}
                               className="mobile-nav-link-external"
@@ -596,7 +602,7 @@ export default function Header() {
                             search={(item.search ?? {}) as never}
                             className="mobile-nav-link"
                           >
-                            {item.label}
+                            {t(item.label)}
                           </Link>
                         )}
                       </SheetClose>
@@ -604,7 +610,7 @@ export default function Header() {
                   </div>
                   {!isAuthResolving && !isAuthenticated ? (
                     <div className="mobile-nav-section mobile-nav-appearance-section">
-                      <span className="mobile-nav-section-title">Appearance</span>
+                      <span className="mobile-nav-section-title">{t("Appearance")}</span>
                       <NavbarThemeSwitcher mode={mode} onSetMode={setThemeMode} />
                     </div>
                   ) : null}
@@ -624,7 +630,7 @@ export default function Header() {
               <span className="brand-name brand-name-responsive">{SITE_NAME}</span>
             </Link>
 
-            <nav className="navbar-calm-rail" aria-label="Primary navigation">
+            <nav className="navbar-calm-rail" aria-label={t("Primary navigation")}>
               {PRIMARY_NAV_ITEMS.map((item) => (
                 <HeaderNavTab
                   key={item.to + item.label}
@@ -647,7 +653,7 @@ export default function Header() {
                     <button
                       className="navbar-calm-more-trigger"
                       type="button"
-                      aria-label="More navigation"
+                      aria-label={t("More navigation")}
                     >
                       <MoreHorizontal size={16} aria-hidden="true" />
                     </button>
@@ -674,7 +680,7 @@ export default function Header() {
                 className="navbar-search"
                 onSubmit={handleNavSearch}
                 role="search"
-                aria-label="Site search"
+                aria-label={t("Site search")}
               >
                 <Search size={16} className="navbar-search-icon" aria-hidden="true" />
                 <input
@@ -682,12 +688,12 @@ export default function Header() {
                   className="navbar-search-input"
                   type="search"
                   role="combobox"
-                  placeholder="Search skills, plugins, templates, and creators"
+                  placeholder={t("Search skills, plugins, templates, and creators")}
                   value={navSearchQuery}
                   onChange={(e) => handleNavSearchChange(e.target.value)}
                   onFocus={() => setTypeaheadOpen(true)}
                   onKeyDown={handleSearchKeyDown}
-                  aria-label="Search"
+                  aria-label={t("Search")}
                   aria-autocomplete="list"
                   aria-expanded={showTypeahead}
                   aria-controls="navbar-search-typeahead"
@@ -715,11 +721,12 @@ export default function Header() {
           </div>
 
           <div className="navbar-calm-actions nav-actions">
+            <LanguageSwitcher />
             <button
               ref={mobileSearchTriggerRef}
               className="navbar-search-mobile-trigger"
               type="button"
-              aria-label={mobileSearchOpen ? "Close search" : "Search"}
+              aria-label={t(mobileSearchOpen ? "Close search" : "Search")}
               aria-expanded={mobileSearchOpen}
               onClick={() => {
                 const nextOpen = !mobileSearchOpen;
@@ -743,7 +750,7 @@ export default function Header() {
                 <DropdownMenuTrigger asChild>
                   <button className="user-trigger" type="button">
                     {avatar ? (
-                      <img src={avatar} alt={me.displayName ?? me.name ?? "User avatar"} />
+                      <img src={avatar} alt={me.displayName ?? me.name ?? t("User avatar")} />
                     ) : (
                       <span className="user-menu-fallback">{initial}</span>
                     )}
@@ -760,14 +767,14 @@ export default function Header() {
                         className="flex items-center gap-2"
                       >
                         <UserRound size={14} aria-hidden="true" />
-                        Profile
+                        {t("Profile")}
                       </Link>
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem asChild>
                     <Link to="/dashboard" className="flex items-center gap-2">
                       <LayoutDashboard size={14} aria-hidden="true" />
-                      Dashboard
+                      {t("Dashboard")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
@@ -777,40 +784,42 @@ export default function Header() {
                       className="flex items-center gap-2"
                     >
                       <Plus size={14} aria-hidden="true" />
-                      Add skill or plugin
+                      {t("Add skill or plugin")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to="/stars" className="flex items-center gap-2">
                       <Bookmark size={14} aria-hidden="true" />
-                      Bookmarks
+                      {t("Bookmarks")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to="/settings" className="flex items-center gap-2">
                       <Settings size={14} aria-hidden="true" />
-                      Settings
+                      {t("Settings")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <div className="user-dropdown-theme-row" role="group" aria-label="Theme">
+                  <div className="user-dropdown-theme-row" role="group" aria-label={t("Theme")}>
                     {THEME_MODE_ITEMS.map(({ mode: themeMode, label, Icon }) => (
                       <DropdownMenuItem
                         key={themeMode}
-                        aria-label={label}
+                        aria-label={t(label)}
                         aria-current={mode === themeMode ? "true" : undefined}
                         className="user-dropdown-theme-button"
                         data-status={mode === themeMode ? "active" : undefined}
-                        title={label}
+                        title={t(label)}
                         onClick={() => setThemeMode(themeMode)}
                       >
                         <Icon size={15} aria-hidden="true" />
-                        <span className="sr-only">{label}</span>
+                        <span className="sr-only">{t(label)}</span>
                       </DropdownMenuItem>
                     ))}
                   </div>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => void signOut()}>Sign out</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => void signOut()}>
+                    {t("Sign out")}
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : isAuthResolving ? (
@@ -821,7 +830,7 @@ export default function Header() {
                   variant="outline"
                   size="sm"
                   type="button"
-                  aria-label="Sign in with GitHub"
+                  aria-label={t("Sign in with GitHub")}
                   className="github-sign-in-button"
                   disabled={isLoading}
                   onClick={() => {
@@ -837,10 +846,10 @@ export default function Header() {
                 >
                   <GitHubLogo className="github-sign-in-logo" />
                   <span className="sign-in-full-copy" aria-hidden="true">
-                    Sign in with GitHub
+                    {t("Sign in with GitHub")}
                   </span>
                   <span className="sign-in-compact-copy" aria-hidden="true">
-                    Sign in
+                    {t("Sign in")}
                   </span>
                 </Button>
               </>
@@ -852,7 +861,7 @@ export default function Header() {
           <button
             className="navbar-search-mobile-overlay"
             type="button"
-            aria-label="Close search"
+            aria-label={t("Close search")}
             tabIndex={-1}
             onPointerDown={() => {
               setTypeaheadOpen(false);
@@ -871,12 +880,12 @@ export default function Header() {
                 className="navbar-search-input"
                 type="search"
                 role="combobox"
-                placeholder="Search skills, plugins, templates, and creators"
+                placeholder={t("Search skills, plugins, templates, and creators")}
                 value={navSearchQuery}
                 onChange={(e) => handleNavSearchChange(e.target.value)}
                 onFocus={() => setTypeaheadOpen(true)}
                 onKeyDown={handleSearchKeyDown}
-                aria-label="Search"
+                aria-label={t("Search")}
                 aria-autocomplete="list"
                 aria-expanded={showMobileTypeahead}
                 aria-controls="navbar-search-typeahead"
@@ -888,14 +897,14 @@ export default function Header() {
                 <button
                   className="navbar-search-mobile-clear"
                   type="button"
-                  aria-label="Clear search"
+                  aria-label={t("Clear search")}
                   onClick={() => {
                     setNavSearchQuery("");
                     setTypeaheadOpen(false);
                     mobileSearchInputRef.current?.focus();
                   }}
                 >
-                  Clear
+                  {t("Clear")}
                 </button>
               ) : null}
             </form>
@@ -933,6 +942,8 @@ function HeaderNavTab({
   item: HeaderNavItem;
   pathname: string;
 }) {
+  const { t } = useTranslation();
+
   const isActiveByPrefix = item.activePathPrefixes?.some((prefix) => pathname.startsWith(prefix));
 
   if (item.href) {
@@ -943,7 +954,7 @@ function HeaderNavTab({
         className={className}
         data-status={isActiveByPrefix ? "active" : undefined}
       >
-        {item.label}
+        {t(item.label)}
       </a>
     );
   }
@@ -956,7 +967,7 @@ function HeaderNavTab({
       search={(item.search ?? {}) as never}
       data-status={isActiveByPrefix ? "active" : undefined}
     >
-      {item.label}
+      {t(item.label)}
     </Link>
   );
 }
@@ -986,6 +997,8 @@ function SearchTypeahead({
   onSelectItem: (item: TypeaheadItem) => void;
   snapshot: TypeaheadSnapshot;
 }) {
+  const { t } = useTranslation();
+
   const { query, groups } = snapshot;
   const hasQuery = query.length > 0;
   const hasMatches = groups.length > 0;
@@ -998,7 +1011,7 @@ function SearchTypeahead({
             <span className="navbar-search-typeahead-status-icon" aria-hidden="true">
               <Search size={17} />
             </span>
-            <span>Start typing to search skills, plugins, templates, and creators</span>
+            <span>{t("Start typing to search skills, plugins, templates, and creators")}</span>
           </div>
         ) : null}
         {hasQuery && loading && !hasMatches ? (
@@ -1006,20 +1019,20 @@ function SearchTypeahead({
             <span className="navbar-search-typeahead-status-icon" aria-hidden="true">
               <Loader2 className="navbar-search-typeahead-status-spinner" size={17} />
             </span>
-            <span>Searching…</span>
+            <span>{t("Searching…")}</span>
           </div>
         ) : null}
         {hasQuery && !loading && skillSearchError ? (
-          <div role="alert">Unable to search skills. Please try again later.</div>
+          <div role="alert">{t("Unable to search skills. Please try again later.")}</div>
         ) : null}
         {hasQuery && !loading && pluginSearchError ? (
           <div role="alert" className="navbar-search-typeahead-status">
-            Unable to search plugins. Please try again later.
+            {t("Unable to search plugins. Please try again later.")}
           </div>
         ) : null}
         {hasQuery && !loading && templateSearchError ? (
           <div role="alert" className="navbar-search-typeahead-status">
-            Unable to search templates. Please try again later.
+            {t("Unable to search templates. Please try again later.")}
           </div>
         ) : null}
         {hasQuery &&
@@ -1029,14 +1042,14 @@ function SearchTypeahead({
         !skillSearchError &&
         !templateSearchError ? (
           <div className="navbar-search-typeahead-status">
-            No skills, plugins, templates, or creators found for "{query}"
+            {t('No skills, plugins, templates, or creators found for "{{query}}"', { query })}
           </div>
         ) : null}
         {hasMatches ? (
           <div
             className="navbar-search-typeahead-results"
             role="listbox"
-            aria-label="Search suggestions"
+            aria-label={t("Search suggestions")}
           >
             {groups.map((group) => (
               <div
@@ -1049,7 +1062,7 @@ function SearchTypeahead({
                   id={`navbar-search-typeahead-${group.section}-heading`}
                   className="navbar-search-typeahead-heading"
                 >
-                  {group.label}
+                  {t(group.label)}
                 </div>
                 {group.items.map((item, index) => (
                   <TypeaheadRow
@@ -1073,7 +1086,7 @@ function SearchTypeahead({
               onMouseDown={(event) => event.preventDefault()}
               onClick={onUpdate}
             >
-              Update results
+              {t("Update results")}
             </Button>
           </div>
         ) : null}
@@ -1081,14 +1094,14 @@ function SearchTypeahead({
           <div
             className="navbar-search-typeahead-status is-loading"
             role="status"
-            aria-label="Searching"
+            aria-label={t("Searching")}
           >
             <Loader2
               className="navbar-search-typeahead-status-spinner"
               size={17}
               aria-hidden="true"
             />
-            <span>Searching…</span>
+            <span>{t("Searching…")}</span>
           </div>
         ) : null}
       </div>
@@ -1144,6 +1157,8 @@ function getTypeaheadOptionId(item: TypeaheadItem) {
 }
 
 function TypeaheadRowIcon({ item }: { item: TypeaheadItem }) {
+  const { t } = useTranslation();
+
   if (item.kind === "skill") {
     if (!isUnifiedNativeSkillResult(item.result)) {
       return (
@@ -1157,7 +1172,7 @@ function TypeaheadRowIcon({ item }: { item: TypeaheadItem }) {
       <span className="navbar-search-typeahead-icon" aria-hidden="true">
         <MarketplaceIcon
           kind="skill"
-          label={label}
+          label={t(label)}
           imageUrl={item.result.skill.icon}
           skill={item.result.skill}
           size="xs"
@@ -1172,7 +1187,7 @@ function TypeaheadRowIcon({ item }: { item: TypeaheadItem }) {
       <span className="navbar-search-typeahead-icon" aria-hidden="true">
         <MarketplaceIcon
           kind="plugin"
-          label={label}
+          label={t(label)}
           imageUrl={item.result.plugin.icon}
           rasterAssetUrl={item.result.plugin.iconAssetUrl}
           size="xs"
@@ -1187,7 +1202,7 @@ function TypeaheadRowIcon({ item }: { item: TypeaheadItem }) {
       <span className="navbar-search-typeahead-icon" aria-hidden="true">
         <MarketplaceIcon
           kind="template"
-          label={label}
+          label={t(label)}
           imageUrl={item.result.template.icon}
           rasterAssetUrl={item.result.template.iconAssetUrl}
           size="xs"
@@ -1321,16 +1336,18 @@ function NavbarThemeSwitcher({
   mode: (typeof THEME_MODE_ITEMS)[number]["mode"];
   onSetMode: (mode: (typeof THEME_MODE_ITEMS)[number]["mode"]) => void;
 }) {
+  const { t } = useTranslation();
+
   return (
-    <div className="navbar-theme-switcher" role="group" aria-label="Theme mode">
+    <div className="navbar-theme-switcher" role="group" aria-label={t("Theme mode")}>
       {THEME_MODE_ITEMS.map(({ mode: themeMode, label, Icon }) => (
         <button
           key={themeMode}
           type="button"
           className={`navbar-theme-switcher-btn${mode === themeMode ? " is-active" : ""}`}
-          aria-label={label}
+          aria-label={t(label)}
           aria-pressed={mode === themeMode}
-          title={label}
+          title={t(label)}
           onClick={(event) => {
             onSetMode(themeMode);
             event.currentTarget.blur();

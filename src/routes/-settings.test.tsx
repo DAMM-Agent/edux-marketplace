@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
+import { I18nProvider, useTranslation } from "../i18n";
 import { Settings } from "./settings";
 
 const useQueryMock = vi.fn();
@@ -262,6 +263,16 @@ function getLastQueryArgs(functionName: string) {
   return undefined;
 }
 
+function LanguageSwitchForTest() {
+  const { setLocale } = useTranslation();
+  return (
+    <>
+      <button onClick={() => setLocale("zh-CN")}>Switch to Chinese</button>
+      <button onClick={() => setLocale("en")}>Switch to English</button>
+    </>
+  );
+}
+
 describe("Settings", () => {
   beforeEach(() => {
     Element.prototype.scrollIntoView = vi.fn();
@@ -287,6 +298,32 @@ describe("Settings", () => {
       isLoading: false,
       me: signedInUser,
     });
+  });
+
+  it("preserves editable profile data while switching both interface languages", () => {
+    mockSignedInSettings({ memberships: [personalMembership] });
+    const view = render(
+      <I18nProvider initialLocale="en">
+        <LanguageSwitchForTest />
+        <Settings />
+      </I18nProvider>,
+    );
+    fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Search" } });
+    fireEvent.change(screen.getByLabelText("Bio"), {
+      target: { value: "A draft with English package names: Skills" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Switch to Chinese" }));
+    expect((screen.getByLabelText("显示名称") as HTMLInputElement).value).toBe("Search");
+    expect((screen.getByLabelText("简介") as HTMLTextAreaElement).value).toBe(
+      "A draft with English package names: Skills",
+    );
+    expect(screen.getByRole("button", { name: "保存资料" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Switch to English" }));
+    expect((screen.getByLabelText("Display name") as HTMLInputElement).value).toBe("Search");
+    expect(screen.getByRole("button", { name: "Save profile" })).toBeTruthy();
+    view.unmount();
+    document.cookie = "eduxhub-locale=; Max-Age=0; Path=/";
+    document.documentElement.lang = "en";
   });
 
   it("shows the settings skeleton until auth has resolved", () => {

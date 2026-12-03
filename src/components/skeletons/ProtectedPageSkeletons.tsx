@@ -1,10 +1,13 @@
+import { useTranslation } from "../../i18n";
 import { Container } from "../layout/Container";
 import { Card, CardContent } from "../ui/card";
 import { Skeleton } from "../ui/skeleton";
 
 export function StarsSkeleton() {
+  const { t } = useTranslation();
+
   return (
-    <main className="browse-page" aria-busy="true" aria-label="Loading bookmarked skills">
+    <main className="browse-page" aria-busy="true" aria-label={t("Loading bookmarked skills")}>
       <header className="stars-header">
         <Skeleton className="h-9 w-48" />
       </header>
@@ -25,11 +28,13 @@ export function StarsSkeleton() {
 }
 
 export function SettingsSkeleton() {
+  const { t } = useTranslation();
+
   return (
     <main
       className="border-b border-[color:var(--line)] bg-[color:var(--bg)]"
       aria-busy="true"
-      aria-label="Loading settings"
+      aria-label={t("Loading settings")}
     >
       <div className="mx-auto flex w-full flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-6 [max-width:var(--page-max)]">
         <header>
@@ -75,8 +80,10 @@ export function SettingsSkeleton() {
 }
 
 export function ImportGitHubSkeleton() {
+  const { t } = useTranslation();
+
   return (
-    <main className="py-10" aria-busy="true" aria-label="Loading GitHub import">
+    <main className="py-10" aria-busy="true" aria-label={t("Loading GitHub import")}>
       <Container>
         <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="grid gap-2">
@@ -113,8 +120,10 @@ export function ImportGitHubSkeleton() {
 }
 
 export function ManagementSkeleton() {
+  const { t } = useTranslation();
+
   return (
-    <main className="section" aria-busy="true" aria-label="Loading management console">
+    <main className="section" aria-busy="true" aria-label={t("Loading management console")}>
       <Skeleton className="h-9 w-64" />
       <Skeleton className="h-5 w-[min(520px,90%)]" />
       {Array.from({ length: 3 }, (_section, index) => (

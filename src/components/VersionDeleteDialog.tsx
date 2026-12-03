@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -21,6 +22,8 @@ export function VersionDeleteDialog({
   onCancel,
   onConfirm,
 }: VersionDeleteDialogProps) {
+  const { t } = useTranslation();
+
   return (
     <Dialog
       open={version !== null}
@@ -30,19 +33,22 @@ export function VersionDeleteDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete version {version}?</DialogTitle>
+          <DialogTitle>
+            {t("Delete version") + " "}
+            {version}?
+          </DialogTitle>
           <DialogDescription>
-            This withdraws the version from public use. You can restore the exact retained artifact
-            later, but the version number remains reserved and cannot be republished with different
-            contents.
+            {t(
+              "This withdraws the version from public use. You can restore the exact retained artifact later, but the version number remains reserved and cannot be republished with different contents.",
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="ghost" onClick={onCancel} disabled={isDeleting}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button variant="destructive" loading={isDeleting} onClick={onConfirm}>
-            Delete version
+            {t("Delete version")}
           </Button>
         </DialogFooter>
       </DialogContent>

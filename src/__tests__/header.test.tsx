@@ -158,7 +158,7 @@ vi.mock("../lib/useAuthError", () => ({
 }));
 
 vi.mock("../lib/site", () => ({
-  SITE_NAME: "ClawHub",
+  SITE_NAME: "EduxHub",
 }));
 
 vi.mock("../lib/gravatar", () => ({
@@ -199,6 +199,19 @@ vi.mock("../components/ui/dropdown-menu", () => ({
     >
       {children}
     </div>
+  ),
+  DropdownMenuCheckboxItem: ({
+    children,
+    checked,
+    onCheckedChange,
+  }: {
+    children: ReactNode;
+    checked: boolean;
+    onCheckedChange: () => void;
+  }) => (
+    <button role="menuitemcheckbox" aria-checked={checked} onClick={onCheckedChange}>
+      {children}
+    </button>
   ),
   DropdownMenuSeparator: () => <hr />,
   DropdownMenuTrigger: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -296,18 +309,12 @@ describe("Header", () => {
     expect(document.querySelector('.brand-mark-image[src="/logo-transparent.png"]')).toBeTruthy();
     expect(within(topNav).getByText("Skills").closest("a")?.querySelector("svg")).toBeNull();
     expect(within(topNav).getByText("Plugins").closest("a")?.querySelector("svg")).toBeNull();
-    expect(
-      topNav.querySelector(
-        '.navbar-calm-rail-link-secondary[href="https://docs.openclaw.ai/clawhub/"]',
-      ),
-    ).toBeTruthy();
-    expect(
-      topNav.querySelector('.navbar-calm-more-link[href="https://docs.openclaw.ai/clawhub/"]'),
-    ).toBeTruthy();
+    expect(within(topNav).queryByRole("link", { name: "Docs" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "More navigation" })).toBeNull();
     expect(screen.getAllByText("Skills")).toHaveLength(1);
     expect(screen.getAllByText("Plugins")).toHaveLength(1);
-    expect(screen.getAllByText("Official")).toHaveLength(1);
-    expect(screen.getAllByText("Docs")).toHaveLength(2);
+    expect(within(topNav).queryByRole("link", { name: "Official" })).toBeNull();
+    expect(screen.queryByText("Docs")).toBeNull();
     expect(screen.queryByText("About")).toBeNull();
     expect(screen.queryByText("Dashboard")).toBeNull();
     expect(screen.queryByText("Manage")).toBeNull();
@@ -320,30 +327,21 @@ describe("Header", () => {
     expect(screen.getAllByText("Home")).toHaveLength(1);
     expect(screen.getAllByText("Skills")).toHaveLength(2);
     expect(screen.getAllByText("Plugins")).toHaveLength(2);
-    expect(screen.getAllByText("Official")).toHaveLength(2);
-    expect(screen.getAllByText("Docs")).toHaveLength(3);
+    expect(within(screen.getByRole("dialog")).queryByRole("link", { name: "Official" })).toBeNull();
+    expect(screen.queryByText("Docs")).toBeNull();
     expect(screen.queryByText("About")).toBeNull();
   });
 
-  it("routes desktop, overflow, and mobile support links to official OpenClaw support", () => {
+  it("omits documentation and support links from desktop and mobile navigation", () => {
     render(<Header />);
-
     const topNav = screen.getByRole("navigation", { name: "Primary navigation" });
-    const desktopSupport = topNav.querySelector(
-      '.navbar-calm-rail-link-secondary[href="https://community.openclaw.ai/"]',
-    );
-    const overflowSupport = topNav.querySelector(
-      '.navbar-calm-more-link[href="https://community.openclaw.ai/"]',
-    );
-    expect(desktopSupport?.textContent).toBe("Support");
-    expect(overflowSupport?.textContent).toBe("Support");
+    expect(within(topNav).queryByRole("link", { name: "Docs" })).toBeNull();
+    expect(within(topNav).queryByRole("link", { name: "Support" })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
-
     const mobileMenu = screen.getByRole("dialog");
-    expect(within(mobileMenu).getByRole("link", { name: "Support" }).getAttribute("href")).toBe(
-      "https://community.openclaw.ai/",
-    );
+    expect(within(mobileMenu).queryByRole("link", { name: "Docs" })).toBeNull();
+    expect(within(mobileMenu).queryByRole("link", { name: "Support" })).toBeNull();
   });
 
   it("renders theme mode controls as a compact row between Settings and Sign out", () => {
@@ -1096,7 +1094,7 @@ describe("Header", () => {
       .map((element) => element.textContent?.trim())
       .filter((label): label is string => Boolean(label));
 
-    expect(labels.slice(0, 5)).toEqual(["Home", "Skills", "Plugins", "Official", "Docs"]);
+    expect(labels).toEqual(["Home", "Skills", "Plugins"]);
     expect(
       document.querySelector(".mobile-nav-appearance-section .navbar-theme-switcher"),
     ).toBeTruthy();
@@ -1123,7 +1121,7 @@ describe("Header", () => {
       .map((element) => element.textContent?.trim())
       .filter((label): label is string => Boolean(label));
 
-    expect(labels).toEqual(["Home", "Skills", "Plugins", "Official", "Docs", "Support"]);
+    expect(labels).toEqual(["Home", "Skills", "Plugins"]);
   });
 
   it("links profile and bookmarks from the signed-in avatar menu", () => {

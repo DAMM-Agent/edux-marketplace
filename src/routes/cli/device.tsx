@@ -9,6 +9,7 @@ import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
+import { useTranslation } from "../../i18n";
 import { getUserFacingConvexError } from "../../lib/convexError";
 import { useAuthStatus } from "../../lib/useAuthStatus";
 
@@ -54,6 +55,8 @@ function useDeadlinePassed(deadline: number | null) {
 }
 
 export function CliDeviceAuth() {
+  const { t } = useTranslation();
+
   const [code, setCode] = useState("");
   const [lockedDecision, setLockedDecision] = useState<{
     code: string;
@@ -171,7 +174,7 @@ export function CliDeviceAuth() {
       : null;
 
   if (isLoading) {
-    return <AuthFlowSkeleton title="CLI device login" />;
+    return <AuthFlowSkeleton title={t("CLI device login")} />;
   }
 
   return (
@@ -179,20 +182,20 @@ export function CliDeviceAuth() {
       <Container size="narrow">
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl">CLI device login</CardTitle>
+            <CardTitle className="text-2xl">{t("CLI device login")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {!isAuthenticated || !me ? (
               <>
                 <p className="text-sm text-[color:var(--ink-soft)]">
-                  Sign in to authorize the CLI.
+                  {t("Sign in to authorize the CLI.")}
                 </p>
                 <SignInButton disabled={isLoading} />
               </>
             ) : (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="device-code">Code</Label>
+                  <Label htmlFor="device-code">{t("Code")}</Label>
                   <Input
                     id="device-code"
                     value={lockedDecision?.code ?? code}
@@ -212,7 +215,7 @@ export function CliDeviceAuth() {
                     onClick={submit}
                     disabled={!canDecide || pendingAction !== null}
                   >
-                    Authorize
+                    {t("Authorize")}
                   </Button>
                   <Button
                     type="button"
@@ -220,39 +223,50 @@ export function CliDeviceAuth() {
                     onClick={cancel}
                     disabled={!canDecide || pendingAction !== null}
                   >
-                    Deny
+                    {t("Deny")}
                   </Button>
                 </div>
                 <p className="text-sm text-[color:var(--ink-soft)]">
-                  Type the code from your terminal. A link does not approve this login, and the code
-                  is not filled in for you.
+                  {t(
+                    "Type the code from your terminal. A link does not approve this login, and the code is not filled in for you.",
+                  )}
                 </p>
                 {shownDecision ? (
                   <div className="space-y-1 text-sm">
-                    <p>Label: {shownDecision.label}</p>
-                    <p>Started: {new Date(shownDecision.createdAt).toISOString()}</p>
-                    <p>This creates a full API token. It can publish and delete as you.</p>
+                    <p>
+                      {t("Label: ")}
+                      {shownDecision.label}
+                    </p>
+                    <p>
+                      {t("Started: ")}
+                      {new Date(shownDecision.createdAt).toISOString()}
+                    </p>
+                    <p>{t("This creates a full API token. It can publish and delete as you.")}</p>
                   </div>
                 ) : null}
                 {codeProblem === "expired" ? (
                   <p className="text-sm text-[color:var(--ink-soft)]">
-                    That code expired. Run <code>clawhub login</code> again and type the new code.
+                    {t("That code expired. Run ")}
+                    <code>clawhub login</code> {t("again and type the new code.")}
                   </p>
                 ) : null}
                 {codeProblem === "used" ? (
                   <p className="text-sm text-[color:var(--ink-soft)]">
-                    That code was already used. If your terminal is not signed in, run{" "}
-                    <code>clawhub login</code> again and type the new code.
+                    {t("That code was already used. If your terminal is not signed in, run")}{" "}
+                    <code>clawhub login</code> {t("again and type the new code.")}
                   </p>
                 ) : null}
                 {codeProblem === "missing" ? (
                   <p className="text-sm text-[color:var(--ink-soft)]">
-                    That code is not waiting for approval. Check the code in your terminal and type
-                    it again. If it still does not match, run <code>clawhub login</code> for a new
-                    code.
+                    {t(
+                      "That code is not waiting for approval. Check the code in your terminal and type it again. If it still does not match, run ",
+                    )}
+                    <code>clawhub login</code> {t("for a new code.")}
                   </p>
                 ) : null}
-                {status ? <p className="text-sm text-[color:var(--ink-soft)]">{status}</p> : null}
+                {status ? (
+                  <p className="text-sm text-[color:var(--ink-soft)]">{t(status)}</p>
+                ) : null}
               </>
             )}
           </CardContent>

@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -21,6 +22,8 @@ export function VersionRestoreDialog({
   onCancel,
   onConfirm,
 }: VersionRestoreDialogProps) {
+  const { t } = useTranslation();
+
   return (
     <Dialog
       open={version !== null}
@@ -30,18 +33,22 @@ export function VersionRestoreDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Restore version {version}?</DialogTitle>
+          <DialogTitle>
+            {t("Restore version") + " "}
+            {version}?
+          </DialogTitle>
           <DialogDescription>
-            This restores the exact retained artifact. It will not become latest or regain removed
-            tags automatically.
+            {t(
+              "This restores the exact retained artifact. It will not become latest or regain removed tags automatically.",
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="ghost" onClick={onCancel} disabled={isRestoring}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button loading={isRestoring} onClick={onConfirm}>
-            Restore version
+            {t("Restore version")}
           </Button>
         </DialogFooter>
       </DialogContent>

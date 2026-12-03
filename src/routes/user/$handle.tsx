@@ -49,6 +49,7 @@ import {
   DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
 import { Skeleton } from "../../components/ui/skeleton";
+import { useTranslation } from "../../i18n";
 import { formatBrowseCount } from "../../lib/browseCount";
 import { formatCompactStat } from "../../lib/numberFormat";
 import { buildPublisherMeta, buildSocialMetaHead } from "../../lib/og";
@@ -83,18 +84,21 @@ export const Route = createFileRoute("/user/$handle")({
     if (!publisher) throw notFound();
     return loadPublisherProfileData(publisher, abortController.signal);
   },
-  head: ({ params, loaderData }) => {
+  head: ({ params, loaderData, match }) => {
     const publisher = loaderData?.publisher;
-    const meta = buildPublisherMeta({
-      handle: publisher?.handle ?? params.handle,
-      displayName: publisher?.displayName,
-      bio: publisher?.bio,
-      image: publisher?.image,
-      kind: publisher?.kind,
-      official: publisher?.official ?? null,
-      affiliations: publisher?.affiliations ?? null,
-      downloads: publisher?.stats.downloads,
-    });
+    const meta = buildPublisherMeta(
+      {
+        handle: publisher?.handle ?? params.handle,
+        displayName: publisher?.displayName,
+        bio: publisher?.bio,
+        image: publisher?.image,
+        kind: publisher?.kind,
+        official: publisher?.official ?? null,
+        affiliations: publisher?.affiliations ?? null,
+        downloads: publisher?.stats.downloads,
+      },
+      match?.context?.locale ?? "en",
+    );
     return buildSocialMetaHead(meta);
   },
   component: PublisherProfile,
@@ -211,6 +215,8 @@ function buildCatalogTabOptions(publisher: PublicPublisherProfileItem) {
 }
 
 function PublisherProfileBio({ bio }: { bio: string }) {
+  const { t } = useTranslation();
+
   const [expanded, setExpanded] = useState(false);
   const [canExpand, setCanExpand] = useState(false);
   const bioRef = useRef<HTMLParagraphElement>(null);
@@ -255,7 +261,7 @@ function PublisherProfileBio({ bio }: { bio: string }) {
           aria-expanded={expanded}
           onClick={() => setExpanded((current) => !current)}
         >
-          {expanded ? "Show less" : "See more"}
+          {expanded ? t("Show less") : t("See more")}
         </button>
       ) : null}
     </div>
@@ -287,8 +293,10 @@ export function buildPublisherStatCards(
 }
 
 function PublisherProfileStatCards({ cards }: { cards: PublisherStatCard[] }) {
+  const { t } = useTranslation();
+
   return (
-    <dl className="publisher-profile-stat-cards" aria-label="Publisher stats">
+    <dl className="publisher-profile-stat-cards" aria-label={t("Publisher stats")}>
       {cards.map((card) => {
         const Icon = card.icon;
         return (
@@ -348,6 +356,8 @@ function PublisherProfileMembers({
   publisherHandle: string;
   showMemberRoles: boolean;
 }) {
+  const { t } = useTranslation();
+
   const stackMembers = members.slice(0, VISIBLE_MEMBER_STACK);
   const hiddenMemberCount = Math.max(0, members.length - VISIBLE_MEMBER_STACK);
 
@@ -375,7 +385,9 @@ function PublisherProfileMembers({
             })}
           </span>
           {hiddenMemberCount > 0 ? (
-            <span className="publisher-profile-members-more">+{hiddenMemberCount} more</span>
+            <span className="publisher-profile-members-more">
+              +{hiddenMemberCount} {" " + t("more")}
+            </span>
           ) : null}
         </button>
       </DropdownMenuTrigger>
@@ -424,18 +436,20 @@ function PublisherProfileChromeActions({
   onReport: () => void;
   requireSignIn: () => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="publisher-profile-chrome-actions">
       {showEditProfile ? (
         <Button asChild size="sm" variant="outline">
-          <Link to="/settings">Edit profile</Link>
+          <Link to="/settings">{t("Edit profile")}</Link>
         </Button>
       ) : null}
       {addHandle ? (
         <Button asChild size="sm" variant="primary">
           <Link to="/add" search={{ kind: "skill", ownerHandle: addHandle, method: undefined }}>
             <Plus size={15} aria-hidden="true" />
-            Add
+            {t("Add")}
           </Link>
         </Button>
       ) : null}
@@ -446,7 +460,7 @@ function PublisherProfileChromeActions({
               type="button"
               size="icon-sm"
               variant="ghost"
-              aria-label="Profile actions"
+              aria-label={t("Profile actions")}
               className="publisher-profile-chrome-more-trigger rounded-full focus-visible:ring-0 focus-visible:ring-offset-0"
             >
               <MoreHorizontal size={16} aria-hidden="true" />
@@ -463,7 +477,7 @@ function PublisherProfileChromeActions({
               }}
             >
               <Flag size={14} aria-hidden="true" />
-              Report profile
+              {t("Report profile")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -510,6 +524,8 @@ export function PublisherProfilePage({
   loaderPublisher: PublicPublisherProfileItem;
   initialCatalog: InitialCatalog | null;
 }) {
+  const { t } = useTranslation();
+
   const handle = loaderPublisher.handle;
   const { isAuthenticated, me } = useAuthStatus();
   const { signIn } = useAuthActions();
@@ -734,8 +750,8 @@ export function PublisherProfilePage({
         <Container className="publisher-profile-container">
           <EmptyState
             icon={Building2}
-            title="Publisher not found"
-            description="This publisher doesn't exist or may have been removed."
+            title={t("Publisher not found")}
+            description={t("This publisher doesn't exist or may have been removed.")}
             action={{ label: "Browse official organizations", href: "/official" }}
           />
         </Container>
@@ -777,7 +793,7 @@ export function PublisherProfilePage({
     <main className="publisher-profile-route">
       <Container className="publisher-profile-container">
         <div className="publisher-profile-page">
-          <section className="publisher-profile-chrome" aria-label="Publisher profile">
+          <section className="publisher-profile-chrome" aria-label={t("Publisher profile")}>
             <div className="publisher-profile-chrome-top">
               <PublisherProfileChromeIdentity publisher={publisher} />
               <PublisherProfileChromeActions
@@ -796,8 +812,8 @@ export function PublisherProfilePage({
             <div className="publisher-profile-chrome-body">
               <div className="publisher-profile-chrome-content">
                 <div className="publisher-profile-about-row">
-                  <section className="publisher-profile-detail-block" aria-label="About">
-                    <h2 className="publisher-profile-detail-label">About</h2>
+                  <section className="publisher-profile-detail-block" aria-label={t("About")}>
+                    <h2 className="publisher-profile-detail-label">{t("About")}</h2>
                     <PublisherProfileBio bio={profileBio} />
                   </section>
                   <PublisherProfileStatCards cards={publisherStatCards} />
@@ -807,9 +823,9 @@ export function PublisherProfilePage({
                   {showMembers ? (
                     <section
                       className="publisher-profile-detail-block publisher-profile-detail-block-fit publisher-profile-details-members"
-                      aria-label="Members"
+                      aria-label={t("Members")}
                     >
-                      <h2 className="publisher-profile-detail-label">Members</h2>
+                      <h2 className="publisher-profile-detail-label">{t("Members")}</h2>
                       <PublisherProfileMembers
                         members={memberEntries}
                         publisherHandle={publisher.handle}
@@ -821,9 +837,9 @@ export function PublisherProfilePage({
                   {showOrganizations ? (
                     <section
                       className="publisher-profile-detail-block publisher-profile-detail-block-fit publisher-profile-details-organizations"
-                      aria-label="Organizations"
+                      aria-label={t("Organizations")}
                     >
-                      <h2 className="publisher-profile-detail-label">Organizations</h2>
+                      <h2 className="publisher-profile-detail-label">{t("Organizations")}</h2>
                       <div className="publisher-profile-meta-chips">
                         {visibleOrgs.map((entry) => (
                           <Link
@@ -860,9 +876,9 @@ export function PublisherProfilePage({
                   {githubHandle ? (
                     <section
                       className="publisher-profile-detail-block publisher-profile-details-links"
-                      aria-label="Links"
+                      aria-label={t("Links")}
                     >
-                      <h2 className="publisher-profile-detail-label">Links</h2>
+                      <h2 className="publisher-profile-detail-label">{t("Links")}</h2>
                       <div className="publisher-profile-meta-row">
                         <a
                           className="publisher-profile-meta-link"
@@ -890,7 +906,7 @@ export function PublisherProfilePage({
             <BrowseControls>
               <BrowseControlsRow>
                 <BrowseSegmentedTabs
-                  ariaLabel="Catalog"
+                  ariaLabel={t("Catalog")}
                   options={catalogTabOptions}
                   value={catalogTab}
                   onChange={(value) => {
@@ -914,7 +930,7 @@ export function PublisherProfilePage({
                       <BrowseSearchTrigger
                         open={browseSearch.open}
                         onOpen={browseSearch.openSearch}
-                        label="Filter catalog"
+                        label={t("Filter catalog")}
                       />
                     </>
                   ) : null}
@@ -923,8 +939,8 @@ export function PublisherProfilePage({
                   <BrowseSearchPanel open={browseSearch.open}>
                     <BrowseSearchInput
                       inputRef={searchInputRef}
-                      label="catalog search"
-                      placeholder="Filter items..."
+                      label={t("catalog search")}
+                      placeholder={t("Filter items...")}
                       value={catalogSearch}
                       onChange={setCatalogSearch}
                       onClear={browseSearch.closeSearch}
@@ -939,7 +955,7 @@ export function PublisherProfilePage({
           <div className="publisher-profile-catalog-panel">
             <section
               className="publisher-profile-catalog browse-page"
-              aria-label="Publisher catalog"
+              aria-label={t("Publisher catalog")}
             >
               {isLoadingCatalog ? (
                 <BrowseResultsSkeleton count={6} />
@@ -953,11 +969,11 @@ export function PublisherProfilePage({
                     showCatalogLoadMore ? (
                       <div className="publisher-profile-load-more">
                         <Button type="button" onClick={() => activeLoadMore(12)}>
-                          Load more
+                          {t("Load more")}
                         </Button>
                       </div>
                     ) : activeStatus === "LoadingMore" ? (
-                      <div className="publisher-profile-loading">Loading more...</div>
+                      <div className="publisher-profile-loading">{t("Loading more...")}</div>
                     ) : null
                   }
                 />
@@ -967,12 +983,12 @@ export function PublisherProfilePage({
                   {showCatalogLoadMore ? (
                     <div className="publisher-profile-load-more">
                       <Button type="button" onClick={() => activeLoadMore(12)}>
-                        Load more
+                        {t("Load more")}
                       </Button>
                     </div>
                   ) : null}
                   {activeStatus === "LoadingMore" ? (
-                    <div className="publisher-profile-loading">Loading more...</div>
+                    <div className="publisher-profile-loading">{t("Loading more...")}</div>
                   ) : null}
                 </>
               ) : (
@@ -980,16 +996,16 @@ export function PublisherProfilePage({
                   icon={catalogSearch.trim().length > 0 ? Search : undefined}
                   title={
                     showCatalogLoadMore
-                      ? "No visible items on this page"
+                      ? t("No visible items on this page")
                       : catalogSearch.trim().length > 0
-                        ? "No matching items"
+                        ? t("No matching items")
                         : catalogTab === "stars"
-                          ? "No bookmarks yet"
+                          ? t("No bookmarks yet")
                           : catalogTab === "plugins"
-                            ? "No published plugins yet"
+                            ? t("No published plugins yet")
                             : catalogTab === "templates"
-                              ? "No published templates yet"
-                              : "No published skills yet"
+                              ? t("No published templates yet")
+                              : t("No published skills yet")
                   }
                   action={
                     showCatalogLoadMore
@@ -1008,9 +1024,9 @@ export function PublisherProfilePage({
         isSubmitting={isSubmittingReport}
         reportReason={reportReason}
         reportError={reportError}
-        title="Report profile"
-        description="Describe the issue so moderators can review this publisher."
-        submitLabel="Copy report"
+        title={t("Report profile")}
+        description={t("Describe the issue so moderators can review this publisher.")}
+        submitLabel={t("Copy report")}
         onReasonChange={setReportReason}
         onCancel={closeReportDialog}
         onSubmit={() => void submitPublisherReport(publisher)}
@@ -1153,6 +1169,8 @@ export function PublisherGroupedCatalog({
   totalCount?: number;
   showOfficialBadge?: boolean;
 }) {
+  const { t } = useTranslation();
+
   const activeGroup =
     selectedGroup === "all" ? null : (groups.find((group) => group.key === selectedGroup) ?? null);
   const groupTabOptions = buildPublisherGroupTabOptions(groups, { totalCount });
@@ -1161,7 +1179,7 @@ export function PublisherGroupedCatalog({
     <div className="publisher-profile-grouped-catalog">
       <div className="publisher-profile-group-tabs">
         <BrowseChipTabs
-          ariaLabel="Catalog groups"
+          ariaLabel={t("Catalog groups")}
           options={groupTabOptions}
           value={selectedGroup}
           onChange={(value) => {

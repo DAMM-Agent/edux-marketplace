@@ -7,6 +7,7 @@ import { SignInPrompt } from "../../components/SignInPrompt";
 import { AuthFlowSkeleton } from "../../components/skeletons/ProtectedPageSkeletons";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import { useTranslation } from "../../i18n";
 import { buildDocsAuthCallbackUrl, normalizeDocsReturnTo } from "../../lib/docsAuth";
 import { getClawHubSiteUrl, normalizeClawHubSiteOrigin } from "../../lib/site";
 import { useAuthError } from "../../lib/useAuthError";
@@ -21,6 +22,8 @@ type DocsAuthProps = {
 };
 
 export function DocsAuth({ autoSubmit = true }: DocsAuthProps = {}) {
+  const { t } = useTranslation();
+
   const { isAuthenticated, isLoading, me } = useAuthStatus();
   const authToken = useAuthToken();
   const { error: authError, clear: clearAuthError } = useAuthError();
@@ -50,29 +53,29 @@ export function DocsAuth({ autoSubmit = true }: DocsAuthProps = {}) {
 
   if (!canReturn) {
     return (
-      <AuthFrame title="Docs agent login">
-        <p className="text-sm text-[color:var(--ink-soft)]">Invalid docs return URL.</p>
+      <AuthFrame title={t("Docs agent login")}>
+        <p className="text-sm text-[color:var(--ink-soft)]">{t("Invalid docs return URL.")}</p>
         <p className="text-sm text-[color:var(--ink-soft)]">
-          Open Ask Molty from the OpenClaw documentation page and try again.
+          {t("Open Ask Molty from the OpenClaw documentation page and try again.")}
         </p>
       </AuthFrame>
     );
   }
 
   if (isLoading) {
-    return <AuthFlowSkeleton title="docs login" />;
+    return <AuthFlowSkeleton title={t("docs login")} />;
   }
 
   if (!isAuthenticated || !me) {
     return (
       <SignInPrompt
-        title="Verify with GitHub"
-        description="Sign in to ClawHub with GitHub to unlock Ask Molty on the OpenClaw docs."
+        title={t("Verify with GitHub")}
+        description={t("Sign in to ClawHub with GitHub to unlock Ask Molty on the OpenClaw docs.")}
         error={authError}
         onDismissError={clearAuthError}
         action={
           <SignInButton redirectTo={signInRedirectTo} disabled={isLoading}>
-            Verify with GitHub
+            {t("Verify with GitHub")}
           </SignInButton>
         }
       />
@@ -81,23 +84,25 @@ export function DocsAuth({ autoSubmit = true }: DocsAuthProps = {}) {
 
   if (!authToken) {
     return (
-      <AuthFrame title="Connecting docs">
-        <p className="text-sm text-[color:var(--ink-soft)]">Preparing your ClawHub session.</p>
+      <AuthFrame title={t("Connecting docs")}>
+        <p className="text-sm text-[color:var(--ink-soft)]">
+          {t("Preparing your ClawHub session.")}
+        </p>
       </AuthFrame>
     );
   }
 
   return (
-    <AuthFrame title="Connecting docs">
+    <AuthFrame title={t("Connecting docs")}>
       <p className="text-sm text-[color:var(--ink-soft)]">
-        Returning to the OpenClaw docs with your ClawHub login.
+        {t("Returning to the OpenClaw docs with your ClawHub login.")}
       </p>
       <form ref={formRef} method="post" action={callbackUrl ?? undefined}>
         <input type="hidden" name="token" value={authToken} />
         <input type="hidden" name="return_to" value={returnTo ?? ""} />
         <input type="hidden" name="registry" value={registry} />
         <Button type="submit" variant="primary">
-          Continue to docs
+          {t("Continue to docs")}
         </Button>
       </form>
     </AuthFrame>

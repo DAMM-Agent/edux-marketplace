@@ -2,6 +2,7 @@ import type { ClawdisSkillMetadata } from "clawhub-schema";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { defaultUrlTransform } from "react-markdown";
 import type { Doc } from "../../convex/_generated/dataModel";
+import { useTranslation } from "../i18n";
 import { isSkillInstallTab, type DetailTab, type SkillDetailTab } from "../lib/skillDetailTabs";
 import { resolveSkillReadmeHref } from "../lib/skillReadmeLinks";
 import { MarkdownPreview } from "./MarkdownPreview";
@@ -11,8 +12,10 @@ import { Skeleton } from "./ui/skeleton";
 const README_COLLAPSED_LINE_COUNT = 50;
 
 function SkillTabSkeleton() {
+  const { t } = useTranslation();
+
   return (
-    <div className="skill-tab-skeleton" role="status" aria-label="Loading tab content">
+    <div className="skill-tab-skeleton" role="status" aria-label={t("Loading tab content")}>
       <Skeleton className="skill-tab-skeleton-title" />
       <div className="skill-tab-skeleton-copy" aria-hidden="true">
         <Skeleton />
@@ -54,6 +57,8 @@ export function SkillDetailTabs({
   readmeHrefResolver,
   evaluationContent,
 }: SkillDetailTabsProps) {
+  const { t } = useTranslation();
+
   const resolveReadmeHref =
     readmeHrefResolver ?? ((href: string) => resolveSkillReadmeHref(href, skill.slug, ownerHandle));
   const activeInstallTab =
@@ -88,7 +93,7 @@ export function SkillDetailTabs({
 
   return (
     <div className="tab-card detail-mobile-tabs skill-detail-tabs-card">
-      <div className="tab-header" role="tablist" aria-label="Skill detail tabs">
+      <div className="tab-header" role="tablist" aria-label={t("Skill detail tabs")}>
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -100,7 +105,7 @@ export function SkillDetailTabs({
             aria-controls={`skill-tabpanel-${tab.id}`}
             onClick={() => selectTab(tab.id)}
           >
-            {tab.label}
+            {t(tab.label)}
           </button>
         ))}
       </div>
@@ -136,21 +141,23 @@ export function SkillDetailTabs({
                   aria-expanded={isReadmeExpanded}
                   onClick={() => setIsReadmeExpanded((expanded) => !expanded)}
                 >
-                  {isReadmeExpanded ? "Show less" : "Read more"}
+                  {isReadmeExpanded ? t("Show less") : t("Read more")}
                 </button>
               ) : null}
             </>
           ) : isPendingPublication ? (
             <div className="empty-state px-[var(--space-4)] py-[var(--space-6)]">
-              <p className="empty-state-title">Files pending security checks</p>
+              <p className="empty-state-title">{t("Files pending security checks")}</p>
               <p className="empty-state-body">
-                The SKILL.md preview will be available when publication completes.
+                {t("The SKILL.md preview will be available when publication completes.")}
               </p>
             </div>
           ) : readmeError ? (
             <div className="empty-state px-[var(--space-4)] py-[var(--space-6)]">
-              <p className="empty-state-title">No README available</p>
-              <p className="empty-state-body">This skill doesn't have a SKILL.md file yet.</p>
+              <p className="empty-state-title">{t("No README available")}</p>
+              <p className="empty-state-body">
+                {t("This skill doesn't have a SKILL.md file yet.")}
+              </p>
             </div>
           ) : (
             <SkillTabSkeleton />

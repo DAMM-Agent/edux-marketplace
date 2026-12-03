@@ -24,10 +24,6 @@ vi.mock("../components/ErrorBoundary", () => ({
   ErrorBoundary: ({ children }: { children: unknown }) => children,
 }));
 
-vi.mock("../components/Footer", () => ({
-  Footer: () => null,
-}));
-
 vi.mock("../components/GenericNotFoundPage", () => ({
   GenericNotFoundPage: () => null,
 }));
@@ -81,7 +77,7 @@ describe("root route head", () => {
     const title = "Tools for your agents";
     const description = "Discover skills and plugins from top creators";
 
-    expect(metaContent(head, "property", "og:site_name")).toBe("ClawHub");
+    expect(metaContent(head, "property", "og:site_name")).toBe("EduxHub");
     expect(metaContent(head, "name", "description")).toBe(description);
     for (const [key, prefix] of [
       ["property", "og"],

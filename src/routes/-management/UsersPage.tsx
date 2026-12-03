@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select";
+import { useTranslation } from "../../i18n";
 import { formatTimestamp, type ManagementUserListResult } from "./managementShared";
 
 type ManagementRole = "admin" | "moderator" | "user";
@@ -34,6 +35,7 @@ export function UsersPage({
   onSetRole: (userId: Id<"users">, role: ManagementRole) => Promise<unknown>;
   onUnbanUser: (userId: Id<"users">, label: string) => void;
 }) {
+  const { t, locale } = useTranslation();
   const roleStatusPrefix = useId();
   const [roleChanges, setRoleChanges] = useState(() => new Map<Id<"users">, RoleChangeStatus>());
   // Keep the lock above the rows so filtering out a pending user cannot unlock them.
@@ -64,16 +66,16 @@ export function UsersPage({
 
   return (
     <div className="management-view">
-      <h2 className="section-title text-[1.2rem] m-0">Users</h2>
+      <h2 className="section-title text-[1.2rem] m-0">{t("Users")}</h2>
       <p className="section-subtitle m-0 mt-1">
-        Staff and member accounts. Search by handle, change a role, or ban an account.
+        {t("Staff and member accounts. Search by handle, change a role, or ban an account.")}
       </p>
       <div className="management-controls">
         <div className="management-control management-search">
-          <span className="mono">Filter</span>
+          <span className="mono">{t("Filter")}</span>
           <input
             type="search"
-            placeholder="Search users"
+            placeholder={t("Search users")}
             value={search}
             onChange={(event) => onChangeSearch(event.target.value)}
           />
@@ -103,24 +105,30 @@ export function UsersPage({
                   <div className="management-item-meta">
                     {removed
                       ? user.banReason && user.deletedAt
-                        ? `Banned ${formatTimestamp(user.deletedAt)} · ${user.banReason}`
-                        : `Deleted ${formatTimestamp(removedAt)}`
-                      : `${user.role ?? "user"} · joined ${formatTimestamp(user._creationTime)}`}
+                        ? t("Banned {{value0}} · {{value1}}", {
+                            value0: formatTimestamp(user.deletedAt, locale),
+                            value1: user.banReason,
+                          })
+                        : t("Deleted {{value0}}", { value0: formatTimestamp(removedAt, locale) })
+                      : t("{{value0}} · joined {{value1}}", {
+                          value0: user.role ?? "user",
+                          value1: formatTimestamp(user._creationTime, locale),
+                        })}
                   </div>
                   {roleChange === "saving" ? (
                     <div id={roleStatusId} className="management-item-meta" role="status">
-                      Saving role…
+                      {t("Saving role…")}
                     </div>
                   ) : roleChange === "failed" ? (
                     <div id={roleStatusId} className="text-sm text-status-error-fg" role="alert">
-                      Could not change role. Choose a role to try again.
+                      {t("Could not change role. Choose a role to try again.")}
                     </div>
                   ) : null}
                 </div>
                 <div className="management-actions">
                   <UserRoleSelect
                     role={role}
-                    label={`Role for ${roleTarget}`}
+                    label={t("Role for {{value0}}", { value0: roleTarget })}
                     describedBy={roleChange ? roleStatusId : undefined}
                     saving={roleChange === "saving"}
                     onChange={(next) => void changeRole(user._id, role, next)}
@@ -134,11 +142,11 @@ export function UsersPage({
                       onBanUser(user._id, label);
                     }}
                   >
-                    Ban user
+                    {t("Ban user")}
                   </Button>
                   {user.deletedAt && !user.deactivatedAt ? (
                     <Button type="button" onClick={() => onUnbanUser(user._id, label)}>
-                      Unban user
+                      {t("Unban user")}
                     </Button>
                   ) : null}
                 </div>
@@ -164,6 +172,7 @@ function UserRoleSelect({
   saving: boolean;
   onChange: (role: ManagementRole) => void;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   return (
@@ -188,9 +197,9 @@ function UserRoleSelect({
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="user">User</SelectItem>
-        <SelectItem value="moderator">Moderator</SelectItem>
-        <SelectItem value="admin">Admin</SelectItem>
+        <SelectItem value="user">{t("User")}</SelectItem>
+        <SelectItem value="moderator">{t("Moderator")}</SelectItem>
+        <SelectItem value="admin">{t("Admin")}</SelectItem>
       </SelectContent>
     </Select>
   );

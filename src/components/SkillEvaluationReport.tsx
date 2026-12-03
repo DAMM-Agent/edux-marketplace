@@ -1,4 +1,5 @@
 import type { SkillEvaluationMetrics } from "../../convex/lib/skillEvaluationMetrics";
+import { useTranslation } from "../i18n";
 
 export type SkillEvaluationResult = {
   source: {
@@ -52,6 +53,8 @@ function formatProvider(provider: string) {
 }
 
 export function SkillEvaluationReport({ result }: { result: SkillEvaluationResult }) {
+  const { t, locale } = useTranslation();
+
   const { evaluator, metrics, source } = result;
   const sourceCommitHref = `https://github.com/${source.repository}/commit/${source.commit}`;
 
@@ -59,38 +62,41 @@ export function SkillEvaluationReport({ result }: { result: SkillEvaluationResul
     <div className="skill-evaluation-report">
       <header className="skill-evaluation-header">
         <div>
-          <h2>Evals</h2>
+          <h2>{t("Evals")}</h2>
           <p>
-            Evals compare how well an agent completes the same test cases with and without this
-            skill.
+            {t(
+              "Evals compare how well an agent completes the same test cases with and without this skill.",
+            )}
           </p>
         </div>
       </header>
 
       <section className="skill-evaluation-overview" aria-labelledby="skill-evaluation-overview">
-        <h3 id="skill-evaluation-overview">Overview</h3>
+        <h3 id="skill-evaluation-overview">{t("Overview")}</h3>
         <dl className="skill-evaluation-overview-list">
           <div>
-            <dt>Agent</dt>
+            <dt>{t("Agent")}</dt>
             <dd>
               {formatAgent(evaluator.agent)} ({evaluator.agentModel})
             </dd>
           </div>
           <div>
-            <dt>Judge</dt>
+            <dt>{t("Judge")}</dt>
             <dd>
               {formatProvider(evaluator.judgeProvider)} ({evaluator.judgeModel})
             </dd>
           </div>
           <div>
-            <dt>Num attempts</dt>
-            <dd>{evaluator.attempts} per case</dd>
+            <dt>{t("Num attempts")}</dt>
+            <dd>
+              {evaluator.attempts} {" " + t("per case")}
+            </dd>
           </div>
           <div>
-            <dt>Completed</dt>
+            <dt>{t("Completed")}</dt>
             <dd>
               <time dateTime={new Date(result.completedAt).toISOString()}>
-                {new Date(result.completedAt).toLocaleDateString("en-US", {
+                {new Date(result.completedAt).toLocaleDateString(locale, {
                   year: "numeric",
                   month: "short",
                   day: "numeric",
@@ -100,7 +106,7 @@ export function SkillEvaluationReport({ result }: { result: SkillEvaluationResul
             </dd>
           </div>
           <div>
-            <dt>Source</dt>
+            <dt>{t("Source")}</dt>
             <dd>
               <a href={sourceCommitHref} target="_blank" rel="noreferrer">
                 {source.repository}@{source.commit.slice(0, 7)}
@@ -112,21 +118,23 @@ export function SkillEvaluationReport({ result }: { result: SkillEvaluationResul
 
       <section className="skill-evaluation-metrics" aria-labelledby="skill-evaluation-results">
         <div className="skill-evaluation-section-heading">
-          <h3 id="skill-evaluation-results">Results</h3>
+          <h3 id="skill-evaluation-results">{t("Results")}</h3>
           <p>
-            Scores show skill-assisted performance. Lift is measured against the no-skill baseline.
+            {t(
+              "Scores show skill-assisted performance. Lift is measured against the no-skill baseline.",
+            )}
           </p>
         </div>
         <div className="skill-evaluation-table-wrap">
           <table className="skill-evaluation-table">
-            <caption className="sr-only">Results reported by SkillEvaluator</caption>
+            <caption className="sr-only">{t("Results reported by SkillEvaluator")}</caption>
             <thead>
               <tr>
-                <th scope="col">Dimension</th>
-                <th scope="col">Num</th>
-                <th scope="col">With skill</th>
-                <th scope="col">Baseline</th>
-                <th scope="col">Lift</th>
+                <th scope="col">{t("Dimension")}</th>
+                <th scope="col">{t("Num")}</th>
+                <th scope="col">{t("With skill")}</th>
+                <th scope="col">{t("Baseline")}</th>
+                <th scope="col">{t("Lift")}</th>
               </tr>
             </thead>
             <tbody>
@@ -142,7 +150,7 @@ export function SkillEvaluationReport({ result }: { result: SkillEvaluationResul
                 </tr>
               ))}
               <tr>
-                <th scope="row">Overall score</th>
+                <th scope="row">{t("Overall score")}</th>
                 <td>{metrics.sampleCount}</td>
                 <td>{formatPercent(metrics.overall.withSkill)}</td>
                 <td>{formatPercent(metrics.overall.withoutSkill)}</td>

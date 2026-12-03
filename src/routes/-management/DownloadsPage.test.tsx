@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { I18nProvider, useTranslation } from "../../i18n";
 import { DownloadsPage } from "./DownloadsPage";
 
 const { query, refresh, client } = vi.hoisted(() => {
@@ -30,6 +31,33 @@ beforeEach(() => {
 });
 
 describe("admin download dashboard", () => {
+  it("switches retained read errors and controls without refetching the summary", async () => {
+    query.mockRejectedValue(new Error("offline"));
+    function SwitchLanguage() {
+      const { setLocale } = useTranslation();
+      return <button onClick={() => setLocale("zh-CN")}>Switch test language</button>;
+    }
+    render(
+      <I18nProvider initialLocale="en">
+        <SwitchLanguage />
+        <DownloadsPage />
+      </I18nProvider>,
+    );
+    expect(await screen.findByRole("alert")).toHaveProperty(
+      "textContent",
+      "Could not load the download summary. Retry or check your admin access.",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Switch test language" }));
+    expect(screen.getByRole("heading", { name: "模板下载量" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "刷新摘要" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toBe(
+      "无法加载下载摘要。请重试或检查管理员权限。",
+    );
+    expect(query).toHaveBeenCalledTimes(1);
+    document.cookie = "eduxhub-locale=; Max-Age=0; Path=/";
+    document.documentElement.lang = "en";
+  });
+
   it("shows rolling 24-hour and lifetime counts from the same summary", async () => {
     render(<DownloadsPage />);
     expect(await screen.findByText("12,345")).toBeTruthy();

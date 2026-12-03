@@ -27,6 +27,7 @@ import {
   SheetTitle,
 } from "../../components/ui/sheet";
 import { Textarea } from "../../components/ui/textarea";
+import { useTranslation, type Translate } from "../../i18n";
 import { getActivityTrendEndDay } from "../../lib/activityTrend";
 import { buildPublisherProfileHref, buildSkillDetailHref } from "../../lib/ownerRoute";
 import {
@@ -107,6 +108,7 @@ export function AbusePage({
   onSelect: (value: Id<"publisherAbuseReviewNominations">) => void;
   onToggleAutoban: () => void;
 }) {
+  const { t, locale } = useTranslation();
   const queueId = useId();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [focusedTab, setFocusedTab] = useState<PublisherAbuseTab | null>(null);
@@ -207,8 +209,8 @@ export function AbusePage({
     signalPageStatus === "LoadingMore";
   const signalTabCountLabel =
     signalTabHasMore && signalTabCount > 0
-      ? `${formatWholeNumber(signalTabCount)}+`
-      : formatWholeNumber(signalTabCount);
+      ? `${formatWholeNumber(signalTabCount, locale)}+`
+      : formatWholeNumber(signalTabCount, locale);
   const potentialBanTabCountLabel = formatAbuseTabCountLabel(
     potentialBanTabCount,
     potentialBanTabHasMore,
@@ -227,31 +229,31 @@ export function AbusePage({
   }[] = [
     {
       value: "potential_ban_candidate",
-      label: "Potential ban",
+      label: t("Potential ban"),
       countLabel: dashboardLoaded ? potentialBanTabCountLabel : undefined,
       loading: !dashboardLoaded,
     },
     {
       value: "review",
-      label: "On the brink",
+      label: t("On the brink"),
       countLabel: dashboardLoaded ? reviewTabCountLabel : undefined,
       loading: !dashboardLoaded,
     },
     {
       value: "all_pending",
-      label: "All flagged",
+      label: t("All flagged"),
       countLabel: dashboardLoaded ? allPendingTabCountLabel : undefined,
       loading: !dashboardLoaded,
     },
     {
       value: "resolved",
-      label: "Resolved",
+      label: t("Resolved"),
       countLabel: dashboardLoaded ? resolvedTabCountLabel : undefined,
       loading: !dashboardLoaded,
     },
     {
       value: "signals",
-      label: "Signals",
+      label: t("Signals"),
       countLabel: dashboardLoaded || signalsLoaded ? signalTabCountLabel : undefined,
       loading: tab === "signals" && !signalsLoaded,
     },
@@ -270,18 +272,32 @@ export function AbusePage({
           : allPendingTabHasMore;
   const nominationCountLabel =
     loaded && (nominationPageHasMore || activeNominationHasMore)
-      ? `Showing ${formatWholeNumber(items.length)} of ${formatWholeNumber(totalForTab)}+ nominations`
+      ? t("Showing {{value0}} of {{value1}}+ nominations", {
+          value0: formatWholeNumber(items.length, locale),
+          value1: formatWholeNumber(totalForTab, locale),
+        })
       : loaded
-        ? `Showing ${formatWholeNumber(items.length)} of ${formatWholeNumber(totalForTab)} nominations`
-        : "Loading…";
+        ? t("Showing {{value0}} of {{value1}} nominations", {
+            value0: formatWholeNumber(items.length, locale),
+            value1: formatWholeNumber(totalForTab, locale),
+          })
+        : t("Loading…");
   const signalCountLabel =
     signalsLoaded && (signalsCanLoadMore || signalsLoadingMore)
-      ? `Showing ${formatWholeNumber(signalItems.length)} of ${formatWholeNumber(signalLoadedCount)}+ signals`
+      ? t("Showing {{value0}} of {{value1}}+ signals", {
+          value0: formatWholeNumber(signalItems.length, locale),
+          value1: formatWholeNumber(signalLoadedCount, locale),
+        })
       : signalsLoaded
         ? signalItems.length === signalLoadedCount
-          ? `Showing ${formatWholeNumber(signalLoadedCount)} signals`
-          : `Showing ${formatWholeNumber(signalItems.length)} of ${formatWholeNumber(signalLoadedCount)} signals`
-        : "Loading…";
+          ? t("Showing {{value0}} signals", {
+              value0: formatWholeNumber(signalLoadedCount, locale),
+            })
+          : t("Showing {{value0}} of {{value1}} signals", {
+              value0: formatWholeNumber(signalItems.length, locale),
+              value1: formatWholeNumber(signalLoadedCount, locale),
+            })
+        : t("Loading…");
   const activeCanLoadMore = tab === "signals" ? signalsCanLoadMore : canLoadMore;
   const activeLoadingMore = tab === "signals" ? signalsLoadingMore : loadingMore;
   const activeCountLabel = tab === "signals" ? signalCountLabel : nominationCountLabel;
@@ -289,10 +305,10 @@ export function AbusePage({
   const autobanEnabled = autobanSetting?.enabled ?? false;
   const autobanStatusLabel = autobanLoaded
     ? autobanEnabled
-      ? "Auto-ban is on"
-      : "Auto-ban is off"
-    : "Auto-ban loading";
-  const autobanToggleLabel = autobanEnabled ? "Turn off auto-ban" : "Turn on auto-ban";
+      ? t("Auto-ban is on")
+      : t("Auto-ban is off")
+    : t("Auto-ban loading");
+  const autobanToggleLabel = autobanEnabled ? t("Turn off auto-ban") : t("Turn on auto-ban");
   const AutobanStatusIcon = autobanEnabled ? ShieldCheck : ShieldOff;
   const signalScanCurrent = dashboard?.latestSignalRunIsCurrentModel ?? false;
   const scanRunning =
@@ -322,50 +338,50 @@ export function AbusePage({
       <header className="pa-head">
         <div className="pa-head-copy">
           <h2 id="pa-title" className="section-title pa-title">
-            Publisher abuse review
+            {t("Publisher abuse review")}
           </h2>
           <p className="section-subtitle pa-subtitle">
-            Statistical publisher abuse signals from the latest scoring run.
+            {t("Statistical publisher abuse signals from the latest scoring run.")}
           </p>
         </div>
         <div
           className={tab === "signals" ? "pa-run pa-run-signals" : "pa-run"}
-          aria-label={tab === "signals" ? "Signal scan status" : "Publisher scan status"}
+          aria-label={tab === "signals" ? t("Signal scan status") : t("Publisher scan status")}
         >
           <div className="pa-run-state">
             <span className="pa-run-eyebrow">
-              {tab === "signals" ? "Latest signal scan" : "Latest publisher scan"}
+              {tab === "signals" ? t("Latest signal scan") : t("Latest publisher scan")}
             </span>
             <strong className={`pa-run-status ${scanStatusClass}`}>
               <span className="pa-run-status-dot" aria-hidden="true" />
               {displayedRun
                 ? scanCanceled
-                  ? "Canceled"
+                  ? t("Canceled")
                   : scanOutdated
-                    ? "Outdated"
-                    : formatPublisherAbuseRunStatus(displayedRun.status)
+                    ? t("Outdated")
+                    : t(formatPublisherAbuseRunStatus(displayedRun.status))
                 : dashboardLoaded
-                  ? "No scans yet"
-                  : "Loading"}
+                  ? t("No scans yet")
+                  : t("Loading")}
             </strong>
           </div>
           <dl className="pa-run-meta">
             <div>
-              <dt>{tab === "signals" ? "Coverage" : "Scanned"}</dt>
+              <dt>{tab === "signals" ? t("Coverage") : t("Scanned")}</dt>
               <dd>
-                {formatWholeNumber(displayedScannedCount)}
-                {tab === "signals" ? " skills checked" : " publishers"}
+                {formatWholeNumber(displayedScannedCount, locale)}
+                {tab === "signals" ? t(" skills checked") : t(" publishers")}
               </dd>
             </div>
             {tab !== "signals" ? (
               <div>
-                <dt>Scored</dt>
-                <dd>{formatWholeNumber(displayedRun?.scoredPublishers)}</dd>
+                <dt>{t("Scored")}</dt>
+                <dd>{formatWholeNumber(displayedRun?.scoredPublishers, locale)}</dd>
               </div>
             ) : null}
           </dl>
           {tab !== "signals" ? (
-            <div className="pa-autoban" aria-label="Publisher abuse auto-ban">
+            <div className="pa-autoban" aria-label={t("Publisher abuse auto-ban")}>
               <span className={autobanEnabled ? "pa-autoban-status is-on" : "pa-autoban-status"}>
                 <AutobanStatusIcon size={14} />
                 {autobanStatusLabel}
@@ -378,7 +394,7 @@ export function AbusePage({
                 onClick={onToggleAutoban}
               >
                 <Power size={14} />
-                {admin ? autobanToggleLabel : "Admins only"}
+                {admin ? autobanToggleLabel : t("Admins only")}
               </Button>
             </div>
           ) : null}
@@ -389,11 +405,15 @@ export function AbusePage({
                 variant="outline"
                 size="sm"
                 disabled={scanRunning}
-                aria-label={tab === "signals" && scanRunning ? "Scanning signals" : undefined}
+                aria-label={tab === "signals" && scanRunning ? t("Scanning signals") : undefined}
                 onClick={onRefresh}
               >
                 <RefreshCcw className={scanRunning ? "pa-scan-spin" : undefined} size={14} />
-                {scanRunning ? "Scanning…" : tab === "signals" ? "Rescan signals" : "Run new scan"}
+                {scanRunning
+                  ? t("Scanning…")
+                  : tab === "signals"
+                    ? t("Rescan signals")
+                    : t("Run new scan")}
               </Button>
               {runningSignalRunId ? (
                 <Button
@@ -403,12 +423,12 @@ export function AbusePage({
                   loading={signalScanCancelPending}
                   onClick={() => onCancelSignalScan(runningSignalRunId)}
                 >
-                  {signalScanCancelPending ? "Canceling…" : "Cancel scan"}
+                  {signalScanCancelPending ? t("Canceling…") : t("Cancel scan")}
                 </Button>
               ) : null}
             </div>
             {tab !== "signals" ? (
-              <span className="pa-rescan-hint">Re-scores every publisher</span>
+              <span className="pa-rescan-hint">{t("Re-scores every publisher")}</span>
             ) : null}
           </div>
         </div>
@@ -418,10 +438,10 @@ export function AbusePage({
         <div className="pa-scan-canceled" role="status">
           <CircleStop aria-hidden="true" size={18} />
           <div>
-            <strong>Signal scan canceled</strong>
+            <strong>{t("Signal scan canceled")}</strong>
             <span>
-              Canceled {formatShortTimestamp(signalScanCanceledAt)}. Signals already recorded are
-              kept — start a new scan when you're ready.
+              {t("Canceled")} {formatShortTimestamp(signalScanCanceledAt, locale)}
+              {t(". Signals already recorded are kept — start a new scan when you're ready.")}
             </span>
           </div>
         </div>
@@ -431,11 +451,11 @@ export function AbusePage({
           <div>
             <strong>
               {signalFailureCount > 0
-                ? `Stopped after ${signalFailureCount} failed attempts`
-                : "Signal scan failed"}
+                ? t("Stopped after {{value0}} failed attempts", { value0: signalFailureCount })
+                : t("Signal scan failed")}
             </strong>
             <span>
-              {latestSignalRun.errorMessage ?? "The signal scan failed without an error."}
+              {latestSignalRun.errorMessage ?? t("The signal scan failed without an error.")}
             </span>
           </div>
         </div>
@@ -446,9 +466,11 @@ export function AbusePage({
         <div className="pa-scan-retrying" role="status">
           <RefreshCcw aria-hidden="true" size={18} />
           <div>
-            <strong>Retrying after {signalFailureCount} of 5 failed attempts</strong>
+            <strong>
+              {t("Retrying after")} {signalFailureCount} {t("of 5 failed attempts")}
+            </strong>
             <span>
-              {latestSignalRun?.lastTransientError ?? "The previous signal scan attempt failed."}
+              {latestSignalRun?.lastTransientError ?? t("The previous signal scan attempt failed.")}
             </span>
           </div>
         </div>
@@ -457,7 +479,7 @@ export function AbusePage({
       <div
         className="pa-tabs"
         role="tablist"
-        aria-label="Publisher abuse queue"
+        aria-label={t("Publisher abuse queue")}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocusedTab(null);
         }}
@@ -493,7 +515,7 @@ export function AbusePage({
           >
             {label}{" "}
             {loading ? (
-              <span className="pa-tab-count pa-count-loading" aria-label="Loading" />
+              <span className="pa-tab-count pa-count-loading" aria-label={t("Loading")} />
             ) : countLabel === undefined ? null : (
               <span className="pa-tab-count">{countLabel}</span>
             )}
@@ -516,7 +538,7 @@ export function AbusePage({
       <Card className="pa-queue" id={panelId(tab)} role="tabpanel" aria-labelledby={tabId(tab)}>
         <label className="flex min-w-0 flex-col gap-1.5">
           <span className="text-sm font-medium">
-            {tab === "signals" ? "Filter signals" : "Filter nominations"}
+            {tab === "signals" ? t("Filter signals") : t("Filter nominations")}
           </span>
           <span className="pa-search">
             <Search aria-hidden="true" size={16} />
@@ -524,8 +546,8 @@ export function AbusePage({
               type="search"
               placeholder={
                 tab === "signals"
-                  ? "Search signal, skill, publisher, or user"
-                  : "Search handle, user, ID, or reason"
+                  ? t("Search signal, skill, publisher, or user")
+                  : t("Search handle, user, ID, or reason")
               }
               value={search}
               onChange={(event) => onChangeSearch(event.target.value)}
@@ -543,26 +565,26 @@ export function AbusePage({
           />
         ) : loaded && items.length === 0 ? (
           <div className="pa-nomination-empty">
-            <strong>Queue clear</strong>
-            No publishers in this view from the latest scoring run.
+            <strong>{t("Queue clear")}</strong>
+            {t("No publishers in this view from the latest scoring run.")}
           </div>
         ) : (
           <div className="pa-table-wrap">
             <table className="pa-table">
               <thead>
                 <tr>
-                  <th>Label</th>
-                  <th>Handle</th>
-                  <th className="pa-num">Z-score</th>
-                  <th>Reasons</th>
-                  <th>Last scored</th>
+                  <th>{t("Label")}</th>
+                  <th>{t("Handle")}</th>
+                  <th className="pa-num">{t("Z-score")}</th>
+                  <th>{t("Reasons")}</th>
+                  <th>{t("Last scored")}</th>
                 </tr>
               </thead>
               <tbody>
                 {!loaded ? (
                   <PublisherAbuseTableSkeletonRows
                     columnWidths={[72, 148, 64, 124, 92]}
-                    label="Loading publisher abuse nominations"
+                    label={t("Loading publisher abuse nominations")}
                   />
                 ) : (
                   items.map((item) => {
@@ -579,14 +601,16 @@ export function AbusePage({
                             variant={publisherAbuseLabelVariant(item.nomination.label)}
                             size="sm"
                           >
-                            {formatPublisherAbuseLabel(item.nomination.label)}
+                            {t(formatPublisherAbuseLabel(item.nomination.label))}
                           </Badge>
                         </td>
                         <td>
                           <button
                             type="button"
                             className="pa-handle pa-row-button"
-                            aria-label={`Open details for ${item.nomination.handleSnapshot}`}
+                            aria-label={t("Open details for {{value0}}", {
+                              value0: item.nomination.handleSnapshot,
+                            })}
                             onClick={(event) => {
                               event.stopPropagation();
                               onSelect(item.nomination._id);
@@ -602,13 +626,13 @@ export function AbusePage({
                           </button>
                         </td>
                         <td className={`pa-num ${score ? zScoreClass(score.zScore) : ""}`}>
-                          {score ? formatScore(score.zScore) : "—"}
+                          {score ? formatScore(score.zScore, locale) : "—"}
                         </td>
                         <td>
                           <div className="pa-reasons">
                             {(score?.reasonCodes ?? []).slice(0, 2).map((reason) => (
                               <Badge key={reason} variant="compact">
-                                {formatReasonCode(reason)}
+                                {t(formatReasonCode(reason))}
                               </Badge>
                             ))}
                             {(score?.reasonCodes.length ?? 0) > 2 ? (
@@ -622,7 +646,7 @@ export function AbusePage({
                           </div>
                         </td>
                         <td className="pa-muted">
-                          {formatShortTimestamp(item.nomination.lastScoredAt)}
+                          {formatShortTimestamp(item.nomination.lastScoredAt, locale)}
                         </td>
                       </tr>
                     );
@@ -642,7 +666,7 @@ export function AbusePage({
               disabled={activeLoadingMore}
               onClick={onLoadMore}
             >
-              {activeLoadingMore ? "Loading..." : "Load more"}
+              {activeLoadingMore ? t("Loading...") : t("Load more")}
             </Button>
           ) : null}
         </div>
@@ -660,27 +684,28 @@ export function AbusePage({
               <SheetHeader className="pa-sheet-head">
                 <SheetTitle>{selectedItem.nomination.handleSnapshot}</SheetTitle>
                 <SheetDescription className="sr-only">
-                  Publisher abuse score details, owner identifiers, signal metrics, and available
-                  moderation action.
+                  {t(
+                    "Publisher abuse score details, owner identifiers, signal metrics, and available moderation action.",
+                  )}
                 </SheetDescription>
                 <div className="pa-pills">
                   <Badge
                     variant={publisherAbuseLabelVariant(selectedItem.nomination.label)}
                     size="sm"
                   >
-                    {formatPublisherAbuseLabel(selectedItem.nomination.label)}
+                    {t(formatPublisherAbuseLabel(selectedItem.nomination.label))}
                   </Badge>
                 </div>
                 <div className="pa-idline">
                   <PublisherAbuseIdentity
-                    label="Publisher"
+                    label={t("Publisher")}
                     value={
                       selectedItem.nomination.ownerPublisherId ?? selectedItem.nomination.ownerKey
                     }
                   />
                   <PublisherAbuseIdentity
-                    label="User"
-                    value={selectedItem.nomination.ownerUserId ?? "No linked user"}
+                    label={t("User")}
+                    value={selectedItem.nomination.ownerUserId ?? t("No linked user")}
                   />
                   {selectedPublisher ? (
                     <Link
@@ -688,7 +713,7 @@ export function AbusePage({
                       to={buildPublisherProfileHref(selectedPublisher.handle)}
                     >
                       <ExternalLink size={12} />
-                      Profile
+                      {t("Profile")}
                     </Link>
                   ) : null}
                 </div>
@@ -697,77 +722,84 @@ export function AbusePage({
               <div className="pa-sheet-body">
                 <div className="pa-score">
                   <div>
-                    <span>Z-score</span>
+                    <span>{t("Z-score")}</span>
                     <strong
                       className={selectedScore ? zScoreClass(selectedScore.zScore) : undefined}
                     >
-                      {selectedScore ? formatScore(selectedScore.zScore) : "—"}
+                      {selectedScore ? formatScore(selectedScore.zScore, locale) : "—"}
                     </strong>
                   </div>
                   <div>
-                    <span>Rank</span>
-                    <strong>{selectedScore ? formatWholeNumber(selectedScore.rank) : "—"}</strong>
+                    <span>{t("Rank")}</span>
+                    <strong>
+                      {selectedScore ? formatWholeNumber(selectedScore.rank, locale) : "—"}
+                    </strong>
                     <small>
-                      of {formatWholeNumber(latestRunScoredCount(detail, dashboard))} scored
+                      {t("of")} {formatWholeNumber(latestRunScoredCount(detail, dashboard), locale)}{" "}
+                      {t("scored")}
                     </small>
                   </div>
                   <div>
-                    <span>Pressure</span>
-                    <strong>{selectedScore ? formatPressureLabel(selectedScore) : "—"}</strong>
+                    <span>{t("Pressure")}</span>
+                    <strong>
+                      {selectedScore ? formatPressureLabel(selectedScore, t, locale) : "—"}
+                    </strong>
                   </div>
                 </div>
 
                 <section className="pa-zone">
-                  <div className="pa-section-label">Why it was flagged</div>
+                  <div className="pa-section-label">{t("Why it was flagged")}</div>
                   <div className="pa-reason-list">
                     {(selectedScore?.reasonCodes ?? []).map((reason) => (
                       <div key={reason} className="pa-reason">
-                        <strong>{formatReasonCode(reason)}</strong>
-                        <small>{describeReasonCode(reason)}</small>
+                        <strong>{t(formatReasonCode(reason))}</strong>
+                        <small>{t(describeReasonCode(reason))}</small>
                       </div>
                     ))}
                     {!selectedScore?.reasonCodes.length ? (
                       <div className="pa-reason">
-                        <strong>No active reason code</strong>
-                        <small>The latest score did not cross a named reason threshold.</small>
+                        <strong>{t("No active reason code")}</strong>
+                        <small>
+                          {t("The latest score did not cross a named reason threshold.")}
+                        </small>
                       </div>
                     ) : null}
                   </div>
                 </section>
 
                 <section className="pa-zone">
-                  <div className="pa-section-label">Publisher activity</div>
+                  <div className="pa-section-label">{t("Publisher activity")}</div>
                   <div className="pa-metrics">
                     <PublisherAbuseMetric
-                      label="Published skills"
+                      label={t("Published skills")}
                       value={selectedScore?.publishedSkills}
                     />
                     <PublisherAbuseMetric
-                      label="Total installs"
+                      label={t("Total installs")}
                       value={selectedScore?.totalInstalls}
                     />
                     <PublisherAbuseMetric
-                      label="Total bookmarks"
+                      label={t("Total bookmarks")}
                       value={selectedScore?.totalStars}
                     />
                     <PublisherAbuseMetric
-                      label="Total downloads"
+                      label={t("Total downloads")}
                       value={selectedScore?.totalDownloads}
                     />
                   </div>
                   <div className="pa-metrics pa-metrics-ratios">
                     <PublisherAbuseMetric
-                      label="Installs / skill"
+                      label={t("Installs / skill")}
                       value={selectedScore?.installsPerSkill}
                       ratio
                     />
                     <PublisherAbuseMetric
-                      label="Bookmarks / skill"
+                      label={t("Bookmarks / skill")}
                       value={selectedScore?.starsPerSkill}
                       ratio
                     />
                     <PublisherAbuseMetric
-                      label="Downloads / skill"
+                      label={t("Downloads / skill")}
                       value={selectedScore?.downloadsPerSkill}
                       ratio
                     />
@@ -777,13 +809,13 @@ export function AbusePage({
 
                 {detail?.scoreHistory.length ? (
                   <section className="pa-zone">
-                    <div className="pa-section-label">Scoring history</div>
+                    <div className="pa-section-label">{t("Scoring history")}</div>
                     <div className="pa-history">
                       {detail.scoreHistory.map((score) => (
                         <div key={score._id} className="pa-history-item">
-                          <span>{formatShortTimestamp(score.createdAt)}</span>
+                          <span>{formatShortTimestamp(score.createdAt, locale)}</span>
                           <strong className={zScoreClass(score.zScore)}>
-                            {formatScore(score.zScore)}
+                            {formatScore(score.zScore, locale)}
                           </strong>
                         </div>
                       ))}
@@ -793,29 +825,30 @@ export function AbusePage({
 
                 {selectedItem.nomination.status !== "pending" ? (
                   <section className="pa-zone pa-review">
-                    <div className="pa-section-label">Resolution</div>
+                    <div className="pa-section-label">{t("Resolution")}</div>
                     <div className="pa-actions">
                       <Badge variant={publisherAbuseStatusVariant(selectedItem.nomination.status)}>
-                        {formatPublisherAbuseStatus(selectedItem.nomination.status)}
+                        {t(formatPublisherAbuseStatus(selectedItem.nomination.status))}
                       </Badge>
                       <span className="pa-muted">
-                        Reviewed{" "}
+                        {t("Reviewed")}{" "}
                         {formatShortTimestamp(
                           selectedItem.nomination.reviewedAt ?? selectedItem.nomination.updatedAt,
+                          locale,
                         )}
                       </span>
                     </div>
                     <p className="pa-hint">
                       {selectedItem.nomination.notes?.trim() ||
-                        "This nomination is no longer in the pending queue."}
+                        t("This nomination is no longer in the pending queue.")}
                     </p>
                   </section>
                 ) : selectedItem.nomination.label === "potential_ban_candidate" ? (
                   <section className="pa-zone pa-review">
-                    <div className="pa-section-label">Triage note</div>
+                    <div className="pa-section-label">{t("Triage note")}</div>
                     <Textarea
                       maxLength={USER_BAN_REASON_MAX_LENGTH}
-                      placeholder="Why are you taking this action? (optional)"
+                      placeholder={t("Why are you taking this action? (optional)")}
                       value={notes}
                       onChange={(event) => onChangeNotes(event.target.value)}
                     />
@@ -827,7 +860,7 @@ export function AbusePage({
                         onClick={() => onMarkReviewed(selectedItem)}
                       >
                         <XCircle size={14} />
-                        Mark reviewed
+                        {t("Mark reviewed")}
                       </Button>
                       <Button
                         type="button"
@@ -838,16 +871,17 @@ export function AbusePage({
                         onClick={() => onBanOwner(selectedItem)}
                       >
                         <Ban size={14} />
-                        Ban user
+                        {t("Ban user")}
                       </Button>
                     </div>
                   </section>
                 ) : (
                   <section className="pa-zone pa-review">
-                    <div className="pa-section-label">Calibration signal</div>
+                    <div className="pa-section-label">{t("Calibration signal")}</div>
                     <p className="pa-hint">
-                      This publisher is close to the ban line, but is not a ban candidate. Leave it
-                      here so we can tune the scoring gap.
+                      {t(
+                        "This publisher is close to the ban line, but is not a ban candidate. Leave it here so we can tune the scoring gap.",
+                      )}
                     </p>
                   </section>
                 )}
@@ -932,29 +966,30 @@ function PublisherAbuseSignalsTable({
   searchActive: boolean;
   onSelectSignal: (item: PublisherAbuseSignalEntry) => void;
 }) {
+  const { t, locale } = useTranslation();
   const emptyState = publisherAbuseSignalEmptyState(searchActive, canLoadMore);
   return (
     <div className="pa-table-wrap">
       <table className="pa-table pa-signals-table">
         <thead>
           <tr>
-            <th>Signal</th>
-            <th>Subject</th>
-            <th className="pa-num">Evidence</th>
-            <th>Last seen</th>
+            <th>{t("Signal")}</th>
+            <th>{t("Subject")}</th>
+            <th className="pa-num">{t("Evidence")}</th>
+            <th>{t("Last seen")}</th>
           </tr>
         </thead>
         <tbody>
           {!loaded ? (
             <PublisherAbuseTableSkeletonRows
               columnWidths={[148, 148, 64, 92]}
-              label="Loading publisher abuse signals"
+              label={t("Loading publisher abuse signals")}
             />
           ) : items.length === 0 ? (
             <tr className="pa-empty-row">
               <td colSpan={4}>
-                <strong>{emptyState.title}</strong>
-                {emptyState.body}
+                <strong>{t(emptyState.title)}</strong>
+                {t(emptyState.body)}
               </td>
             </tr>
           ) : (
@@ -972,32 +1007,39 @@ function PublisherAbuseSignalsTable({
                     <button
                       type="button"
                       className="pa-signal-summary pa-row-button"
-                      aria-label={`Open details for ${
-                        isPortfolioSignal
-                          ? `@${item.signal.handleSnapshot} portfolio`
-                          : item.signal.skillDisplayName
-                      }`}
+                      aria-label={t("Open details for {{value0}}", {
+                        value0: isPortfolioSignal
+                          ? t("@{{handle}} portfolio", { handle: item.signal.handleSnapshot })
+                          : item.signal.skillDisplayName,
+                      })}
                       onClick={(event) => {
                         event.stopPropagation();
                         onSelectSignal(item);
                       }}
                     >
                       <strong className="pa-signal-name">
-                        {formatPublisherAbuseSignalType(item.signal.signalType)}
+                        {t(formatPublisherAbuseSignalType(item.signal.signalType))}
                       </strong>
-                      <span>Seen {formatWholeNumber(item.signal.seenCount)} times</span>
+                      <span>
+                        {t("Seen")} {formatWholeNumber(item.signal.seenCount, locale)} {t("times")}
+                      </span>
                     </button>
                   </td>
                   <td>
                     <div className="pa-signal-subject">
                       <strong>
                         {isPortfolioSignal
-                          ? `@${item.signal.handleSnapshot} portfolio`
+                          ? t("@{{handle}} portfolio", { handle: item.signal.handleSnapshot })
                           : item.signal.skillDisplayName}
                       </strong>
                       <span>
                         {isPortfolioSignal
-                          ? `${formatWholeNumber(item.signal.portfolioEvidence?.skillCount ?? 0)} synchronized skills`
+                          ? t("{{value0}} synchronized skills", {
+                              value0: formatWholeNumber(
+                                item.signal.portfolioEvidence?.skillCount ?? 0,
+                                locale,
+                              ),
+                            })
                           : `@${item.signal.handleSnapshot} / ${item.signal.skillSlug}`}
                       </span>
                     </div>
@@ -1007,7 +1049,9 @@ function PublisherAbuseSignalsTable({
                     installs={item.signal.recent30Installs}
                     ratio={item.signal.recent30InstallDownloadRatio}
                   />
-                  <td className="pa-muted">{formatShortTimestamp(item.signal.lastSeenAt)}</td>
+                  <td className="pa-muted">
+                    {formatShortTimestamp(item.signal.lastSeenAt, locale)}
+                  </td>
                 </tr>
               );
             })
@@ -1019,6 +1063,7 @@ function PublisherAbuseSignalsTable({
 }
 
 function PublisherAbuseSignalInspector({ item }: { item: PublisherAbuseSignalEntry }) {
+  const { t, locale } = useTranslation();
   const publisherHandle = signalPublisherHandle(item);
   const isPortfolioSignal = item.signal.signalType === "owner_synchronized_download_trends";
   const activityTrend = useQuery(
@@ -1035,14 +1080,16 @@ function PublisherAbuseSignalInspector({ item }: { item: PublisherAbuseSignalEnt
       <SheetHeader className="pa-sheet-head">
         <SheetTitle>
           {isPortfolioSignal
-            ? `@${item.signal.handleSnapshot} portfolio`
+            ? t("@{{handle}} portfolio", { handle: item.signal.handleSnapshot })
             : item.signal.skillDisplayName}
         </SheetTitle>
         <SheetDescription className="sr-only">
-          Publisher abuse signal evidence with links to the skill and publisher.
+          {t("Publisher abuse signal evidence with links to the skill and publisher.")}
         </SheetDescription>
         <div className="pa-pills">
-          <Badge variant="compact">Seen {formatWholeNumber(item.signal.seenCount)} times</Badge>
+          <Badge variant="compact">
+            {t("Seen")} {formatWholeNumber(item.signal.seenCount, locale)} {t("times")}
+          </Badge>
         </div>
         <div className="pa-idline">
           {!isPortfolioSignal ? (
@@ -1051,10 +1098,10 @@ function PublisherAbuseSignalInspector({ item }: { item: PublisherAbuseSignalEnt
               href={buildSkillDetailHref(publisherHandle, item.signal.skillSlug)}
               target="_blank"
               rel="noreferrer"
-              aria-label={`Open skill ${item.signal.skillDisplayName}`}
+              aria-label={t("Open skill {{value0}}", { value0: item.signal.skillDisplayName })}
             >
               <ExternalLink size={12} />
-              Skill
+              {t("Skill")}
             </a>
           ) : null}
           <a
@@ -1062,10 +1109,10 @@ function PublisherAbuseSignalInspector({ item }: { item: PublisherAbuseSignalEnt
             href={buildPublisherProfileHref(publisherHandle)}
             target="_blank"
             rel="noreferrer"
-            aria-label={`Open publisher ${item.signal.handleSnapshot}`}
+            aria-label={t("Open publisher {{value0}}", { value0: item.signal.handleSnapshot })}
           >
             <ExternalLink size={12} />
-            Publisher
+            {t("Publisher")}
           </a>
         </div>
       </SheetHeader>
@@ -1073,38 +1120,38 @@ function PublisherAbuseSignalInspector({ item }: { item: PublisherAbuseSignalEnt
       <div className="pa-sheet-body">
         {!isPortfolioSignal ? (
           <section className="pa-zone pa-signal-trends-zone">
-            <div className="pa-section-label">30-day activity</div>
-            <div className="pa-signal-trends" aria-label="30-day activity trends">
+            <div className="pa-section-label">{t("30-day activity")}</div>
+            <div className="pa-signal-trends" aria-label={t("30-day activity trends")}>
               <div className="pa-signal-trend">
-                <div className="pa-signal-trend-label">Downloads</div>
+                <div className="pa-signal-trend-label">{t("Downloads")}</div>
                 {activityTrend ? (
                   <MetricTrendCard
                     trend={activityTrend.downloads}
-                    ariaLabel="Daily downloads over the last 30 days"
-                    periodLabel="30 days"
+                    ariaLabel={t("Daily downloads over the last 30 days")}
+                    periodLabel={t("30 days")}
                     unitLabel="download"
                     hideIdlePeriodLabel
                   />
                 ) : activityTrend === undefined ? (
                   <MetricTrendCardSkeleton />
                 ) : (
-                  <span className="pa-hint">Trend unavailable</span>
+                  <span className="pa-hint">{t("Trend unavailable")}</span>
                 )}
               </div>
               <div className="pa-signal-trend pa-signal-trend-installs">
-                <div className="pa-signal-trend-label">Installs</div>
+                <div className="pa-signal-trend-label">{t("Installs")}</div>
                 {activityTrend ? (
                   <MetricTrendCard
                     trend={activityTrend.installs}
-                    ariaLabel="Daily installs over the last 30 days"
-                    periodLabel="30 days"
+                    ariaLabel={t("Daily installs over the last 30 days")}
+                    periodLabel={t("30 days")}
                     unitLabel="install"
                     hideIdlePeriodLabel
                   />
                 ) : activityTrend === undefined ? (
                   <MetricTrendCardSkeleton />
                 ) : (
-                  <span className="pa-hint">Trend unavailable</span>
+                  <span className="pa-hint">{t("Trend unavailable")}</span>
                 )}
               </div>
             </div>
@@ -1112,35 +1159,41 @@ function PublisherAbuseSignalInspector({ item }: { item: PublisherAbuseSignalEnt
         ) : null}
 
         <section className="pa-zone">
-          <div className="pa-section-label">Signal</div>
+          <div className="pa-section-label">{t("Signal")}</div>
           <div className="pa-reason-list">
             <div className="pa-reason">
-              <strong>{formatPublisherAbuseSignalType(item.signal.signalType)}</strong>
-              <small>{describePublisherAbuseSignalType(item.signal.signalType)}</small>
+              <strong>{t(formatPublisherAbuseSignalType(item.signal.signalType))}</strong>
+              <small>{t(describePublisherAbuseSignalType(item.signal.signalType))}</small>
             </div>
             {item.signal.portfolioEvidence ? (
               <>
                 <div className="pa-reason">
                   <strong>
-                    {formatWholeNumber(item.signal.portfolioEvidence.skillCount)} of{" "}
-                    {formatWholeNumber(item.signal.portfolioEvidence.publisherSkillCount)} skills ({" "}
-                    {formatPercent(item.signal.portfolioEvidence.catalogCoverage)})
+                    {formatWholeNumber(item.signal.portfolioEvidence.skillCount, locale)} {t("of")}{" "}
+                    {formatWholeNumber(item.signal.portfolioEvidence.publisherSkillCount, locale)}{" "}
+                    {t("skills (")}{" "}
+                    {formatPercent(item.signal.portfolioEvidence.catalogCoverage, locale)})
                   </strong>
                   <small>
                     {item.signal.portfolioEvidence.allPublisherSkills
-                      ? "Every published skill is represented in the synchronized group."
-                      : "A large group of this publisher's skills is represented."}
+                      ? t("Every published skill is represented in the synchronized group.")
+                      : t("A large group of this publisher's skills is represented.")}
                   </small>
                 </div>
                 <div className="pa-reason">
                   <strong>
-                    At least {formatPercent(item.signal.portfolioEvidence.correlationFloor)} aligned
+                    {t("At least")}{" "}
+                    {formatPercent(item.signal.portfolioEvidence.correlationFloor, locale)}{" "}
+                    {t("aligned")}
                   </strong>
                   <small>
-                    Correlation with the portfolio's median download trend; the seven-day peaks
-                    range from {formatWholeNumber(item.signal.portfolioEvidence.peak7DownloadsMin)}{" "}
-                    to {formatWholeNumber(item.signal.portfolioEvidence.peak7DownloadsMax)}{" "}
-                    downloads per day.
+                    {t(
+                      "Correlation with the portfolio's median download trend; the seven-day peaks range from",
+                    )}{" "}
+                    {formatWholeNumber(item.signal.portfolioEvidence.peak7DownloadsMin, locale)}{" "}
+                    {t("to")}{" "}
+                    {formatWholeNumber(item.signal.portfolioEvidence.peak7DownloadsMax, locale)}{" "}
+                    {t("downloads per day.")}
                   </small>
                 </div>
               </>
@@ -1150,31 +1203,34 @@ function PublisherAbuseSignalInspector({ item }: { item: PublisherAbuseSignalEnt
 
         {item.signal.signalType === "download_spike_flat_installs" ? (
           <section className="pa-zone">
-            <div className="pa-section-label">Why this crossed the spike threshold</div>
+            <div className="pa-section-label">{t("Why this crossed the spike threshold")}</div>
             <div className="pa-metrics">
               <PublisherAbuseSignalMeta
-                label="Expected downloads (7d)"
-                value={formatWholeNumber(item.signal.expected7Downloads ?? 0)}
+                label={t("Expected downloads (7d)")}
+                value={formatWholeNumber(item.signal.expected7Downloads ?? 0, locale)}
               />
               <PublisherAbuseSignalMeta
-                label="Actual downloads (7d)"
-                value={formatWholeNumber(item.signal.recent7Downloads)}
+                label={t("Actual downloads (7d)")}
+                value={formatWholeNumber(item.signal.recent7Downloads, locale)}
               />
               <PublisherAbuseSignalMeta
-                label="Excess downloads (7d)"
-                value={formatWholeNumber(item.signal.excess7Downloads ?? 0)}
+                label={t("Excess downloads (7d)")}
+                value={formatWholeNumber(item.signal.excess7Downloads ?? 0, locale)}
               />
               <PublisherAbuseSignalMeta
-                label="Increase over baseline"
-                value={`${formatRatio(item.signal.spikeMultiplier ?? 0)}×`}
+                label={t("Increase over baseline")}
+                value={`${formatRatio(item.signal.spikeMultiplier ?? 0, locale)}×`}
               />
               <PublisherAbuseSignalMeta
-                label="Platform P99 increase"
-                value={`${formatRatio(item.signal.temporalBenchmark?.spikeMultiplier7dP99 ?? 0)}×`}
+                label={t("Platform P99 increase")}
+                value={`${formatRatio(item.signal.temporalBenchmark?.spikeMultiplier7dP99 ?? 0, locale)}×`}
               />
               <PublisherAbuseSignalMeta
-                label="Platform P99 excess"
-                value={formatWholeNumber(item.signal.temporalBenchmark?.excess7DownloadsP99 ?? 0)}
+                label={t("Platform P99 excess")}
+                value={formatWholeNumber(
+                  item.signal.temporalBenchmark?.excess7DownloadsP99 ?? 0,
+                  locale,
+                )}
               />
             </div>
           </section>
@@ -1182,27 +1238,27 @@ function PublisherAbuseSignalInspector({ item }: { item: PublisherAbuseSignalEnt
 
         {item.signal.signalType === "sustained_abnormal_download_days" ? (
           <section className="pa-zone">
-            <div className="pa-section-label">Why this crossed the sustained threshold</div>
+            <div className="pa-section-label">{t("Why this crossed the sustained threshold")}</div>
             <div className="pa-metrics">
               <PublisherAbuseSignalMeta
-                label="Unusual days"
-                value={`${formatWholeNumber(item.signal.sustainedDaysAboveThreshold ?? 0)} of ${formatWholeNumber(item.signal.sustainedWindowDays ?? 14)}`}
+                label={t("Unusual days")}
+                value={`${formatWholeNumber(item.signal.sustainedDaysAboveThreshold ?? 0, locale)} of ${formatWholeNumber(item.signal.sustainedWindowDays ?? 14, locale)}`}
               />
               <PublisherAbuseSignalMeta
-                label="Daily download threshold"
-                value={formatWholeNumber(item.signal.sustainedDailyDownloadThreshold ?? 0)}
+                label={t("Daily download threshold")}
+                value={formatWholeNumber(item.signal.sustainedDailyDownloadThreshold ?? 0, locale)}
               />
               <PublisherAbuseSignalMeta
-                label="Expected downloads / day"
-                value={formatWholeNumber(item.signal.sustainedExpectedDailyDownloads ?? 0)}
+                label={t("Expected downloads / day")}
+                value={formatWholeNumber(item.signal.sustainedExpectedDailyDownloads ?? 0, locale)}
               />
               <PublisherAbuseSignalMeta
-                label="Window downloads"
-                value={formatWholeNumber(item.signal.sustainedWindowDownloads ?? 0)}
+                label={t("Window downloads")}
+                value={formatWholeNumber(item.signal.sustainedWindowDownloads ?? 0, locale)}
               />
               <PublisherAbuseSignalMeta
-                label="Window installs"
-                value={formatWholeNumber(item.signal.sustainedWindowInstalls ?? 0)}
+                label={t("Window installs")}
+                value={formatWholeNumber(item.signal.sustainedWindowInstalls ?? 0, locale)}
               />
             </div>
           </section>
@@ -1210,19 +1266,19 @@ function PublisherAbuseSignalInspector({ item }: { item: PublisherAbuseSignalEnt
 
         <section className="pa-zone">
           <div className="pa-section-label">
-            {isPortfolioSignal ? "Publisher" : "Publisher and skill"}
+            {isPortfolioSignal ? t("Publisher") : t("Publisher and skill")}
           </div>
           <div className="pa-metrics">
-            <PublisherAbuseSignalMeta label="Publisher" value={item.signal.handleSnapshot} />
+            <PublisherAbuseSignalMeta label={t("Publisher")} value={item.signal.handleSnapshot} />
             {!isPortfolioSignal ? (
-              <PublisherAbuseSignalMeta label="Skill slug" value={item.signal.skillSlug} />
+              <PublisherAbuseSignalMeta label={t("Skill slug")} value={item.signal.skillSlug} />
             ) : null}
             <PublisherAbuseSignalMeta
-              label="Owner"
+              label={t("Owner")}
               value={compactIdentifier(item.signal.ownerKey)}
             />
             <PublisherAbuseSignalMeta
-              label="Linked user"
+              label={t("Linked user")}
               value={item.signal.ownerUserId ? compactIdentifier(item.signal.ownerUserId) : "None"}
             />
           </div>
@@ -1231,24 +1287,24 @@ function PublisherAbuseSignalInspector({ item }: { item: PublisherAbuseSignalEnt
         <section className="pa-zone">
           <div className="pa-section-label">
             {isPortfolioSignal
-              ? "Portfolio install / download evidence"
-              : "Install / download evidence"}
+              ? t("Portfolio install / download evidence")
+              : t("Install / download evidence")}
           </div>
           <div className="pa-metrics pa-signal-evidence-grid">
             <PublisherAbuseSignalEvidenceMetric
-              label="7 days"
+              label={t("7 days")}
               downloads={item.signal.recent7Downloads}
               installs={item.signal.recent7Installs}
               ratio={item.signal.recent7InstallDownloadRatio}
             />
             <PublisherAbuseSignalEvidenceMetric
-              label="30 days"
+              label={t("30 days")}
               downloads={item.signal.recent30Downloads}
               installs={item.signal.recent30Installs}
               ratio={item.signal.recent30InstallDownloadRatio}
             />
             <PublisherAbuseSignalEvidenceMetric
-              label="All time"
+              label={t("All time")}
               downloads={item.signal.allTimeDownloads}
               installs={item.signal.allTimeInstalls}
               ratio={item.signal.allTimeInstallDownloadRatio}
@@ -1256,24 +1312,25 @@ function PublisherAbuseSignalInspector({ item }: { item: PublisherAbuseSignalEnt
           </div>
           {item.signal.temporalBenchmark?.scope === "all_active_skills" ? (
             <p className="pa-hint">
-              Platform 30d downloads across all{" "}
-              {formatWholeNumber(item.signal.temporalBenchmark.sampleSize)} active skills: P95{" "}
-              {formatWholeNumber(item.signal.temporalBenchmark.downloads30dP95)}, P99{" "}
-              {formatWholeNumber(item.signal.temporalBenchmark.downloads30dP99)}.
+              {t("Platform 30d downloads across all")}{" "}
+              {formatWholeNumber(item.signal.temporalBenchmark.sampleSize, locale)}{" "}
+              {t("active skills: P95")}{" "}
+              {formatWholeNumber(item.signal.temporalBenchmark.downloads30dP95, locale)}, P99{" "}
+              {formatWholeNumber(item.signal.temporalBenchmark.downloads30dP99, locale)}.
             </p>
           ) : null}
         </section>
 
         <section className="pa-zone">
-          <div className="pa-section-label">Observation history</div>
+          <div className="pa-section-label">{t("Observation history")}</div>
           <div className="pa-metrics">
             <PublisherAbuseSignalMeta
-              label="First seen"
-              value={formatShortTimestamp(item.signal.firstSeenAt)}
+              label={t("First seen")}
+              value={formatShortTimestamp(item.signal.firstSeenAt, locale)}
             />
             <PublisherAbuseSignalMeta
-              label="Last seen"
-              value={formatShortTimestamp(item.signal.lastSeenAt)}
+              label={t("Last seen")}
+              value={formatShortTimestamp(item.signal.lastSeenAt, locale)}
             />
           </div>
         </section>
@@ -1302,12 +1359,14 @@ function PublisherAbuseSignalEvidenceMetric({
   label: string;
   ratio: number;
 }) {
+  const { t, locale } = useTranslation();
   return (
     <div className="pa-metric">
       <span>{label}</span>
-      <strong>{formatPercent(ratio)}</strong>
+      <strong>{formatPercent(ratio, locale)}</strong>
       <small>
-        {formatWholeNumber(installs)} installs / {formatWholeNumber(downloads)} downloads
+        {formatWholeNumber(installs, locale)} {t("installs /")}{" "}
+        {formatWholeNumber(downloads, locale)} {t("downloads")}
       </small>
     </div>
   );
@@ -1343,11 +1402,12 @@ function PublisherAbuseSignalRatioCell({
   installs: number;
   ratio: number;
 }) {
+  const { locale } = useTranslation();
   return (
     <td className="pa-num">
-      <strong>{formatPercent(ratio)}</strong>
+      <strong>{formatPercent(ratio, locale)}</strong>
       <span className="pa-ratio-subtext">
-        {formatWholeNumber(installs)} / {formatWholeNumber(downloads)}
+        {formatWholeNumber(installs, locale)} / {formatWholeNumber(downloads, locale)}
       </span>
     </td>
   );
@@ -1383,15 +1443,17 @@ function PublisherAbuseMetric({
   ratio?: boolean;
   value?: number;
 }) {
+  const { locale } = useTranslation();
   return (
     <div className="pa-metric">
       <span>{label}</span>
-      <strong>{ratio ? formatRatio(value) : formatWholeNumber(value)}</strong>
+      <strong>{ratio ? formatRatio(value, locale) : formatWholeNumber(value, locale)}</strong>
     </div>
   );
 }
 
 function PublisherTemporalEvidence({ score }: { score: PublisherAbuseReviewScore | null }) {
+  const { t, locale } = useTranslation();
   const evidence = score?.temporalEvidence ?? [];
   if (!evidence.length) return null;
 
@@ -1399,20 +1461,20 @@ function PublisherTemporalEvidence({ score }: { score: PublisherAbuseReviewScore
   const isPlatformBenchmark = benchmark?.scope === "all_active_skills";
   return (
     <div className="pa-activity-evidence">
-      <div className="pa-subsection-label">Temporal signal</div>
+      <div className="pa-subsection-label">{t("Temporal signal")}</div>
       {benchmark ? (
         <p className="pa-hint">
-          Compared with {isPlatformBenchmark ? "all" : "a legacy cohort of"}{" "}
-          {formatWholeNumber(benchmark.sampleSize)} active skills:{" "}
+          {t("Compared with")} {isPlatformBenchmark ? t("all") : t("a legacy cohort of")}{" "}
+          {formatWholeNumber(benchmark.sampleSize, locale)} {t("active skills:")}{" "}
           {typeof benchmark.excess7DownloadsP99 === "number" ? (
             <>
-              7d rise P99 {formatRatio(benchmark.spikeMultiplier7dP99)}×; 7d excess P99{" "}
-              {formatWholeNumber(benchmark.excess7DownloadsP99)}.
+              {t("7d rise P99")} {formatRatio(benchmark.spikeMultiplier7dP99, locale)}
+              {t("×; 7d excess P99")} {formatWholeNumber(benchmark.excess7DownloadsP99, locale)}.
             </>
           ) : (
             <>
-              30d download P95 {formatWholeNumber(benchmark.downloads30dP95)}, P99{" "}
-              {formatWholeNumber(benchmark.downloads30dP99)}.
+              {t("30d download P95")} {formatWholeNumber(benchmark.downloads30dP95, locale)}, P99{" "}
+              {formatWholeNumber(benchmark.downloads30dP99, locale)}.
             </>
           )}
         </p>
@@ -1431,12 +1493,12 @@ function PublisherTemporalEvidence({ score }: { score: PublisherAbuseReviewScore
                 ) : null}
                 {item.spikeMultiplierCohortBand ? (
                   <Badge variant="compact">
-                    {item.spikeMultiplierCohortBand.toUpperCase()} spike
+                    {item.spikeMultiplierCohortBand.toUpperCase()} {t("spike")}
                   </Badge>
                 ) : null}
                 {item.excess7DownloadsCohortBand ? (
                   <Badge variant="compact">
-                    {item.excess7DownloadsCohortBand.toUpperCase()} excess
+                    {item.excess7DownloadsCohortBand.toUpperCase()} {t("excess")}
                   </Badge>
                 ) : null}
               </div>
@@ -1444,83 +1506,95 @@ function PublisherTemporalEvidence({ score }: { score: PublisherAbuseReviewScore
             <div className="pa-temporal-metrics">
               {typeof item.expected7Downloads === "number" ? (
                 <>
-                  <PublisherAbuseMetric label="7d downloads" value={item.recent7Downloads} />
-                  <PublisherAbuseMetric label="Expected 7d" value={item.expected7Downloads} />
-                  <PublisherAbuseMetric label="7d excess" value={item.excess7Downloads} />
-                  <PublisherAbuseMetric label="7d installs" value={item.recent7Installs} />
+                  <PublisherAbuseMetric label={t("7d downloads")} value={item.recent7Downloads} />
+                  <PublisherAbuseMetric label={t("Expected 7d")} value={item.expected7Downloads} />
+                  <PublisherAbuseMetric label={t("7d excess")} value={item.excess7Downloads} />
+                  <PublisherAbuseMetric label={t("7d installs")} value={item.recent7Installs} />
                   <PublisherAbuseMetric
-                    label="7d rise multiple"
+                    label={t("7d rise multiple")}
                     value={item.spikeMultiplier}
                     ratio
                   />
                   {benchmark ? (
                     <PublisherAbuseMetric
-                      label={`${isPlatformBenchmark ? "Platform" : "Legacy cohort"} rise P99`}
+                      label={t("{{value0}} rise P99", {
+                        value0: isPlatformBenchmark ? t("Platform") : t("Legacy cohort"),
+                      })}
                       value={benchmark.spikeMultiplier7dP99}
                       ratio
                     />
                   ) : null}
                   {benchmark ? (
                     <PublisherAbuseMetric
-                      label={`${isPlatformBenchmark ? "Platform" : "Legacy cohort"} excess P99`}
+                      label={t("{{value0}} excess P99", {
+                        value0: isPlatformBenchmark ? t("Platform") : t("Legacy cohort"),
+                      })}
                       value={benchmark.excess7DownloadsP99}
                     />
                   ) : null}
                   <PublisherAbuseMetric
-                    label={`Abnormal days (${formatWholeNumber(item.sustainedWindowDays)}d)`}
+                    label={t("Abnormal days ({{value0}}d)", {
+                      value0: formatWholeNumber(item.sustainedWindowDays, locale),
+                    })}
                     value={item.sustainedDaysAboveThreshold}
                   />
                   <PublisherAbuseMetric
-                    label="Daily threshold"
+                    label={t("Daily threshold")}
                     value={item.sustainedDailyDownloadThreshold}
                   />
                   <PublisherAbuseMetric
-                    label="Frozen daily baseline"
+                    label={t("Frozen daily baseline")}
                     value={item.sustainedExpectedDailyDownloads}
                   />
                   <PublisherAbuseMetric
-                    label="Sustained-window downloads"
+                    label={t("Sustained-window downloads")}
                     value={item.sustainedWindowDownloads}
                   />
                   <PublisherAbuseMetric
-                    label="Sustained-window installs"
+                    label={t("Sustained-window installs")}
                     value={item.sustainedWindowInstalls}
                   />
                 </>
               ) : (
                 <>
-                  <PublisherAbuseMetric label="30d downloads" value={item.recent30Downloads} />
+                  <PublisherAbuseMetric label={t("30d downloads")} value={item.recent30Downloads} />
                   {benchmark ? (
                     <PublisherAbuseMetric
-                      label={`${isPlatformBenchmark ? "Platform" : "Legacy cohort"} 30d P95`}
+                      label={t("{{value0}} 30d P95", {
+                        value0: isPlatformBenchmark ? t("Platform") : t("Legacy cohort"),
+                      })}
                       value={benchmark.downloads30dP95}
                     />
                   ) : null}
                   {benchmark ? (
                     <PublisherAbuseMetric
-                      label={`${isPlatformBenchmark ? "Platform" : "Legacy cohort"} 30d P99`}
+                      label={t("{{value0}} 30d P99", {
+                        value0: isPlatformBenchmark ? t("Platform") : t("Legacy cohort"),
+                      })}
                       value={benchmark.downloads30dP99}
                     />
                   ) : null}
                   <PublisherAbuseMetric
-                    label="30d vs P95"
+                    label={t("30d vs P95")}
                     value={item.downloads30dVsPeerP95}
                     ratio
                   />
                   <PublisherAbuseMetric
-                    label="7d spike multiple"
+                    label={t("7d spike multiple")}
                     value={item.spikeMultiplier}
                     ratio
                   />
                   {benchmark ? (
                     <PublisherAbuseMetric
-                      label={`${isPlatformBenchmark ? "Platform" : "Legacy cohort"} spike P95`}
+                      label={t("{{value0}} spike P95", {
+                        value0: isPlatformBenchmark ? t("Platform") : t("Legacy cohort"),
+                      })}
                       value={benchmark.spikeMultiplier7dP95}
                       ratio
                     />
                   ) : null}
                   <PublisherAbuseMetric
-                    label="Spike vs P95"
+                    label={t("Spike vs P95")}
                     value={item.spikeMultiplierVsPeerP95}
                     ratio
                   />
@@ -1791,11 +1865,15 @@ function zScoreClass(value: number) {
 
 function formatPressureLabel(
   score: Pick<PublisherAbuseReviewScore, "pressure" | "temporalMaxPressure">,
+  t: Translate,
+  locale: string,
 ) {
   const pressure = score.temporalMaxPressure ?? score.pressure;
-  const formatted = formatRatio(pressure);
-  if (pressure >= 100) return `Very High (${formatted})`;
-  if (pressure >= 10) return `High (${formatted})`;
-  if (pressure >= 2) return `Elevated (${formatted})`;
-  return `Low (${formatted})`;
+  const formatted = formatRatio(pressure, locale);
+  if (pressure >= 100)
+    return t("{{value0}} ({{value1}})", { value0: t("Very High"), value1: formatted });
+  if (pressure >= 10) return t("{{value0}} ({{value1}})", { value0: t("High"), value1: formatted });
+  if (pressure >= 2)
+    return t("{{value0}} ({{value1}})", { value0: t("Elevated"), value1: formatted });
+  return t("{{value0}} ({{value1}})", { value0: t("Low"), value1: formatted });
 }

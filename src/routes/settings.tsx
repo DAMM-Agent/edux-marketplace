@@ -69,6 +69,9 @@ import {
 import { Separator } from "../components/ui/separator";
 import { Textarea } from "../components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "../components/ui/toggle-group";
+import type { Translate } from "../i18n";
+import type { Locale } from "../i18n";
+import { useTranslation } from "../i18n";
 import { copyText } from "../lib/clipboard";
 import { getUserFacingConvexError } from "../lib/convexError";
 import { useThemeMode } from "../lib/theme";
@@ -185,6 +188,8 @@ const themeToggleItemClass =
   "!h-20 min-w-0 flex-1 flex-col gap-2 !rounded-[var(--r-btn)] border border-[color:var(--line)] bg-[color:var(--surface)] px-3 text-sm font-semibold text-[color:var(--ink-soft)] opacity-70 hover:border-[color:var(--border-ui-hover)] hover:bg-[color:var(--surface-muted)] hover:text-[color:var(--ink)] hover:opacity-100 data-[state=on]:border-[color:var(--accent)] data-[state=on]:!bg-[color:var(--surface-muted)] data-[state=on]:text-[color:var(--ink)] data-[state=on]:opacity-100 sm:!w-28 sm:flex-none";
 
 export function Settings() {
+  const { t } = useTranslation();
+
   const navigate = useNavigate();
   const { signIn, signOut } = useAuthActions();
   const { isAuthenticated, isLoading: isAuthLoading, me } = useAuthStatus();
@@ -419,8 +424,8 @@ export function Settings() {
   if (!isAuthenticated || !me) {
     return (
       <SignInPrompt
-        title="Sign in to access settings"
-        description="Manage your profile, organizations, and API access."
+        title={t("Sign in to access settings")}
+        description={t("Manage your profile, organizations, and API access.")}
       />
     );
   }
@@ -448,7 +453,7 @@ export function Settings() {
   async function onSave(event: FormEvent) {
     event.preventDefault();
     await updateProfile({ displayName, bio });
-    toast.success("Saved");
+    toast.success(t("Saved"));
   }
 
   async function onDelete() {
@@ -462,7 +467,7 @@ export function Settings() {
       await navigate({ to: "/", replace: true });
     } catch (error) {
       setIsDeletingAccount(false);
-      toast.error(getUserFacingConvexError(error, "Account could not be deleted."));
+      toast.error(getUserFacingConvexError(error, t("Account could not be deleted.")));
     }
   }
 
@@ -487,12 +492,12 @@ export function Settings() {
         setOrgHandle("");
         setOrgDisplayName("");
         setCreateOrgDialogOpen(false);
-        toast.success("Organization created");
+        toast.success(t("Organization created"));
       }
     } catch (error) {
       const message = getUserFacingConvexError(error, "Organization could not be created.");
       setCreateOrgError(message);
-      toast.error(message);
+      toast.error(t(message));
     } finally {
       setIsCreatingOrg(false);
     }
@@ -533,9 +538,9 @@ export function Settings() {
         });
       }
       setSelectedOrgImageFile(null);
-      toast.success("Organization updated");
+      toast.success(t("Organization updated"));
     } catch (error) {
-      toast.error(getUserFacingConvexError(error, "Organization could not be updated."));
+      toast.error(getUserFacingConvexError(error, t("Organization could not be updated.")));
     } finally {
       setIsUploadingOrgImage(false);
     }
@@ -553,11 +558,11 @@ export function Settings() {
     event.target.value = "";
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      toast.error("Choose a PNG, JPEG, or WebP logo.");
+      toast.error(t("Choose a PNG, JPEG, or WebP logo."));
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
-      toast.error("Logo must be smaller than 2 MB.");
+      toast.error(t("Logo must be smaller than 2 MB."));
       return;
     }
     setSelectedOrgImageFile(file);
@@ -570,7 +575,7 @@ export function Settings() {
     setDeleteOrgDialogOpen(false);
     const nextOrg = orgs.find((entry) => entry.publisher.handle !== deletingHandle);
     setSelectedOrgHandle(nextOrg?.publisher.handle ?? "");
-    toast.success(`Deleted @${deletingHandle}`);
+    toast.success(t("Deleted @{{value1}}", { value1: deletingHandle }));
   }
 
   async function onCreateInvite() {
@@ -609,14 +614,18 @@ export function Settings() {
       setInviteDialogOpen(false);
       setInviteHandle("");
       setInviteRole("publisher");
-      toast.success(existingMember ? `Updated @${handle} role` : `Invitation sent to @${handle}`);
+      toast.success(
+        existingMember
+          ? t("Updated @{{handle}} role", { handle })
+          : t("Invitation sent to @{{handle}}", { handle }),
+      );
     } catch (error) {
       const message = getUserFacingConvexError(
         error,
         existingMember ? "Member role could not be updated." : "Invitation could not be sent.",
       );
       setInviteError(message);
-      toast.error(message);
+      toast.error(t(message));
     } finally {
       setIsCreatingInvite(false);
     }
@@ -626,9 +635,9 @@ export function Settings() {
     setRevokingInviteId(invite._id);
     try {
       await revokeMemberInvite({ inviteId: invite._id });
-      toast.success(`Invitation to @${invite.targetHandle} revoked`);
+      toast.success(t("Invitation to @{{value1}} revoked", { value1: invite.targetHandle }));
     } catch (error) {
-      toast.error(getUserFacingConvexError(error, "Invitation could not be revoked."));
+      toast.error(getUserFacingConvexError(error, t("Invitation could not be revoked.")));
     } finally {
       setRevokingInviteId(null);
     }
@@ -638,9 +647,9 @@ export function Settings() {
     setRespondingInvite({ inviteId: invite._id, action: "accept" });
     try {
       await acceptMemberInvite({ inviteId: invite._id });
-      toast.success(`Joined @${invite.publisher.handle}`);
+      toast.success(t("Joined @{{value1}}", { value1: invite.publisher.handle }));
     } catch (error) {
-      toast.error(getUserFacingConvexError(error, "Invitation could not be accepted."));
+      toast.error(getUserFacingConvexError(error, t("Invitation could not be accepted.")));
     } finally {
       setRespondingInvite(null);
     }
@@ -650,9 +659,9 @@ export function Settings() {
     setRespondingInvite({ inviteId: invite._id, action: "decline" });
     try {
       await declineMemberInvite({ inviteId: invite._id });
-      toast.success(`Invitation from @${invite.publisher.handle} declined`);
+      toast.success(t("Invitation from @{{value1}} declined", { value1: invite.publisher.handle }));
     } catch (error) {
-      toast.error(getUserFacingConvexError(error, "Invitation could not be declined."));
+      toast.error(getUserFacingConvexError(error, t("Invitation could not be declined.")));
     } finally {
       setRespondingInvite(null);
     }
@@ -675,7 +684,7 @@ export function Settings() {
       (value) => typeof value === "string" && value.trim().length > 0,
     );
     if (hasRequestedSource && !hasCompleteRequestedSource) {
-      toast.error("This Claim link is incomplete. Return to the skill listing and try again.");
+      toast.error(t("This Claim link is incomplete. Return to the skill listing and try again."));
       return;
     }
     const expectedSkillsShSource = hasCompleteRequestedSource
@@ -702,9 +711,9 @@ export function Settings() {
         });
       }
       setGithubRepo("");
-      toast.success(formatGitHubSourceSyncToast(result?.stats));
+      toast.success(formatGitHubSourceSyncToast(result?.stats, t));
     } catch (error) {
-      toast.error(getUserFacingConvexError(error, "GitHub source could not be synced."));
+      toast.error(getUserFacingConvexError(error, t("GitHub source could not be synced.")));
     } finally {
       setIsSyncingSource(false);
     }
@@ -720,13 +729,14 @@ export function Settings() {
         sourceId: source._id,
       });
       toast.success(
-        `GitHub sync deleted (${result.deletedSkills} ${
-          result.deletedSkills === 1 ? "skill" : "skills"
-        } deleted)`,
+        t("GitHub sync deleted ({{value1}} {{value2}} deleted)", {
+          value1: result.deletedSkills,
+          value2: result.deletedSkills === 1 ? "skill" : "skills",
+        }),
       );
       setSourceToDelete(null);
     } catch (error) {
-      toast.error(getUserFacingConvexError(error, "GitHub sync could not be deleted."));
+      toast.error(getUserFacingConvexError(error, t("GitHub sync could not be deleted.")));
     } finally {
       setDeletingSourceId(null);
     }
@@ -744,11 +754,11 @@ export function Settings() {
         <DialogTrigger asChild>{trigger}</DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create organization</DialogTitle>
-            <DialogDescription>Create an organization for your team</DialogDescription>
+            <DialogTitle>{t("Create organization")}</DialogTitle>
+            <DialogDescription>{t("Create an organization for your team")}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
-            <Field label="Handle" htmlFor={`settings-org-handle${idSuffix}`}>
+            <Field label={t("Handle")} htmlFor={`settings-org-handle${idSuffix}`}>
               <Input
                 id={`settings-org-handle${idSuffix}`}
                 value={orgHandle}
@@ -756,10 +766,10 @@ export function Settings() {
                   setOrgHandle(event.target.value);
                   setCreateOrgError(null);
                 }}
-                placeholder="@openclaw"
+                placeholder={t("@openclaw")}
               />
             </Field>
-            <Field label="Display name" htmlFor={`settings-org-display-name${idSuffix}`}>
+            <Field label={t("Display name")} htmlFor={`settings-org-display-name${idSuffix}`}>
               <Input
                 id={`settings-org-display-name${idSuffix}`}
                 value={orgDisplayName}
@@ -767,18 +777,18 @@ export function Settings() {
                   setOrgDisplayName(event.target.value);
                   setCreateOrgError(null);
                 }}
-                placeholder="OpenClaw"
+                placeholder={t("OpenClaw")}
               />
             </Field>
           </div>
           {createOrgError ? (
             <p className="text-sm font-medium text-status-error-fg" role="alert">
-              {createOrgError}
+              {t(createOrgError)}
             </p>
           ) : null}
           <DialogFooter>
             <Button variant="ghost" onClick={() => setCreateOrgDialogOpen(false)}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               variant="primary"
@@ -786,7 +796,7 @@ export function Settings() {
               disabled={!orgHandle.trim() || isCreatingOrg}
               onClick={() => void onCreateOrg()}
             >
-              {isCreatingOrg ? "Creating..." : "Create"}
+              {isCreatingOrg ? t("Creating...") : t("Create")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -808,10 +818,10 @@ export function Settings() {
       >
         <header>
           <h1 className="font-display text-3xl font-black leading-none text-[color:var(--ink)]">
-            Settings
+            {t("Settings")}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[color:var(--ink-soft)]">
-            Account identity, publishing organizations, and API access for ClawHub.
+            {t("Account identity, publishing organizations, and API access for ClawHub.")}
           </p>
         </header>
         <Separator />
@@ -821,7 +831,7 @@ export function Settings() {
             <div className="flex flex-col">
               <nav
                 className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0"
-                aria-label="Settings sections"
+                aria-label={t("Settings sections")}
               >
                 {navigationGroups.map((group, groupIndex) => (
                   <div
@@ -843,7 +853,7 @@ export function Settings() {
                           type="button"
                           onClick={() => navigateToView(item.view)}
                           aria-current={active ? "true" : undefined}
-                          aria-label={item.label}
+                          aria-label={t(item.label)}
                           className={`settings-sidebar-link inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] px-3 py-2 text-left text-sm font-semibold no-underline transition-colors hover:no-underline lg:min-h-10 lg:px-2 ${
                             active
                               ? "bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] text-[color:var(--ink)]"
@@ -858,8 +868,8 @@ export function Settings() {
                                 : "text-[color:var(--ink-soft)] opacity-60"
                             }
                           />
-                          <span className="lg:hidden">{item.mobileLabel}</span>
-                          <span className="hidden lg:inline">{item.label}</span>
+                          <span className="lg:hidden">{t(item.mobileLabel)}</span>
+                          <span className="hidden lg:inline">{t(item.label)}</span>
                         </button>
                       );
                     })}
@@ -874,8 +884,8 @@ export function Settings() {
               id="account"
               visible={effectiveActiveView === "account"}
               icon={<UserRound size={18} />}
-              title="Account & Preferences"
-              description="Profile details and interface preferences."
+              title={t("Account & Preferences")}
+              description={t("Profile details and interface preferences.")}
             >
               <div className="flex flex-col gap-5">
                 <SettingsBlock>
@@ -885,46 +895,53 @@ export function Settings() {
                         <UserRound size={17} />
                       </span>
                       <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-[color:var(--ink)]">Account</h3>
+                        <h3 className="text-sm font-bold text-[color:var(--ink)]">
+                          {t("Account")}
+                        </h3>
                         <p className="text-sm text-[color:var(--ink-soft)]">
-                          Public profile details used across skills, plugins, and publisher pages.
+                          {t(
+                            "Public profile details used across skills, plugins, and publisher pages.",
+                          )}
                         </p>
                       </div>
                     </div>
-                    <Avatar className="hidden h-14 w-14 rounded-full sm:flex" title="github avatar">
+                    <Avatar
+                      className="hidden h-14 w-14 rounded-full sm:flex"
+                      title={t("github avatar")}
+                    >
                       {accountAvatar ? (
-                        <AvatarImage src={accountAvatar} alt="GitHub avatar" />
+                        <AvatarImage src={accountAvatar} alt={t("GitHub avatar")} />
                       ) : null}
                       <AvatarFallback>{accountInitial}</AvatarFallback>
                     </Avatar>
                   </div>
 
                   <form className="flex min-w-0 flex-col gap-4" onSubmit={onSave}>
-                    <Field label="Display name" htmlFor="settings-display-name">
+                    <Field label={t("Display name")} htmlFor="settings-display-name">
                       <Input
                         id="settings-display-name"
                         value={displayName}
                         onChange={(event) => setDisplayName(event.target.value)}
                       />
                     </Field>
-                    <Field label="Bio" htmlFor="settings-bio">
+                    <Field label={t("Bio")} htmlFor="settings-bio">
                       <Textarea
                         id="settings-bio"
                         rows={5}
                         value={bio}
                         onChange={(event) => setBio(event.target.value)}
-                        placeholder="Tell people what you're building."
+                        placeholder={t("Tell people what you're building.")}
                       />
                     </Field>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
                       {hasProfileChanges ? (
                         <span className="text-sm font-semibold text-status-error-fg">
-                          You have unsaved changes.
+                          {t("You have unsaved changes.")}
                         </span>
                       ) : null}
                       <Button variant="primary" type="submit">
                         <Save size={16} />
-                        Save profile
+                        {t("Save profile")}
                       </Button>
                     </div>
                   </form>
@@ -937,9 +954,11 @@ export function Settings() {
                         <Palette size={17} />
                       </span>
                       <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-[color:var(--ink)]">Appearance</h3>
+                        <h3 className="text-sm font-bold text-[color:var(--ink)]">
+                          {t("Appearance")}
+                        </h3>
                         <p className="text-sm text-[color:var(--ink-soft)]">
-                          Select your preferred theme.
+                          {t("Select your preferred theme.")}
                         </p>
                       </div>
                     </div>
@@ -951,32 +970,32 @@ export function Settings() {
                         if (!value) return;
                         setThemeMode(value as "system" | "light" | "dark");
                       }}
-                      aria-label="Theme mode"
+                      aria-label={t("Theme mode")}
                       className="!h-auto w-full justify-start gap-2 !border-0 !bg-transparent !p-0 sm:w-auto lg:justify-end"
                     >
                       <ToggleGroupItem
                         value="system"
-                        aria-label="System theme"
+                        aria-label={t("System theme")}
                         className={themeToggleItemClass}
                       >
                         <Monitor size={18} />
-                        System
+                        {t("System")}
                       </ToggleGroupItem>
                       <ToggleGroupItem
                         value="light"
-                        aria-label="Light theme"
+                        aria-label={t("Light theme")}
                         className={themeToggleItemClass}
                       >
                         <Sun size={18} />
-                        Light
+                        {t("Light")}
                       </ToggleGroupItem>
                       <ToggleGroupItem
                         value="dark"
-                        aria-label="Dark theme"
+                        aria-label={t("Dark theme")}
                         className={themeToggleItemClass}
                       >
                         <Moon size={18} />
-                        Dark
+                        {t("Dark")}
                       </ToggleGroupItem>
                     </ToggleGroup>
                   </div>
@@ -988,8 +1007,8 @@ export function Settings() {
               id="organizations"
               visible={effectiveActiveView === "organizations"}
               icon={<Building2 size={18} />}
-              title="Organizations"
-              description="Publisher profiles and access."
+              title={t("Organizations")}
+              description={t("Publisher profiles and access.")}
             >
               <div className="flex flex-col gap-5">
                 <InvitationsBlock
@@ -1008,7 +1027,7 @@ export function Settings() {
                       >
                         <SelectTrigger
                           id="settings-manage-org"
-                          aria-label="Manage organization"
+                          aria-label={t("Manage organization")}
                           className="h-12 sm:min-w-[280px]"
                         >
                           {selectedOrg ? (
@@ -1024,7 +1043,7 @@ export function Settings() {
                               </span>
                             </span>
                           ) : (
-                            <SelectValue placeholder="Select an org" />
+                            <SelectValue placeholder={t("Select an org")} />
                           )}
                         </SelectTrigger>
                         <SelectContent>
@@ -1048,7 +1067,7 @@ export function Settings() {
                       {renderCreateOrgDialog(
                         <Button variant="outline" type="button" className="h-12 sm:w-auto">
                           <Plus size={16} />
-                          Add new org
+                          {t("Add new org")}
                         </Button>,
                       )}
                     </div>
@@ -1078,7 +1097,7 @@ export function Settings() {
 
                             <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-2">
                               <Field
-                                label="Display name"
+                                label={t("Display name")}
                                 htmlFor="settings-selected-org-display-name"
                               >
                                 <Input
@@ -1087,12 +1106,12 @@ export function Settings() {
                                   onChange={(event) =>
                                     setSelectedOrgDisplayName(event.target.value)
                                   }
-                                  placeholder="OpenClaw"
+                                  placeholder={t("OpenClaw")}
                                 />
                               </Field>
                               <div className="flex min-w-0 items-center gap-2">
                                 <div className="min-w-0 flex-1">
-                                  <Field label="Logo" htmlFor="settings-selected-org-image">
+                                  <Field label={t("Logo")} htmlFor="settings-selected-org-image">
                                     <Input
                                       id="settings-selected-org-image"
                                       type="file"
@@ -1101,7 +1120,7 @@ export function Settings() {
                                       className="file:mr-3 file:rounded-[var(--radius-sm)] file:border-0 file:bg-[color:var(--surface-muted)] file:px-3 file:py-2 file:font-semibold file:text-[color:var(--ink)]"
                                     />
                                     <p className="mt-1 text-xs text-[color:var(--ink-soft)]">
-                                      PNG, JPEG, or WebP up to 2 MB.
+                                      {t("PNG, JPEG, or WebP up to 2 MB.")}
                                     </p>
                                   </Field>
                                 </div>
@@ -1110,7 +1129,7 @@ export function Settings() {
                                     type="button"
                                     variant="ghost"
                                     size="icon-sm"
-                                    aria-label="Remove logo"
+                                    aria-label={t("Remove logo")}
                                     className="mt-6 shrink-0"
                                     onClick={() => {
                                       setSelectedOrgImage("");
@@ -1123,7 +1142,7 @@ export function Settings() {
                               </div>
                               <div className="lg:col-span-2">
                                 <Field
-                                  label="GitHub organization"
+                                  label={t("GitHub organization")}
                                   htmlFor="settings-selected-org-github"
                                 >
                                   {githubOrgMemberships?.syncedAt ||
@@ -1142,11 +1161,13 @@ export function Settings() {
                                             id="settings-selected-org-github"
                                             className="h-11 min-w-0 flex-1"
                                           >
-                                            <SelectValue placeholder="Select a GitHub organization" />
+                                            <SelectValue
+                                              placeholder={t("Select a GitHub organization")}
+                                            />
                                           </SelectTrigger>
                                           <SelectContent>
                                             <SelectItem value="__none__">
-                                              No GitHub organization
+                                              {t("No GitHub organization")}
                                             </SelectItem>
                                             {selectedOrg.publisher.githubOrgId &&
                                             !(githubOrgMemberships?.memberships ?? []).some(
@@ -1158,7 +1179,8 @@ export function Settings() {
                                                 value={selectedOrg.publisher.githubOrgId}
                                                 disabled
                                               >
-                                                @{selectedOrg.publisher.githubHandle} · unavailable
+                                                @{selectedOrg.publisher.githubHandle}{" "}
+                                                {t("· unavailable")}
                                               </SelectItem>
                                             ) : null}
                                             {(githubOrgMemberships?.memberships ?? []).map(
@@ -1191,13 +1213,17 @@ export function Settings() {
                                           onClick={() => void onConnectGitHubOrganizations()}
                                         >
                                           <RefreshCw size={16} />
-                                          Refresh
+                                          {t("Refresh")}
                                         </Button>
                                       </div>
                                       <p className="text-xs text-[color:var(--ink-soft)]">
                                         {githubOrgMembershipsFresh
-                                          ? "Only organizations where your GitHub account is an active member are shown."
-                                          : "Reconnect GitHub to choose another organization. You can still remove the current link."}
+                                          ? t(
+                                              "Only organizations where your GitHub account is an active member are shown.",
+                                            )
+                                          : t(
+                                              "Reconnect GitHub to choose another organization. You can still remove the current link.",
+                                            )}
                                       </p>
                                     </>
                                   ) : (
@@ -1206,35 +1232,36 @@ export function Settings() {
                                         id="settings-selected-org-github"
                                         type="button"
                                         variant="outline"
-                                        aria-label="Connect GitHub organizations"
+                                        aria-label={t("Connect GitHub organizations")}
                                         onClick={() => void onConnectGitHubOrganizations()}
                                       >
                                         <GitHubIcon size={16} />
-                                        Connect GitHub
+                                        {t("Connect GitHub")}
                                       </Button>
                                       <p className="text-xs text-[color:var(--ink-soft)]">
-                                        GitHub will ask for read-only access to your organization
-                                        memberships.
+                                        {t(
+                                          "GitHub will ask for read-only access to your organization memberships.",
+                                        )}
                                       </p>
                                     </div>
                                   )}
                                 </Field>
                               </div>
                               <div className="lg:col-span-2">
-                                <Field label="Bio" htmlFor="settings-selected-org-bio">
+                                <Field label={t("Bio")} htmlFor="settings-selected-org-bio">
                                   <Textarea
                                     id="settings-selected-org-bio"
                                     rows={4}
                                     value={selectedOrgBio}
                                     onChange={(event) => setSelectedOrgBio(event.target.value)}
-                                    placeholder="Tell people what this organization publishes."
+                                    placeholder={t("Tell people what this organization publishes.")}
                                   />
                                 </Field>
                               </div>
                               <div className="flex flex-col gap-3 lg:col-span-2 lg:flex-row lg:items-center lg:justify-end">
                                 {hasOrgProfileChanges ? (
                                   <span className="text-sm font-semibold text-status-error-fg">
-                                    You have unsaved changes.
+                                    {t("You have unsaved changes.")}
                                   </span>
                                 ) : null}
                                 <Button
@@ -1243,7 +1270,7 @@ export function Settings() {
                                   onClick={() => void onSaveOrgProfile()}
                                 >
                                   {selectedOrgImageFile ? <Upload size={16} /> : <Save size={16} />}
-                                  {isUploadingOrgImage ? "Uploading..." : "Save changes"}
+                                  {isUploadingOrgImage ? t("Uploading...") : t("Save changes")}
                                 </Button>
                               </div>
                             </div>
@@ -1259,7 +1286,7 @@ export function Settings() {
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2">
                                   <h3 className="text-sm font-bold text-[color:var(--ink)]">
-                                    Members
+                                    {t("Members")}
                                   </h3>
                                   <span className="inline-flex h-5 items-center rounded-full border border-[color:var(--line)] bg-[color:var(--surface-muted)] px-2 text-[11px] font-semibold text-[color:var(--ink-soft)]">
                                     {(orgMembers?.members ?? []).length}
@@ -1283,19 +1310,20 @@ export function Settings() {
                               <DialogTrigger asChild>
                                 <Button variant="outline" type="button">
                                   <UserPlus size={15} />
-                                  Invite member
+                                  {t("Invite member")}
                                 </Button>
                               </DialogTrigger>
                               <DialogContent>
                                 <DialogHeader>
-                                  <DialogTitle>Invite member</DialogTitle>
+                                  <DialogTitle>{t("Invite member")}</DialogTitle>
                                   <DialogDescription>
-                                    Send an invitation to @{selectedOrg.publisher.handle}. The
-                                    invitee accepts or declines from their settings.
+                                    {t("Send an invitation to @")}
+                                    {selectedOrg.publisher.handle}
+                                    {t(". The invitee accepts or declines from their settings.")}
                                   </DialogDescription>
                                 </DialogHeader>
                                 <div className="grid gap-4">
-                                  <Field label="User handle" htmlFor="settings-invite-handle">
+                                  <Field label={t("User handle")} htmlFor="settings-invite-handle">
                                     <Input
                                       id="settings-invite-handle"
                                       value={inviteHandle}
@@ -1303,10 +1331,10 @@ export function Settings() {
                                         setInviteHandle(event.target.value);
                                         setInviteError(null);
                                       }}
-                                      placeholder="user-handle"
+                                      placeholder={t("user-handle")}
                                     />
                                   </Field>
-                                  <Field label="Role" htmlFor="settings-invite-role">
+                                  <Field label={t("Role")} htmlFor="settings-invite-role">
                                     <Select
                                       value={inviteRole}
                                       onValueChange={(value) => {
@@ -1314,14 +1342,17 @@ export function Settings() {
                                         setInviteError(null);
                                       }}
                                     >
-                                      <SelectTrigger id="settings-invite-role" aria-label="Role">
+                                      <SelectTrigger
+                                        id="settings-invite-role"
+                                        aria-label={t("Role")}
+                                      >
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="publisher">Publisher</SelectItem>
-                                        <SelectItem value="admin">Admin</SelectItem>
+                                        <SelectItem value="publisher">{t("Publisher")}</SelectItem>
+                                        <SelectItem value="admin">{t("Admin")}</SelectItem>
                                         {selectedOrg.role === "owner" ? (
-                                          <SelectItem value="owner">Owner</SelectItem>
+                                          <SelectItem value="owner">{t("Owner")}</SelectItem>
                                         ) : null}
                                       </SelectContent>
                                     </Select>
@@ -1332,7 +1363,7 @@ export function Settings() {
                                     className="text-sm font-medium text-status-error-fg"
                                     role="alert"
                                   >
-                                    {inviteError}
+                                    {t(inviteError)}
                                   </p>
                                 ) : null}
                                 <DialogFooter>
@@ -1340,7 +1371,7 @@ export function Settings() {
                                     variant="ghost"
                                     onClick={() => setInviteDialogOpen(false)}
                                   >
-                                    Cancel
+                                    {t("Cancel")}
                                   </Button>
                                   <Button
                                     variant="primary"
@@ -1353,7 +1384,7 @@ export function Settings() {
                                     onClick={() => void onCreateInvite()}
                                   >
                                     <Send size={15} />
-                                    {isCreatingInvite ? "Sending..." : "Send invite"}
+                                    {isCreatingInvite ? t("Sending...") : t("Send invite")}
                                   </Button>
                                 </DialogFooter>
                               </DialogContent>
@@ -1413,7 +1444,7 @@ export function Settings() {
                                             })
                                           }
                                         >
-                                          Remove
+                                          {t("Remove")}
                                         </Button>
                                       ) : null}
                                     </div>
@@ -1440,11 +1471,12 @@ export function Settings() {
                                 </span>
                                 <div className="min-w-0">
                                   <h3 className="text-sm font-bold text-status-error-fg">
-                                    Delete organization
+                                    {t("Delete organization")}
                                   </h3>
                                   <p className="text-sm text-[color:var(--ink-soft)]">
-                                    Permanently remove this org and its published skills and
-                                    plugins.
+                                    {t(
+                                      "Permanently remove this org and its published skills and plugins.",
+                                    )}
                                   </p>
                                 </div>
                               </div>
@@ -1455,15 +1487,18 @@ export function Settings() {
                                 <DialogTrigger asChild>
                                   <Button variant="destructive" type="button" className="sm:w-auto">
                                     <Trash2 size={16} />
-                                    Delete organization
+                                    {t("Delete organization")}
                                   </Button>
                                 </DialogTrigger>
                                 <DialogContent>
                                   <DialogHeader>
-                                    <DialogTitle>Delete organization</DialogTitle>
+                                    <DialogTitle>{t("Delete organization")}</DialogTitle>
                                     <DialogDescription>
-                                      Permanently delete @{selectedOrg.publisher.handle} and its
-                                      published resources. This action cannot be undone.
+                                      {t("Permanently delete @")}
+                                      {selectedOrg.publisher.handle}{" "}
+                                      {t(
+                                        "and its published resources. This action cannot be undone.",
+                                      )}
                                     </DialogDescription>
                                   </DialogHeader>
                                   <DeletionResourceSummary
@@ -1475,14 +1510,14 @@ export function Settings() {
                                       variant="ghost"
                                       onClick={() => setDeleteOrgDialogOpen(false)}
                                     >
-                                      Cancel
+                                      {t("Cancel")}
                                     </Button>
                                     <Button
                                       variant="destructive"
                                       disabled={deletionInventory === undefined}
                                       onClick={() => void onDeleteOrg()}
                                     >
-                                      Permanently delete organization
+                                      {t("Permanently delete organization")}
                                     </Button>
                                   </DialogFooter>
                                 </DialogContent>
@@ -1493,8 +1528,9 @@ export function Settings() {
                       </>
                     ) : selectedOrg ? (
                       <div className="rounded-[var(--radius-sm)] border border-[color:var(--line)] bg-[color:var(--surface-muted)]/30 p-4 text-sm text-[color:var(--ink-soft)]">
-                        You can publish under this org. Owners and admins manage profile and
-                        members.
+                        {t(
+                          "You can publish under this org. Owners and admins manage profile and members.",
+                        )}
                       </div>
                     ) : null}
                   </>
@@ -1509,17 +1545,17 @@ export function Settings() {
                         </span>
                         <div className="min-w-0">
                           <h3 className="text-sm font-bold text-[color:var(--ink)]">
-                            Create organization
+                            {t("Create organization")}
                           </h3>
                           <p className="text-sm text-[color:var(--ink-soft)]">
-                            Create an organization for your team
+                            {t("Create an organization for your team")}
                           </p>
                         </div>
                       </div>
                       {renderCreateOrgDialog(
                         <Button variant="primary" type="button" className="lg:w-auto">
                           <Building2 size={16} />
-                          Create org
+                          {t("Create org")}
                         </Button>,
                         "-empty",
                       )}
@@ -1533,8 +1569,8 @@ export function Settings() {
               id="githubSources"
               visible={effectiveActiveView === "githubSources"}
               icon={<GitBranch size={18} />}
-              title="GitHub Skill Sync"
-              description="Public source-backed skill repos."
+              title={t("GitHub Skill Sync")}
+              description={t("Public source-backed skill repos.")}
             >
               <div className="flex flex-col gap-5">
                 <SettingsBlock>
@@ -1545,11 +1581,12 @@ export function Settings() {
                       </span>
                       <div className="min-w-0">
                         <h3 className="text-sm font-bold text-[color:var(--ink)]">
-                          Sync GitHub skills repo
+                          {t("Sync GitHub skills repo")}
                         </h3>
                         <p className="text-sm text-[color:var(--ink-soft)]">
-                          Add a public repo URL. ClawHub syncs metadata and scan results every 15
-                          minutes. Users install your skills directly from your GitHub repo.
+                          {t(
+                            "Add a public repo URL. ClawHub syncs metadata and scan results every 15 minutes. Users install your skills directly from your GitHub repo.",
+                          )}
                         </p>
                       </div>
                     </div>
@@ -1567,7 +1604,9 @@ export function Settings() {
                       />
                     ) : (
                       <p className="rounded-[var(--radius-sm)] border border-[color:var(--line)] bg-[color:var(--surface-muted)]/25 p-3 text-sm text-[color:var(--ink-soft)]">
-                        You need an official publisher profile before adding GitHub skill sync.
+                        {t(
+                          "You need an official publisher profile before adding GitHub skill sync.",
+                        )}
                       </p>
                     )}
                   </div>
@@ -1593,8 +1632,8 @@ export function Settings() {
               id="tokens"
               visible={effectiveActiveView === "tokens"}
               icon={<KeyRound size={18} />}
-              title="API tokens"
-              description="CLI access. New tokens are shown once."
+              title={t("API tokens")}
+              description={t("CLI access. New tokens are shown once.")}
             >
               <div className="flex flex-col gap-5">
                 <SettingsBlock>
@@ -1604,20 +1643,22 @@ export function Settings() {
                         <KeyRound size={17} />
                       </span>
                       <div>
-                        <h3 className="text-sm font-bold text-[color:var(--ink)]">New token</h3>
+                        <h3 className="text-sm font-bold text-[color:var(--ink)]">
+                          {t("New token")}
+                        </h3>
                         <p className="text-sm text-[color:var(--ink-soft)]">
-                          For ClawHub CLI authentication.
+                          {t("For ClawHub CLI authentication.")}
                         </p>
                       </div>
                     </div>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                       <div className="min-w-0 flex-1">
-                        <Field label="Label" htmlFor="settings-token-label">
+                        <Field label={t("Label")} htmlFor="settings-token-label">
                           <Input
                             id="settings-token-label"
                             value={tokenLabel}
                             onChange={(event) => setTokenLabel(event.target.value)}
-                            placeholder="Name your token"
+                            placeholder={t("Name your token")}
                           />
                         </Field>
                       </div>
@@ -1628,7 +1669,7 @@ export function Settings() {
                         className="shrink-0"
                       >
                         <KeyRound size={16} />
-                        Create token
+                        {t("Create token")}
                       </Button>
                     </div>
                   </div>
@@ -1638,7 +1679,7 @@ export function Settings() {
                   <div className="flex flex-col gap-3 rounded-[var(--oc-radius-surface)] border border-status-warning-fg/30 bg-status-warning-bg p-4">
                     <div className="flex items-center gap-2 text-sm font-semibold text-status-warning-fg">
                       <ShieldAlert size={16} />
-                      Copy this token now — it will not be shown again.
+                      {t("Copy this token now — it will not be shown again.")}
                     </div>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <code className="min-w-0 flex-1 break-all rounded-[var(--radius-sm)] bg-[color:var(--surface)] px-3 py-2 text-sm font-mono text-[color:var(--ink)]">
@@ -1653,18 +1694,18 @@ export function Settings() {
                           void copyText(newToken)
                             .then((didCopy) => {
                               if (didCopy) {
-                                toast.success("Token copied");
+                                toast.success(t("Token copied"));
                               } else {
-                                toast.error("Failed to copy token");
+                                toast.error(t("Failed to copy token"));
                               }
                             })
                             .catch(() => {
-                              toast.error("Failed to copy token");
+                              toast.error(t("Failed to copy token"));
                             });
                         }}
                       >
                         <Copy size={15} />
-                        Copy token
+                        {t("Copy token")}
                       </Button>
                     </div>
                   </div>
@@ -1674,21 +1715,21 @@ export function Settings() {
                   <>
                     {activeTokens.length ? (
                       <TokenList
-                        title="Active tokens"
+                        title={t("Active tokens")}
                         tokens={activeTokens}
                         onRevoke={(tokenId) => setRevokeTokenId(tokenId)}
                       />
                     ) : null}
 
                     {revokedTokens.length ? (
-                      <TokenList title="Revoked tokens" tokens={revokedTokens} />
+                      <TokenList title={t("Revoked tokens")} tokens={revokedTokens} />
                     ) : null}
                   </>
                 ) : (
                   <EmptyState
                     icon={KeyRound}
-                    title="No API tokens"
-                    description="Create a token to authenticate CLI requests."
+                    title={t("No API tokens")}
+                    description={t("Create a token to authenticate CLI requests.")}
                   />
                 )}
                 <Dialog
@@ -1699,15 +1740,16 @@ export function Settings() {
                 >
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>Revoke token</DialogTitle>
+                      <DialogTitle>{t("Revoke token")}</DialogTitle>
                       <DialogDescription>
-                        Revoke this token permanently? Any CLI or automation using it will stop
-                        working.
+                        {t(
+                          "Revoke this token permanently? Any CLI or automation using it will stop working.",
+                        )}
                       </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
                       <Button variant="ghost" onClick={() => setRevokeTokenId(null)}>
-                        Cancel
+                        {t("Cancel")}
                       </Button>
                       <Button
                         variant="destructive"
@@ -1720,7 +1762,7 @@ export function Settings() {
                         }}
                       >
                         <Trash2 size={16} />
-                        Revoke token
+                        {t("Revoke token")}
                       </Button>
                     </DialogFooter>
                   </DialogContent>
@@ -1732,8 +1774,10 @@ export function Settings() {
               id="danger"
               visible={effectiveActiveView === "danger"}
               icon={<ShieldAlert size={18} />}
-              title="Account deletion"
-              description="Delete your account permanently and hide personal published resources."
+              title={t("Account deletion")}
+              description={t(
+                "Delete your account permanently and hide personal published resources.",
+              )}
               tone="danger"
               hideHeader
             >
@@ -1746,7 +1790,7 @@ export function Settings() {
                       </span>
                       <div className="min-w-0">
                         <h3 className="text-sm font-bold text-[color:var(--ink)]">
-                          Account deletion
+                          {t("Account deletion")}
                         </h3>
                       </div>
                     </div>
@@ -1754,15 +1798,16 @@ export function Settings() {
                       <DialogTrigger asChild>
                         <Button variant="destructive" type="button" className="sm:w-auto">
                           <Trash2 size={16} />
-                          Delete account
+                          {t("Delete account")}
                         </Button>
                       </DialogTrigger>
                       <DialogContent>
                         <DialogHeader>
-                          <DialogTitle>Delete account</DialogTitle>
+                          <DialogTitle>{t("Delete account")}</DialogTitle>
                           <DialogDescription>
-                            This permanently deletes your account and eligible owned resources. This
-                            action cannot be undone.
+                            {t(
+                              "This permanently deletes your account and eligible owned resources. This action cannot be undone.",
+                            )}
                           </DialogDescription>
                         </DialogHeader>
                         <DeletionResourceSummary
@@ -1771,14 +1816,14 @@ export function Settings() {
                         />
                         <DialogFooter>
                           <Button variant="ghost" onClick={() => setDeleteDialogOpen(false)}>
-                            Cancel
+                            {t("Cancel")}
                           </Button>
                           <Button
                             variant="destructive"
                             disabled={deletionInventory === undefined}
                             onClick={() => void onDelete()}
                           >
-                            Permanently delete account
+                            {t("Permanently delete account")}
                           </Button>
                         </DialogFooter>
                       </DialogContent>
@@ -1789,11 +1834,12 @@ export function Settings() {
                     <ShieldAlert size={18} className="mt-0.5 shrink-0 text-status-error-fg" />
                     <div className="flex flex-col gap-1">
                       <p className="text-sm font-semibold text-status-error-fg">
-                        This will permanently delete your account
+                        {t("This will permanently delete your account")}
                       </p>
                       <p className="text-sm text-[color:var(--ink-soft)]">
-                        Your profile, API tokens, personal publisher resources, and sole-owner org
-                        resources will be permanently removed.
+                        {t(
+                          "Your profile, API tokens, personal publisher resources, and sole-owner org resources will be permanently removed.",
+                        )}
                       </p>
                     </div>
                   </div>
@@ -1816,6 +1862,7 @@ function formatGitHubSourceSyncToast(
         conflicts?: number;
       }
     | undefined,
+  t: Translate,
 ) {
   const discovered = stats?.discovered ?? 0;
   const inserted = stats?.inserted ?? 0;
@@ -1823,13 +1870,17 @@ function formatGitHubSourceSyncToast(
   const conflicts = stats?.conflicts ?? 0;
   const visibleChanges = inserted + revived;
   const details = [
-    `${discovered} ${discovered === 1 ? "skill" : "skills"} found`,
+    t(discovered === 1 ? "{{count}} skill found" : "{{count}} skills found", { count: discovered }),
     visibleChanges > 0
-      ? `${visibleChanges} ${visibleChanges === 1 ? "skill" : "skills"} added`
+      ? t(visibleChanges === 1 ? "{{count}} skill added" : "{{count}} skills added", {
+          count: visibleChanges,
+        })
       : null,
-    conflicts > 0 ? `${conflicts} conflict${conflicts === 1 ? "" : "s"}` : null,
+    conflicts > 0
+      ? t(conflicts === 1 ? "{{count}} conflict" : "{{count}} conflicts", { count: conflicts })
+      : null,
   ].filter(Boolean);
-  return `GitHub source synced (${details.join(", ")})`;
+  return t("GitHub source synced ({{details}})", { details: details.join(t(", ")) });
 }
 
 function DeletionResourceSummary({
@@ -1839,10 +1890,12 @@ function DeletionResourceSummary({
   inventory: PublisherDeletionInventory[] | undefined;
   emptyLabel: string;
 }) {
+  const { t } = useTranslation();
+
   if (inventory === undefined) {
     return (
       <div className="rounded-[var(--oc-radius-control)] border border-status-error-fg/30 bg-status-error-bg px-3 py-3 text-sm text-[color:var(--ink-soft)]">
-        Loading published resources...
+        {t("Loading published resources...")}
       </div>
     );
   }
@@ -1872,7 +1925,7 @@ function DeletionResourceSummary({
   return (
     <div className="overflow-hidden rounded-[var(--oc-radius-control)] border border-status-error-fg/30 bg-status-error-bg text-sm">
       <div className="border-b border-status-error-fg/25 px-3 py-2">
-        <p className="font-semibold text-status-error-fg">Resources permanently deleted</p>
+        <p className="font-semibold text-status-error-fg">{t("Resources permanently deleted")}</p>
         <p className="mt-1 text-[color:var(--ink-soft)]">{summary}</p>
       </div>
       {resources.length ? (
@@ -1928,6 +1981,8 @@ function PendingInvitesBlock({
   revokingInviteId: Id<"publisherInvites"> | null;
   onRevoke: (invite: PublisherInvite) => void;
 }) {
+  const { t, locale } = useTranslation();
+
   if (!invites || invites.length === 0) return null;
 
   return (
@@ -1939,7 +1994,7 @@ function PendingInvitesBlock({
           </span>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-[color:var(--ink)]">Pending invites</h3>
+              <h3 className="text-sm font-bold text-[color:var(--ink)]">{t("Pending invites")}</h3>
               <span className="inline-flex h-5 items-center rounded-full border border-[color:var(--line)] bg-[color:var(--surface-muted)] px-2 text-[11px] font-semibold text-[color:var(--ink-soft)]">
                 {invites.length}
               </span>
@@ -1972,11 +2027,13 @@ function PendingInvitesBlock({
                       @{invite.targetHandle}
                     </span>
                     <Badge className="shrink-0 self-center px-2.5 py-0.5 text-fs-xs">
-                      {invite.role}
+                      {t(invite.role)}
                     </Badge>
                   </div>
                   <div className="truncate text-xs text-[color:var(--ink-soft)]">
-                    Invited by @{inviterLabel} · expires {formatShortDate(invite.expiresAt)}
+                    {t("Invited by @")}
+                    {inviterLabel} {t("· expires ")}
+                    {formatShortDate(invite.expiresAt, locale)}
                   </div>
                 </div>
               </div>
@@ -1988,7 +2045,7 @@ function PendingInvitesBlock({
                     disabled={isRevoking}
                     onClick={() => onRevoke(invite)}
                   >
-                    {isRevoking ? "Revoking..." : "Revoke"}
+                    {isRevoking ? t("Revoking...") : t("Revoke")}
                   </Button>
                 </div>
               ) : null}
@@ -2011,6 +2068,8 @@ function InvitationsBlock({
   onAccept: (invite: PublisherInvite) => void;
   onDecline: (invite: PublisherInvite) => void;
 }) {
+  const { t, locale } = useTranslation();
+
   if (!invites || invites.length === 0) return null;
 
   return (
@@ -2022,7 +2081,7 @@ function InvitationsBlock({
           </span>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-[color:var(--ink)]">Invitations</h3>
+              <h3 className="text-sm font-bold text-[color:var(--ink)]">{t("Invitations")}</h3>
               <span className="inline-flex h-5 items-center rounded-full border border-[color:var(--line)] bg-[color:var(--surface-muted)] px-2 text-[11px] font-semibold text-[color:var(--ink-soft)]">
                 {invites.length}
               </span>
@@ -2053,15 +2112,16 @@ function InvitationsBlock({
                 <div className="flex min-w-0 flex-col gap-1">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="truncate pr-1 text-sm font-semibold text-[color:var(--ink)]">
-                      {invite.publisher.displayName || `@${invite.publisher.handle}`}
+                      {invite.publisher.displayName ||
+                        t("@{{value1}}", { value1: invite.publisher.handle })}
                     </span>
                     <Badge className="shrink-0 self-center px-2.5 py-0.5 text-fs-xs">
-                      {invite.role}
+                      {t(invite.role)}
                     </Badge>
                   </div>
                   <div className="truncate text-xs text-[color:var(--ink-soft)]">
-                    @{invite.publisher.handle} · invited by @{inviterLabel} · expires{" "}
-                    {formatShortDate(invite.expiresAt)}
+                    @{invite.publisher.handle} {t("· invited by @")}
+                    {inviterLabel} {t("· expires")} {formatShortDate(invite.expiresAt, locale)}
                   </div>
                 </div>
               </div>
@@ -2073,7 +2133,7 @@ function InvitationsBlock({
                   onClick={() => onDecline(invite)}
                 >
                   <X size={15} />
-                  {responseAction === "decline" ? "Declining..." : "Decline"}
+                  {responseAction === "decline" ? t("Declining...") : t("Decline")}
                 </Button>
                 <Button
                   variant="primary"
@@ -2082,7 +2142,7 @@ function InvitationsBlock({
                   onClick={() => onAccept(invite)}
                 >
                   <Check size={15} />
-                  {responseAction === "accept" ? "Accepting..." : "Accept"}
+                  {responseAction === "accept" ? t("Accepting...") : t("Accept")}
                 </Button>
               </div>
             </div>
@@ -2114,12 +2174,14 @@ function SettingsSection({
   hideHeader?: boolean;
   visible?: boolean;
 }) {
+  const { t } = useTranslation();
+
   if (!visible) return null;
 
   return (
     <section
       id={id}
-      aria-label={`${title}. ${description}`}
+      aria-label={t("{{value1}}. {{value2}}", { value1: title, value2: description })}
       className="scroll-mt-[var(--settings-scroll-margin)] lg:min-h-[calc(100vh-var(--settings-scroll-margin))]"
     >
       <div className="flex min-h-full flex-col gap-5">
@@ -2227,11 +2289,13 @@ function GitHubSourceList({
   deletingSourceId: Id<"githubSkillSources"> | null;
   onDeleteSource: (source: GitHubSkillSource) => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <section className="flex min-w-0 flex-col gap-3" aria-labelledby="github-synced-repos-title">
       <div className="flex items-center gap-2">
         <h3 id="github-synced-repos-title" className="text-sm font-bold text-[color:var(--ink)]">
-          Synced repositories
+          {t("Synced repositories")}
         </h3>
         <span className="inline-flex h-5 items-center rounded-full border border-[color:var(--line)] bg-[color:var(--surface-muted)] px-2 text-[11px] font-semibold text-[color:var(--ink-soft)]">
           {sources?.length ?? 0}
@@ -2239,7 +2303,7 @@ function GitHubSourceList({
       </div>
 
       {sources === undefined ? (
-        <p className="text-sm text-[color:var(--ink-soft)]">Loading sources...</p>
+        <p className="text-sm text-[color:var(--ink-soft)]">{t("Loading sources...")}</p>
       ) : sources.length ? (
         <div className="flex flex-col gap-3">
           {sources.map((source) => (
@@ -2278,7 +2342,7 @@ function GitHubSourceList({
                 <div className="rounded-[var(--radius-sm)] border border-[color:var(--line)]">
                   <div className="flex items-center gap-2 border-b border-[color:var(--line)] px-3 py-2">
                     <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[color:var(--ink-soft)]">
-                      Synced skills
+                      {t("Synced skills")}
                     </span>
                     <span className="inline-flex h-5 items-center rounded-full border border-[color:var(--line)] bg-[color:var(--surface-muted)] px-2 text-[11px] font-semibold text-[color:var(--ink-soft)]">
                       {source.skills.length}
@@ -2315,7 +2379,7 @@ function GitHubSourceList({
                     </div>
                   ) : (
                     <p className="px-3 py-3 text-sm text-[color:var(--ink-soft)]">
-                      No published skills are currently synced from this repo.
+                      {t("No published skills are currently synced from this repo.")}
                     </p>
                   )}
                 </div>
@@ -2323,11 +2387,12 @@ function GitHubSourceList({
                 <div className="-mx-4 -mb-4 flex flex-col gap-3 border-t border-[color:var(--line)] px-4 py-4 sm:-mx-5 sm:-mb-5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                   <div className="min-w-0">
                     <h5 className="text-sm font-bold text-[color:var(--ink)]">
-                      Delete synced repo &amp; skills
+                      {t("Delete synced repo & skills")}
                     </h5>
                     <p className="mt-1 text-sm leading-6 text-[color:var(--ink-soft)]">
-                      This will delete the sync job for this repo and all published skills
-                      associated to the repo. This action cannot be undone.
+                      {t(
+                        "This will delete the sync job for this repo and all published skills associated to the repo. This action cannot be undone.",
+                      )}
                     </p>
                   </div>
                   <Button
@@ -2337,7 +2402,7 @@ function GitHubSourceList({
                     className="shrink-0"
                     onClick={() => onDeleteSource(source)}
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 </div>
               </div>
@@ -2347,8 +2412,8 @@ function GitHubSourceList({
       ) : (
         <EmptyState
           icon={GitBranch}
-          title="No synced repositories"
-          description="Add a repo above to start syncing GitHub-backed skills."
+          title={t("No synced repositories")}
+          description={t("Add a repo above to start syncing GitHub-backed skills.")}
         />
       )}
     </section>
@@ -2366,22 +2431,28 @@ function GitHubSourceDeleteDialog({
   onOpenChange: (open: boolean) => void;
   onConfirm: (source: GitHubSkillSource) => void;
 }) {
+  const { t } = useTranslation();
+
   const isDeleting = Boolean(source && deletingSourceId === source._id);
 
   return (
     <Dialog open={Boolean(source)} onOpenChange={onOpenChange}>
       <DialogContent className="flex w-[min(100%,640px)] flex-col gap-4">
         <DialogHeader>
-          <DialogTitle>Delete {source?.repo ?? "synced repo"}</DialogTitle>
+          <DialogTitle>
+            {t("Delete ")}
+            {source?.repo ?? t("synced repo")}
+          </DialogTitle>
           <DialogDescription>
-            This will delete the sync job and all published skills associated with this repo. This
-            action cannot be undone.
+            {t(
+              "This will delete the sync job and all published skills associated with this repo. This action cannot be undone.",
+            )}
           </DialogDescription>
         </DialogHeader>
 
         <div className="rounded-[var(--radius-sm)] border border-[color:var(--line)]">
           <div className="border-b border-[color:var(--line)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-[color:var(--ink-soft)]">
-            Skills to delete
+            {t("Skills to delete")}
           </div>
           {source?.skills.length ? (
             <div className="max-h-72 divide-y divide-[color:var(--line)] overflow-auto">
@@ -2406,7 +2477,7 @@ function GitHubSourceDeleteDialog({
             </div>
           ) : (
             <p className="px-3 py-3 text-sm text-[color:var(--ink-soft)]">
-              No published skills are currently synced from this repo.
+              {t("No published skills are currently synced from this repo.")}
             </p>
           )}
         </div>
@@ -2423,7 +2494,7 @@ function GitHubSourceDeleteDialog({
             }}
           >
             <Trash2 size={16} />
-            Delete synced repo &amp; skills
+            {t("Delete synced repo & skills")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -2432,6 +2503,8 @@ function GitHubSourceDeleteDialog({
 }
 
 function GitHubSourceHealth({ source }: { source: GitHubSkillSource }) {
+  const { t, locale } = useTranslation();
+
   const needsAttention =
     source.lastSyncStatus === "failed" ||
     source.displayManifestStatus === "failed" ||
@@ -2449,16 +2522,16 @@ function GitHubSourceHealth({ source }: { source: GitHubSkillSource }) {
   return (
     <div className="rounded-[var(--radius-sm)] border border-[color:var(--line)]">
       <div className="border-b border-[color:var(--line)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-[color:var(--ink-soft)]">
-        Overview
+        {t("Overview")}
       </div>
       <div className="divide-y divide-[color:var(--line)]">
-        <GitHubSourceOverviewRow label="Status">
+        <GitHubSourceOverviewRow label={t("Status")}>
           <GitHubSourceStatusPill needsAttention={needsAttention} />
         </GitHubSourceOverviewRow>
-        <GitHubSourceOverviewRow label="Last synced">
-          {lastSuccessfulSync ? timeAgo(lastSuccessfulSync) : "Never"}
+        <GitHubSourceOverviewRow label={t("Last synced")}>
+          {lastSuccessfulSync ? timeAgo(lastSuccessfulSync, locale) : t("Never")}
         </GitHubSourceOverviewRow>
-        <GitHubSourceOverviewRow label="Current commit">
+        <GitHubSourceOverviewRow label={t("Current commit")}>
           {source.displayManifestCommit ? (
             <a
               href={`https://github.com/${source.repo}/commit/${source.displayManifestCommit}`}
@@ -2475,7 +2548,7 @@ function GitHubSourceHealth({ source }: { source: GitHubSkillSource }) {
       </div>
       {needsAttention && latestError ? (
         <p className="border-t border-[color:var(--oc-border-subtle)] px-3 py-2 text-sm text-status-error-fg">
-          <span className="font-semibold">Latest error:</span> {latestError}
+          <span className="font-semibold">{t("Latest error:")}</span> {t(latestError)}
         </p>
       ) : null}
     </div>
@@ -2483,6 +2556,8 @@ function GitHubSourceHealth({ source }: { source: GitHubSkillSource }) {
 }
 
 function GitHubSourceSyncIssues({ source }: { source: GitHubSkillSource }) {
+  const { t } = useTranslation();
+
   const issues = getGitHubSourceSyncIssues(source);
   if (issues.length === 0) return null;
 
@@ -2490,7 +2565,7 @@ function GitHubSourceSyncIssues({ source }: { source: GitHubSkillSource }) {
     <div className="rounded-[var(--radius-sm)] border border-[color:var(--line)]">
       <div className="flex items-center gap-2 border-b border-[color:var(--line)] px-3 py-2">
         <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[color:var(--ink-soft)]">
-          Sync issues
+          {t("Sync issues")}
         </span>
         <span className="inline-flex h-5 items-center rounded-[var(--oc-radius-control)] border border-status-error-fg/30 bg-status-error-bg px-2 text-[11px] font-semibold text-status-error-fg">
           {issues.length}
@@ -2508,7 +2583,7 @@ function GitHubSourceSyncIssues({ source }: { source: GitHubSkillSource }) {
               </div>
               <div className="truncate text-xs text-[color:var(--ink-soft)]">{skill.path}</div>
               <div className="mt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[color:var(--ink-soft)]">
-                {formatGitHubSourceIssueKind(skill.kind)}
+                {t(formatGitHubSourceIssueKind(skill.kind))}
               </div>
             </div>
             <div className="shrink-0 text-left text-xs font-semibold text-status-error-fg sm:max-w-[40%] sm:text-right">
@@ -2563,6 +2638,8 @@ function GitHubSourceOverviewRow({ label, children }: { label: string; children:
 }
 
 function GitHubSourceStatusPill({ needsAttention }: { needsAttention: boolean }) {
+  const { t } = useTranslation();
+
   return (
     <span
       className={`inline-flex h-6 items-center rounded-[var(--oc-radius-control)] border px-2.5 text-xs font-semibold ${
@@ -2571,7 +2648,7 @@ function GitHubSourceStatusPill({ needsAttention }: { needsAttention: boolean })
           : "border-status-success-fg/30 bg-status-success-bg text-status-success-fg"
       }`}
     >
-      {needsAttention ? "Needs attention" : "Healthy"}
+      {needsAttention ? t("Needs attention") : t("Healthy")}
     </span>
   );
 }
@@ -2595,13 +2672,15 @@ function GitHubSourceForm({
   isSyncing: boolean;
   requestedSourcePath?: string;
 }) {
+  const { t } = useTranslation();
+
   return (
     <form className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={onConfigure}>
       <div className="min-w-0 sm:w-64 sm:shrink-0">
-        <Field label="Publisher" htmlFor="settings-github-source-publisher">
+        <Field label={t("Publisher")} htmlFor="settings-github-source-publisher">
           <Select value={selectedPublisherId} onValueChange={onPublisherChange}>
             <SelectTrigger id="settings-github-source-publisher">
-              <SelectValue placeholder="Select org" />
+              <SelectValue placeholder={t("Select org")} />
             </SelectTrigger>
             <SelectContent>
               {publisherOptions.map((entry) => (
@@ -2615,7 +2694,7 @@ function GitHubSourceForm({
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1">
-          <Field label="GitHub repo URL" htmlFor="settings-github-repo">
+          <Field label={t("GitHub repo URL")} htmlFor="settings-github-repo">
             <Input
               id="settings-github-repo"
               value={githubRepo}
@@ -2626,12 +2705,13 @@ function GitHubSourceForm({
         </div>
         <Button type="submit" disabled={!githubRepo.trim() || isSyncing} className="shrink-0">
           <Plus size={16} />
-          {isSyncing ? "Adding..." : "Add repo"}
+          {isSyncing ? t("Adding...") : t("Add repo")}
         </Button>
       </div>
       {requestedSourcePath ? (
         <p className="text-xs text-[color:var(--ink-soft)] sm:basis-full">
-          Requested skill path: <code>{requestedSourcePath}</code>
+          {t("Requested skill path: ")}
+          <code>{requestedSourcePath}</code>
         </p>
       ) : null}
     </form>
@@ -2666,6 +2746,8 @@ function TokenList({
   tokens: ApiToken[];
   onRevoke?: (tokenId: Id<"apiTokens">) => void;
 }) {
+  const { t, locale } = useTranslation();
+
   const isRevokedList = tokens.every((token) => token.revokedAt);
 
   return (
@@ -2697,12 +2779,12 @@ function TokenList({
           <thead>
             <tr className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[color:var(--ink-muted)]">
               <th className="pb-3 text-left font-semibold">
-                <span className="pl-7">Name</span>
+                <span className="pl-7">{t("Name")}</span>
               </th>
-              <th className="pb-3 text-left font-semibold">Created</th>
-              <th className="pb-3 text-left font-semibold">Last used</th>
+              <th className="pb-3 text-left font-semibold">{t("Created")}</th>
+              <th className="pb-3 text-left font-semibold">{t("Last used")}</th>
               <th className="pb-3 text-right font-semibold">
-                {isRevokedList ? "Revoked" : "Action"}
+                {isRevokedList ? t("Revoked") : t("Action")}
               </th>
             </tr>
           </thead>
@@ -2735,7 +2817,7 @@ function TokenList({
                   </div>
                 </td>
                 <td className="py-4 align-middle text-xs text-[color:var(--ink-soft)]">
-                  {formatShortDate(token.createdAt)}
+                  {formatShortDate(token.createdAt, locale)}
                 </td>
                 <td className="py-4 align-middle">
                   <span
@@ -2745,13 +2827,13 @@ function TokenList({
                         : "text-xs font-semibold text-[color:var(--ink-muted)] opacity-70"
                     }
                   >
-                    {token.lastUsedAt ? formatShortDate(token.lastUsedAt) : "Never"}
+                    {token.lastUsedAt ? formatShortDate(token.lastUsedAt, locale) : t("Never")}
                   </span>
                 </td>
                 <td className="py-4 text-right align-middle">
                   {token.revokedAt ? (
                     <span className="text-xs text-[color:var(--ink-soft)]">
-                      {formatShortDate(token.revokedAt)}
+                      {formatShortDate(token.revokedAt, locale)}
                     </span>
                   ) : (
                     <Button
@@ -2762,7 +2844,7 @@ function TokenList({
                       className="h-8 gap-2 px-0 text-xs text-status-error-fg hover:bg-transparent hover:opacity-80"
                     >
                       <Trash2 size={14} />
-                      Revoke
+                      {t("Revoke")}
                     </Button>
                   )}
                 </td>
@@ -2800,16 +2882,16 @@ function TokenList({
 
             <div className="flex items-center justify-between lg:block">
               <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[color:var(--ink-muted)] lg:hidden">
-                Created
+                {t("Created")}
               </span>
               <span className="text-xs text-[color:var(--ink-soft)]">
-                {formatShortDate(token.createdAt)}
+                {formatShortDate(token.createdAt, locale)}
               </span>
             </div>
 
             <div className="flex items-center justify-between lg:block">
               <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[color:var(--ink-muted)] lg:hidden">
-                Last used
+                {t("Last used")}
               </span>
               <span
                 className={
@@ -2818,14 +2900,15 @@ function TokenList({
                     : "text-xs font-semibold text-[color:var(--ink-muted)] opacity-70"
                 }
               >
-                {token.lastUsedAt ? formatShortDate(token.lastUsedAt) : "Never"}
+                {token.lastUsedAt ? formatShortDate(token.lastUsedAt, locale) : t("Never")}
               </span>
             </div>
 
             <div className="flex justify-start lg:justify-end">
               {token.revokedAt ? (
                 <span className="text-xs text-[color:var(--ink-soft)]">
-                  Revoked {formatShortDate(token.revokedAt)}
+                  {t("Revoked ")}
+                  {formatShortDate(token.revokedAt, locale)}
                 </span>
               ) : (
                 <Button
@@ -2836,7 +2919,7 @@ function TokenList({
                   className="h-8 gap-2 px-0 text-xs text-status-error-fg hover:bg-transparent hover:opacity-80"
                 >
                   <Trash2 size={14} />
-                  Revoke
+                  {t("Revoke")}
                 </Button>
               )}
             </div>
@@ -2913,9 +2996,9 @@ function useActiveSettingsView() {
   };
 }
 
-function formatShortDate(value: number) {
+function formatShortDate(value: number, locale: Locale = "en") {
   try {
-    return new Date(value).toLocaleString(undefined, {
+    return new Date(value).toLocaleString(locale, {
       year: "numeric",
       month: "2-digit",
       day: "2-digit",

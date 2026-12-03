@@ -1,6 +1,7 @@
 import { ChevronDown, Terminal } from "lucide-react";
 import { useId } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "../i18n";
 import { copyInstallText } from "../lib/copyInstallText";
 import { Button } from "./ui/button";
 import {
@@ -13,6 +14,8 @@ import {
 type InstallFamily = "plugins" | "skills" | "templates";
 
 function InstallCommandMenu({ command }: { command: string }) {
+  const { t } = useTranslation();
+
   const commandId = useId();
   return (
     <DropdownMenu>
@@ -21,7 +24,7 @@ function InstallCommandMenu({ command }: { command: string }) {
           type="button"
           variant="primary"
           className="openclaw-install-button openclaw-install-toggle"
-          aria-label="More install options"
+          aria-label={t("More install options")}
         >
           <ChevronDown size={16} aria-hidden="true" />
         </Button>
@@ -33,7 +36,7 @@ function InstallCommandMenu({ command }: { command: string }) {
         className="openclaw-install-menu"
       >
         <DropdownMenuItem
-          aria-label="Copy CLI command"
+          aria-label={t("Copy CLI command")}
           aria-describedby={commandId}
           onSelect={() => {
             void copyInstallText(command, "cli").then((copied) => {
@@ -44,7 +47,7 @@ function InstallCommandMenu({ command }: { command: string }) {
         >
           <Terminal size={16} aria-hidden="true" />
           <span className="min-w-0">
-            <span>Copy CLI command</span>
+            <span>{t("Copy CLI command")}</span>
             <code id={commandId} translate="no" title={command}>
               {command}
             </code>
@@ -65,12 +68,14 @@ export function OpenClawInstall({
   name: string;
   cliCommand?: string;
 }) {
+  const { t } = useTranslation();
+
   const captionId = useId();
   const href = `openclaw://${family}/install?${new URLSearchParams({ name })}`;
   const desktopLink = (
     <Button asChild variant="primary" className="openclaw-install-button">
       <a href={href} aria-describedby={captionId}>
-        Install in OpenClaw
+        {t("Install in OpenClaw")}
       </a>
     </Button>
   );
@@ -85,7 +90,8 @@ export function OpenClawInstall({
         desktopLink
       )}
       <small className="openclaw-install-caption" id={captionId}>
-        Requires <a href="https://openclaw.ai/install">OpenClaw desktop app</a>
+        {t("Requires") + " "}
+        <a href="https://openclaw.ai/install">OpenClaw desktop app</a>
       </small>
     </div>
   );

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Bookmark, Download } from "lucide-react";
+import { useTranslation } from "../i18n";
 import { emitAnalytics, publicAnalyticsContentId } from "../lib/analyticsEvents";
 import { getSkillBadges } from "../lib/badges";
 import { getSkillCategoriesForSkill } from "../lib/categories";
@@ -33,6 +34,8 @@ export function SkillListItem({
   showIcon = true,
   showBookmarks = true,
 }: SkillListItemProps) {
+  const { t, locale } = useTranslation();
+
   const handle = ownerHandle ?? owner?.handle ?? null;
   const ownerSegment = handle?.trim() || String(skill.ownerPublisherId ?? skill.ownerUserId);
   const href =
@@ -85,20 +88,22 @@ export function SkillListItem({
           <p className="skill-list-item-summary">{truncateText(skill.summary, 80)}</p>
         ) : null}
       </div>
-      <div className="skill-list-item-taxonomy" aria-label="Categories">
+      <div className="skill-list-item-taxonomy" aria-label={t("Categories")}>
         {categoryLabel ? <span className="skill-list-item-category">{categoryLabel}</span> : null}
       </div>
       <div className="skill-list-item-meta">
         <span className="skill-list-item-meta-item is-updated">
-          Updated {timeAgo(skill.updatedAt)}
+          {t("Updated") + " "}
+          {timeAgo(skill.updatedAt, locale)}
         </span>
         {showBookmarks ? (
           <span className="skill-list-item-meta-item">
-            <Bookmark size={14} aria-hidden="true" /> {formatCompactStat(skill.stats.stars)}
+            <Bookmark size={14} aria-hidden="true" /> {formatCompactStat(skill.stats.stars, locale)}
           </span>
         ) : null}
         <span className="skill-list-item-meta-item">
-          <Download size={14} aria-hidden="true" /> {formatCompactStat(skill.stats.downloads)}
+          <Download size={14} aria-hidden="true" />{" "}
+          {formatCompactStat(skill.stats.downloads, locale)}
         </span>
       </div>
     </Link>

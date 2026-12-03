@@ -1,6 +1,7 @@
 import { AlertTriangle } from "lucide-react";
 import { Component } from "react";
 import type { ErrorInfo, ReactNode } from "react";
+import { useTranslation } from "../i18n";
 import { emitAnalytics } from "../lib/analyticsEvents";
 import { Button } from "./ui/button";
 
@@ -73,6 +74,8 @@ function extractErrorMessage(error: unknown): string {
 }
 
 function ErrorFallback({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex flex-col items-center justify-center gap-4 rounded-[var(--radius-md)] border border-[color:var(--line)] bg-[color:var(--surface)] p-10 text-center">
       <div className="flex h-12 w-12 items-center justify-center rounded-[var(--oc-radius-inset)] bg-[color:var(--oc-surface-accent-soft)]">
@@ -80,15 +83,15 @@ function ErrorFallback({ error, onRetry }: { error: unknown; onRetry?: () => voi
       </div>
       <div className="flex flex-col gap-1">
         <h3 className="font-display text-lg font-bold text-[color:var(--ink)]">
-          Something went wrong
+          {t("Something went wrong")}
         </h3>
         <p className="max-w-md text-sm text-[color:var(--ink-soft)]">
-          {extractErrorMessage(error)}
+          {t(extractErrorMessage(error))}
         </p>
       </div>
       {onRetry && (
         <Button variant="outline" onClick={onRetry}>
-          Try again
+          {t("Try again")}
         </Button>
       )}
     </div>

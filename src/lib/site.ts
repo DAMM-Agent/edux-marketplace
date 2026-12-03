@@ -4,7 +4,7 @@ const DEFAULT_CLAWHUB_SITE_URL = "https://clawhub.ai";
 const LEGACY_CLAWDHUB_HOSTS = new Set(["clawdhub.com", "www.clawdhub.com", "auth.clawdhub.com"]);
 const LOCAL_SITE_HOSTS = new Set(["localhost", "127.0.0.1", "0.0.0.0", "::1", "[::1]"]);
 
-export const SITE_NAME = "ClawHub";
+export const SITE_NAME = "EduxHub";
 export const SITE_TAGLINE = "Tools for your agents";
 export const SITE_DESCRIPTION = "Discover skills and plugins from top creators";
 

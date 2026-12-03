@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useMemo, useState, type CSSProperties } from "react";
+import { useTranslation } from "../i18n";
 import {
   HOME_PLUGIN_SHORTCUTS,
   HOME_SKILL_APPS,
@@ -55,19 +56,20 @@ function HomeAppsIconMark({ icon, id }: { icon: HomeAppIcon; id: string }) {
 }
 
 function HomeAppsCompactSkill({ app }: { app: HomeSkillApp }) {
+  const { t } = useTranslation();
   return (
     <Link
       to="/skills"
       search={{ ...SKILLS_BROWSE_SEARCH, q: app.browseQuery }}
       className="home-v2-apps-tile"
-      title={app.description}
+      title={t(app.description)}
     >
       <span className="home-v2-apps-tile-icon" aria-hidden="true">
         <HomeAppsIconMark icon={homeAppIcon(app.id)} id={app.id} />
       </span>
       <span className="home-v2-apps-tile-copy">
         <span className="home-v2-apps-tile-name">{app.name}</span>
-        <span className="home-v2-apps-tile-meta">{app.description}</span>
+        <span className="home-v2-apps-tile-meta">{t(app.description)}</span>
       </span>
       <ArrowRight className="home-v2-apps-tile-arrow" size={14} aria-hidden="true" />
     </Link>
@@ -75,18 +77,19 @@ function HomeAppsCompactSkill({ app }: { app: HomeSkillApp }) {
 }
 
 function HomeAppsCompactPlugin({ plugin: shortcut }: { plugin: HomePluginShortcut }) {
+  const { t } = useTranslation();
   return (
     <Link
       to={buildPluginDetailHref(shortcut.packageName)}
       className="home-v2-apps-tile"
-      title={shortcut.description}
+      title={t(shortcut.description)}
     >
       <span className="home-v2-apps-tile-icon" aria-hidden="true">
         <HomeAppsIconMark icon={homeAppIcon(shortcut.id)} id={shortcut.id} />
       </span>
       <span className="home-v2-apps-tile-copy">
         <span className="home-v2-apps-tile-name">{shortcut.name}</span>
-        <span className="home-v2-apps-tile-meta">{shortcut.description}</span>
+        <span className="home-v2-apps-tile-meta">{t(shortcut.description)}</span>
       </span>
       <ArrowRight className="home-v2-apps-tile-arrow" size={14} aria-hidden="true" />
     </Link>
@@ -229,6 +232,8 @@ const workflowHeaderTiles: ReadonlyArray<{
 ];
 
 export function HomeAppsSection() {
+  const { t } = useTranslation();
+
   const [activeCategoryId, setActiveCategoryId] = useState<(typeof appCategories)[number]["id"]>(
     appCategories[0].id,
   );
@@ -259,11 +264,12 @@ export function HomeAppsSection() {
         <div className="home-v2-apps-workflow-header">
           <div className="home-v2-apps-workflow-copy oc-section-heading">
             <h2 id="home-v2-apps-title" className="oc-section-title">
-              Skills for the apps you already use
+              {t("Skills for the apps you already use")}
             </h2>
             <p className="oc-section-copy">
-              Ready-made skills and gateway plugins that plug OpenClaw straight into your everyday
-              tools.
+              {t(
+                "Ready-made skills and gateway plugins that plug OpenClaw straight into your everyday tools.",
+              )}
             </p>
           </div>
           <div className="home-v2-apps-workflow-tiles" aria-hidden="true">
@@ -276,7 +282,7 @@ export function HomeAppsSection() {
           </div>
         </div>
 
-        <div className="home-v2-apps-categories" role="tablist" aria-label="App categories">
+        <div className="home-v2-apps-categories" role="tablist" aria-label={t("App categories")}>
           {appCategories.map((category) => {
             const Icon = category.icon;
             return (
@@ -289,13 +295,13 @@ export function HomeAppsSection() {
                 onClick={() => setActiveCategoryId(category.id)}
               >
                 <Icon className="home-v2-apps-category-tab-icon" size={14} aria-hidden="true" />
-                {category.label}
+                {t(category.label)}
               </button>
             );
           })}
         </div>
 
-        <div className="home-v2-apps-tile-grid" aria-label="App and plugin shortcuts">
+        <div className="home-v2-apps-tile-grid" aria-label={t("App and plugin shortcuts")}>
           {compactItems.map((item) =>
             item.kind === "skill" ? (
               <HomeAppsCompactSkill key={`skill-${item.app.id}`} app={item.app} />
@@ -311,7 +317,7 @@ export function HomeAppsSection() {
             search={SKILLS_BROWSE_SEARCH}
             className="home-v2-apps-see-all oc-action oc-action-ghost"
           >
-            Browse all skills
+            {t("Browse all skills")}
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>

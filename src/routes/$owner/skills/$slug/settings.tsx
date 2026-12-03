@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { SkillDetailPage } from "../../../../components/SkillDetailPage";
+import { translate } from "../../../../i18n";
 import { isOwnerRouteHandleOrIdSegment } from "../../../../lib/ownerRoute";
 import {
   buildSkillRouteMeta,
@@ -9,14 +10,16 @@ import {
 
 const loadSkillSettingsRouteData = createSkillRouteLoader("/$owner/skills/$slug/settings");
 
-function skillSettingsRouteHead({ params, loaderData }: SkillRouteHeadArgs) {
-  const meta = buildSkillRouteMeta({ params, loaderData });
+function skillSettingsRouteHead({ params, loaderData, locale = "en" }: SkillRouteHeadArgs) {
+  const meta = buildSkillRouteMeta({ params, loaderData, locale });
   return {
     meta: [
-      { title: `Settings · ${meta.title}` },
+      { title: `${translate(locale, "Settings")} · ${meta.title}` },
       {
         name: "description",
-        content: `Owner settings for ${loaderData?.displayName ?? params.slug}.`,
+        content: translate(locale, "Owner settings for {{name}}.", {
+          name: loaderData?.displayName ?? params.slug,
+        }),
       },
     ],
   };
@@ -41,7 +44,8 @@ export const Route = createFileRoute("/$owner/skills/$slug/settings")({
     if (!isOwnerRouteHandleOrIdSegment(params.owner)) throw notFound();
   },
   loader: async ({ params }) => loadSkillSettingsRouteData(params),
-  head: ({ params, loaderData }) => skillSettingsRouteHead({ params, loaderData }),
+  head: ({ params, loaderData, match }) =>
+    skillSettingsRouteHead({ params, loaderData, locale: match?.context?.locale ?? "en" }),
   component: SkillSettingsRoute,
 });
 

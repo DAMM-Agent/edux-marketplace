@@ -11,6 +11,7 @@ import {
   BrowseTopicChips,
 } from "../../components/BrowseControls";
 import { convexHttp } from "../../convex/client";
+import { useTranslation } from "../../i18n";
 import { formatBrowseCount } from "../../lib/browseCount";
 import {
   parseBrowseTopicFromSearchInput,
@@ -186,6 +187,8 @@ async function loadInitialSkillsDataWithinBudget(
 }
 
 export function SkillsIndex() {
+  const { t, locale } = useTranslation();
+
   const navigate = Route.useNavigate();
   const routeSearch = Route.useSearch();
   const initialData = Route.useLoaderData() as InitialSkillsLoaderData | undefined;
@@ -219,7 +222,7 @@ export function SkillsIndex() {
       : "skip",
   );
   const formattedCount = !hasActiveFilters
-    ? formatBrowseCount(typeof totalSkillsCount === "number" ? totalSkillsCount : undefined)
+    ? formatBrowseCount(typeof totalSkillsCount === "number" ? totalSkillsCount : undefined, locale)
     : null;
 
   const handleCategoryChange = useCallback(
@@ -262,7 +265,7 @@ export function SkillsIndex() {
       <div className="browse-page-header">
         <div className="browse-page-header-main">
           <h1 className="browse-title">
-            Skills
+            {t("Skills")}
             {formattedCount ? (
               <>
                 {" "}
@@ -276,8 +279,8 @@ export function SkillsIndex() {
         <BrowseSearchInput
           inputRef={searchInputRef}
           focusShortcut
-          label="skill search"
-          placeholder="Search skills..."
+          label={t("skill search")}
+          placeholder={t("Search skills...")}
           value={model.query}
           onChange={model.onQueryChange}
           onClear={model.onClearQuery}
@@ -297,14 +300,14 @@ export function SkillsIndex() {
       </BrowseControls>
       <div className="browse-layout browse-layout-with-sidebar">
         <BrowseCategorySidebar
-          ariaLabel="Skill categories"
+          ariaLabel={t("Skill categories")}
           categories={SKILL_CATEGORIES}
           value={model.activeCategory}
           onChange={handleCategoryChange}
         />
         <div className="browse-results">
           {model.searchError ? (
-            <p role="alert">Unable to search skills. Refresh to retry.</p>
+            <p role="alert">{t("Unable to search skills. Refresh to retry.")}</p>
           ) : (
             <SkillsResults
               isLoadingSkills={model.isLoadingSkills}

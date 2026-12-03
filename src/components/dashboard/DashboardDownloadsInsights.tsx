@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from "react";
+import { useTranslation } from "../../i18n";
 import { formatCompactStat } from "../../lib/numberFormat";
 import { BrowseControlsDivider, BrowseSegmentedTabs, BrowseSortSelect } from "../BrowseControls";
 import {
@@ -40,6 +41,8 @@ export function DashboardDownloadsInsights({
   insight,
   onInsightChange,
 }: DashboardDownloadsInsightsProps) {
+  const { t, locale } = useTranslation();
+
   const [range, setRange] = useState<DownloadRange>("1w");
 
   const selection = parseDownloadInsight(insight);
@@ -71,26 +74,31 @@ export function DashboardDownloadsInsights({
   const skillDelta = rangeDelta(skillSeries);
   const pluginDelta = rangeDelta(pluginSeries);
   const itemDelta = rangeDelta(itemSeries);
-  const labels = rangeLabels(range, metrics.endDay);
-  const tooltipLabels = rangeTooltipLabels(range, metrics.endDay);
+  const labels = rangeLabels(range, metrics.endDay, locale);
+  const tooltipLabels = rangeTooltipLabels(range, metrics.endDay, locale);
 
   const heroDownloads = range === "all" ? metrics.allTimeDownloads : rangeTotal;
   const heroMetricLabel = range === "all" ? "All-time downloads" : "Downloads";
   const heroDisplay =
-    range === "all" ? formatCompactStat(heroDownloads) : formatRangeTotal(heroDownloads);
+    range === "all"
+      ? formatCompactStat(heroDownloads, locale)
+      : formatRangeTotal(heroDownloads, locale);
 
   return (
     <section
       className="dashboard-downloads-insights dashboard-downloads-insights--compact"
-      aria-label="Download metrics"
+      aria-label={t("Download metrics")}
     >
       <header className="dashboard-downloads-compact-toolbar">
-        <h2 className="dashboard-section-title">Stats</h2>
+        <h2 className="dashboard-section-title">{t("Stats")}</h2>
         <div className="dashboard-downloads-compact-toolbar-controls">
           {insightOptions.length > 1 ? (
             <>
               <BrowseSortSelect
-                options={insightOptions}
+                options={insightOptions.map((option) => ({
+                  ...option,
+                  label: option.value === "all" ? t(option.label) : option.label,
+                }))}
                 value={insight ?? "all"}
                 onChange={(value) => {
                   const next = !value || value === "all" ? undefined : value;
@@ -101,10 +109,10 @@ export function DashboardDownloadsInsights({
             </>
           ) : null}
           <BrowseSegmentedTabs
-            ariaLabel="Time range"
+            ariaLabel={t("Time range")}
             options={RANGES.map((item) => ({
               value: item.id,
-              label: item.label,
+              label: t(item.label),
             }))}
             value={range}
             onChange={(value) => {
@@ -119,14 +127,16 @@ export function DashboardDownloadsInsights({
       <div className="dashboard-downloads-compact-panel">
         <div className="dashboard-downloads-compact-primary">
           <div className="dashboard-downloads-compact-hero-metric">
-            <span className="dashboard-downloads-metric-label">{heroMetricLabel}</span>
+            <span className="dashboard-downloads-metric-label">{t(heroMetricLabel)}</span>
             <span className="dashboard-downloads-metric-value dashboard-downloads-metric-value--compact">
               {heroDisplay}
             </span>
             <span className={`dashboard-downloads-delta${totalDelta >= 0 ? " is-up" : " is-down"}`}>
               {range === "all"
-                ? "Recent 30-day activity"
-                : `${totalDelta >= 0 ? "+" : ""}${totalDelta}% vs prior period`}
+                ? t("Recent 30-day activity")
+                : t("{{delta}}% vs prior period", {
+                    delta: `${totalDelta >= 0 ? "+" : ""}${totalDelta}`,
+                  })}
             </span>
           </div>
           <div className="dashboard-downloads-chart-column">
@@ -143,14 +153,14 @@ export function DashboardDownloadsInsights({
           {isFiltered ? (
             <>
               <CompactStat
-                label="All-time"
+                label={t("All-time")}
                 total={metrics.allTimeDownloads}
                 series={itemSeries}
                 labels={tooltipLabels}
                 delta={itemDelta}
               />
               <CompactStat
-                label="In range"
+                label={t("In range")}
                 total={
                   range === "all" ? Math.round(sumSeries(totalSeries)) : Math.round(rangeTotal)
                 }
@@ -162,7 +172,7 @@ export function DashboardDownloadsInsights({
           ) : (
             <>
               <CompactStat
-                label="Skills"
+                label={t("Skills")}
                 total={
                   range === "all"
                     ? metrics.skills.allTimeDownloads
@@ -173,7 +183,7 @@ export function DashboardDownloadsInsights({
                 delta={skillDelta}
               />
               <CompactStat
-                label={packageMetricLabel}
+                label={t(packageMetricLabel)}
                 total={
                   range === "all"
                     ? metrics.plugins.allTimeDownloads
@@ -204,10 +214,14 @@ function CompactStat({
   labels: string[];
   delta: number;
 }) {
+  const { locale } = useTranslation();
+
   return (
     <div className="dashboard-downloads-compact-stat">
       <span className="dashboard-downloads-compact-stat-label">{label}</span>
-      <div className="dashboard-downloads-compact-stat-value">{formatCompactStat(total)}</div>
+      <div className="dashboard-downloads-compact-stat-value">
+        {formatCompactStat(total, locale)}
+      </div>
       <span className={`dashboard-downloads-delta${delta >= 0 ? " is-up" : " is-down"}`}>
         {delta >= 0 ? "+" : ""}
         {delta}%
@@ -252,6 +266,8 @@ function Sparkline({
   labels?: string[];
   className?: string;
 }) {
+  const { locale } = useTranslation();
+
   const rawId = useId();
   const gradientId = rawId.replace(/:/g, "");
   const isCompact = className?.includes("compact");
@@ -353,7 +369,7 @@ function Sparkline({
         >
           <span className="dashboard-downloads-chart-tooltip-label">{activeLabel}</span>
           <span className="dashboard-downloads-chart-tooltip-value">
-            {formatRangeTotal(activeValue)}
+            {formatRangeTotal(activeValue, locale)}
           </span>
         </div>
       ) : null}

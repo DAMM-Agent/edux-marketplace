@@ -1,4 +1,5 @@
 import { ChevronsUpDown } from "lucide-react";
+import { useTranslation } from "../../i18n";
 import { MarketplaceIcon } from "../MarketplaceIcon";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import type { DashboardPublisherEntry } from "./types";
@@ -14,12 +15,14 @@ export function DashboardPublisherSelect({
   value,
   onValueChange,
 }: DashboardPublisherSelectProps) {
+  const { t } = useTranslation();
+
   const selected = publishers.find((entry) => entry.publisher?._id === value) ?? null;
 
   return (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger
-        aria-label="Dashboard publisher"
+        aria-label={t("Dashboard publisher")}
         size="sm"
         icon={<ChevronsUpDown className="h-4 w-4 opacity-50" />}
         className="dashboard-welcome-publisher-trigger"
@@ -27,7 +30,7 @@ export function DashboardPublisherSelect({
         {selected?.publisher ? (
           <PublisherOption publisher={selected.publisher} />
         ) : (
-          <SelectValue placeholder="Select publisher" />
+          <SelectValue placeholder={t("Select publisher")} />
         )}
       </SelectTrigger>
       <SelectContent className="dashboard-publisher-select-content">

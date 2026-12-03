@@ -1,4 +1,5 @@
 import { ShieldAlert } from "lucide-react";
+import { useTranslation } from "../i18n";
 import { getSkillCategoriesForSkill } from "../lib/categories";
 import {
   isSkillsShCatalogInstallable,
@@ -44,12 +45,14 @@ function pinnedGitHubSourceUrl(entry: SkillsShCatalogDetail) {
 }
 
 export function SkillsShCatalogDetailPage({ entry }: { entry: SkillsShCatalogDetail }) {
+  const { t } = useTranslation();
+
   const installable = isSkillsShCatalogInstallable(entry);
   const githubOwner = entry.canonicalGitHubRepo.split("/")[0] ?? entry.canonicalGitHubRepo;
   const skill: SkillDetailViewSkill = {
     slug: entry.slug,
     displayName: entry.displayName,
-    summary: skillsShSummary(entry.summary),
+    summary: t(skillsShSummary(entry.summary)),
     icon: null,
     ...(installable
       ? { installKind: "github" as const, githubSourceRepo: entry.canonicalGitHubRepo }
@@ -80,7 +83,9 @@ export function SkillsShCatalogDetailPage({ entry }: { entry: SkillsShCatalogDet
     <Alert variant="warn">
       <ShieldAlert aria-hidden="true" size={17} />
       <AlertDescription>
-        This snapshot does not include a commit-pinned GitHub folder, so it cannot be installed yet.
+        {t(
+          "This snapshot does not include a commit-pinned GitHub folder, so it cannot be installed yet.",
+        )}
       </AlertDescription>
     </Alert>
   );
@@ -120,7 +125,7 @@ export function SkillsShCatalogDetailPage({ entry }: { entry: SkillsShCatalogDet
       showReportAction={false}
       taxonomyPrefix={
         <span className="skills-sh-sync-source-label">
-          Synced from{" "}
+          {t("Synced from")}{" "}
           <a
             className="skills-sh-sync-source"
             href={entry.sourceUrl}
@@ -162,10 +167,12 @@ export function SkillsShCatalogDetailPage({ entry }: { entry: SkillsShCatalogDet
 }
 
 function SkillsShSidebar({ entry }: { entry: SkillsShCatalogDetail }) {
+  const { t } = useTranslation();
+
   return (
     <div className="skill-hero-sidebar-stack">
       <SidebarMetadata
-        ariaLabel="skills.sh metadata"
+        ariaLabel={t("skills.sh metadata")}
         density="compact"
         blocks={[
           {
@@ -194,8 +201,8 @@ function SkillsShSidebar({ entry }: { entry: SkillsShCatalogDetail }) {
         ]}
       />
 
-      <section className="skills-sh-security-audits" aria-label="Security Audits">
-        <h2 className="sidebar-metadata-label">Security Audits</h2>
+      <section className="skills-sh-security-audits" aria-label={t("Security Audits")}>
+        <h2 className="sidebar-metadata-label">{t("Security Audits")}</h2>
         <div className="skills-sh-security-audit-list">
           {entry.upstreamChecks.map((check) => (
             <UpstreamCheck key={check.scanner} check={check} />
@@ -207,9 +214,11 @@ function SkillsShSidebar({ entry }: { entry: SkillsShCatalogDetail }) {
 }
 
 function SkillsShContentTabs({ entry }: { entry: SkillsShCatalogDetail }) {
+  const { t } = useTranslation();
+
   return (
     <div className="tab-card detail-mobile-tabs skill-detail-tabs-card">
-      <div className="tab-header" role="tablist" aria-label="Skill detail tabs">
+      <div className="tab-header" role="tablist" aria-label={t("Skill detail tabs")}>
         <button
           id="skill-tab-readme"
           className="tab-button is-active"
@@ -231,7 +240,7 @@ function SkillsShContentTabs({ entry }: { entry: SkillsShCatalogDetail }) {
           <>
             {entry.content.truncated ? (
               <p className="skills-sh-content-note">
-                Content is truncated to the stored 64 KiB snapshot.
+                {t("Content is truncated to the stored 64 KiB snapshot.")}
               </p>
             ) : null}
             <div className="skill-readme-preview" data-analytics-public-detail="">
@@ -242,8 +251,10 @@ function SkillsShContentTabs({ entry }: { entry: SkillsShCatalogDetail }) {
           </>
         ) : (
           <div className="empty-state px-[var(--space-4)] py-[var(--space-6)]">
-            <p className="empty-state-title">No stored content available</p>
-            <p className="empty-state-body">This skills.sh listing has no stored Markdown.</p>
+            <p className="empty-state-title">{t("No stored content available")}</p>
+            <p className="empty-state-body">
+              {t("This skills.sh listing has no stored Markdown.")}
+            </p>
           </div>
         )}
       </div>

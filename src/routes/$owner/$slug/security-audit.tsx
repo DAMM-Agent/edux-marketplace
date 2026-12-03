@@ -5,6 +5,8 @@ import {
   SecurityAuditPage,
   SecurityAuditPageSkeleton,
 } from "../../../components/SecurityAuditPage";
+import { translate } from "../../../i18n";
+import { useTranslation } from "../../../i18n";
 import {
   buildSkillDetailHref,
   buildSkillSecurityAuditHref,
@@ -32,14 +34,20 @@ export const loadSkillSecurityAuditRouteData = createSkillRouteLoader(
   "/$owner/skills/$slug/security-audit",
 );
 
-export function skillSecurityAuditRouteHead({ params, loaderData }: SkillRouteHeadArgs) {
-  const meta = buildSkillRouteMeta({ params, loaderData });
+export function skillSecurityAuditRouteHead({
+  params,
+  loaderData,
+  locale = "en",
+}: SkillRouteHeadArgs) {
+  const meta = buildSkillRouteMeta({ params, loaderData, locale });
   return {
     meta: [
-      { title: `Security audit · ${meta.title}` },
+      { title: `${translate(locale, "Security audit")} · ${meta.title}` },
       {
         name: "description",
-        content: `Security audit details for ${loaderData?.displayName ?? params.slug}.`,
+        content: translate(locale, "Security audit details for {{name}}.", {
+          name: loaderData?.displayName ?? params.slug,
+        }),
       },
     ],
   };
@@ -54,6 +62,8 @@ export function SkillSecurityAuditRoutePage({
   slug: string;
   initialData: Awaited<ReturnType<typeof loadSkillSecurityAuditRouteData>>["initialData"];
 }) {
+  const { t } = useTranslation();
+
   const liveLookupOwnerHandle =
     initialData && "lookupOwnerHandle" in initialData ? initialData.lookupOwnerHandle : owner;
   const liveResult = useQuery(
@@ -82,7 +92,7 @@ export function SkillSecurityAuditRoutePage({
   if (!skill || !audit) {
     return (
       <main className="section">
-        <div className="card">Security audit is unavailable for this skill.</div>
+        <div className="card">{t("Security audit is unavailable for this skill.")}</div>
       </main>
     );
   }

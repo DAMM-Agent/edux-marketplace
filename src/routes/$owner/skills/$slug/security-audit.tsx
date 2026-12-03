@@ -11,7 +11,8 @@ export const Route = createFileRoute("/$owner/skills/$slug/security-audit")({
     if (!isOwnerRouteHandleOrIdSegment(params.owner)) throw notFound();
   },
   loader: async ({ params }) => loadSkillSecurityAuditRouteData(params),
-  head: ({ params, loaderData }) => skillSecurityAuditRouteHead({ params, loaderData }),
+  head: ({ params, loaderData, match }) =>
+    skillSecurityAuditRouteHead({ params, loaderData, locale: match?.context?.locale ?? "en" }),
   component: SkillSecurityAuditRoute,
 });
 

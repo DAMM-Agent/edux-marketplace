@@ -3,6 +3,8 @@ import {
   SecurityAuditPage,
   SecurityAuditPageSkeleton,
 } from "../../../../components/SecurityAuditPage";
+import { translate } from "../../../../i18n";
+import { useTranslation } from "../../../../i18n";
 import {
   fetchPackageVersion,
   isRateLimitedPackageApiError,
@@ -71,9 +73,15 @@ export const Route = createFileRoute("/$owner/templates/$slug_/security-audit")(
     }
     return data;
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, match }) => ({
     meta: [
-      { title: "Security audit · " + (loaderData?.detail?.package?.displayName ?? "Template") },
+      {
+        title:
+          translate(match?.context?.locale ?? "en", "Security audit") +
+          " · " +
+          (loaderData?.detail?.package?.displayName ??
+            translate(match?.context?.locale ?? "en", "Template")),
+      },
     ],
   }),
   pendingComponent: SecurityAuditPageSkeleton,
@@ -86,13 +94,15 @@ export const Route = createFileRoute("/$owner/templates/$slug_/security-audit")(
   component: TemplateAuditRoute,
 });
 function TemplateAuditError() {
+  const { t } = useTranslation();
+
   const router = useRouter();
   return (
     <main className="section">
       <div className="card" role="alert">
-        Could not load this Template security audit.{" "}
+        {t("Could not load this Template security audit.")}{" "}
         <button type="button" onClick={() => void router.invalidate()}>
-          Try again
+          {t("Try again")}
         </button>
       </div>
     </main>
@@ -102,11 +112,13 @@ function TemplateAuditRoute() {
   return <TemplateSecurityAuditPage data={Route.useLoaderData()} />;
 }
 export function TemplateSecurityAuditPage({ data }: { data: TemplateAuditData }) {
+  const { t } = useTranslation();
+
   if (data.rateLimited)
     return (
       <main className="section">
         <div className="card" role="status">
-          Template security audit is temporarily rate limited. Please try again shortly.
+          {t("Template security audit is temporarily rate limited. Please try again shortly.")}
         </div>
       </main>
     );
@@ -114,7 +126,7 @@ export function TemplateSecurityAuditPage({ data }: { data: TemplateAuditData })
   if (!pkg || !data.release)
     return (
       <main className="section">
-        <div className="card">No published release is available for this Template.</div>
+        <div className="card">{t("No published release is available for this Template.")}</div>
       </main>
     );
   const release = data.release;

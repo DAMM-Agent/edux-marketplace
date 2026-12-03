@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { isPluginCategorySlug } from "clawhub-schema/catalogMetadata";
 import { Download } from "lucide-react";
+import { useTranslation } from "../i18n";
 import { emitAnalytics, publicAnalyticsContentId } from "../lib/analyticsEvents";
 import { hasOfficialBadge } from "../lib/badges";
 import { BrowseCategoryIcon } from "../lib/browseCategoryIcons";
@@ -54,9 +55,11 @@ export function PluginListItem({
   itemKind = "plugin",
   showOfficialBadge = true,
 }: PluginListItemProps) {
+  const { t, locale } = useTranslation();
+
   const kindCopy = ITEM_KIND_COPY[itemKind];
   const isOfficial = hasOfficialBadge(item.isOfficial, item.ownerOfficial);
-  const downloads = formatCompactStat(item.stats?.downloads ?? 0);
+  const downloads = formatCompactStat(item.stats?.downloads ?? 0, locale);
   const taxonomy = itemKind === "plugin" ? getPluginTaxonomyDisplay(item) : null;
   const categories = itemKind === "plugin" ? getPluginCategories(item) : [];
   const primaryCategory = categories[0] ?? null;
@@ -80,7 +83,7 @@ export function PluginListItem({
           to={pluginHref}
           onClick={recordSelection}
           className="plugin-detail-link"
-          aria-label={`${kindCopy.label}: ${displayName}`}
+          aria-label={`${t(kindCopy.label)}: ${displayName}`}
         />
         <div className="skill-card-header">
           <MarketplaceIcon
@@ -96,7 +99,7 @@ export function PluginListItem({
             </h3>
             <span className="skill-card-owner-row">
               <span className="skill-card-owner">
-                {item.ownerHandle ? `@${item.ownerHandle}` : "community"}
+                {item.ownerHandle ? `@${item.ownerHandle}` : t("community")}
               </span>
               {showOfficialBadge && isOfficial ? <OfficialBadge /> : null}
             </span>
@@ -118,13 +121,13 @@ export function PluginListItem({
               </div>
             </div>
             {primaryCategory ? (
-              <span className="skill-card-category" aria-label="Category">
+              <span className="skill-card-category" aria-label={t("Category")}>
                 <BrowseCategoryIcon
                   slug={primaryCategory.slug}
                   icon={primaryCategory.icon}
                   size={13}
                 />
-                {primaryCategory.label}
+                {t(primaryCategory.label)}
               </span>
             ) : null}
           </div>
@@ -139,7 +142,7 @@ export function PluginListItem({
         to={pluginHref}
         onClick={recordSelection}
         className="plugin-detail-link"
-        aria-label={`${kindCopy.label}: ${displayName}`}
+        aria-label={`${t(kindCopy.label)}: ${displayName}`}
       />
       <MarketplaceIcon
         kind={itemKind}

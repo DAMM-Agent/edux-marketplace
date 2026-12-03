@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "../components/ui/select";
 import { Separator } from "../components/ui/separator";
+import { useTranslation } from "../i18n";
 import { getSkillBadges } from "../lib/badges";
 import type { PublicSkill } from "../lib/publicUser";
 import { useAuthStatus } from "../lib/useAuthStatus";
@@ -43,6 +44,8 @@ export const Route = createFileRoute("/stars")({
 });
 
 export function Stars() {
+  const { t } = useTranslation();
+
   const { isAuthenticated, isLoading: isAuthLoading, me } = useAuthStatus();
 
   const search = Route.useSearch();
@@ -83,7 +86,7 @@ export function Stars() {
         updateOptimisticSkills({ type: "restore", skill });
       });
       console.error("Failed to unbookmark skill:", err);
-      toast.error("Unable to unbookmark this skill. Please try again.");
+      toast.error(t("Unable to unbookmark this skill. Please try again."));
     });
   };
 
@@ -95,8 +98,8 @@ export function Stars() {
     return (
       <SignInPrompt
         icon={Bookmark}
-        title="Sign in to see your bookmarks"
-        description="Bookmark skills for quick access later."
+        title={t("Sign in to see your bookmarks")}
+        description={t("Bookmark skills for quick access later.")}
       />
     );
   }
@@ -109,7 +112,7 @@ export function Stars() {
     <main className="browse-page">
       <header className="stars-header">
         <h1 className="stars-header-title font-display text-3xl font-black leading-none text-[color:var(--ink)]">
-          Your bookmarks
+          {t("Your bookmarks")}
         </h1>
         {hasStars ? (
           <div className="stars-header-controls">
@@ -126,31 +129,31 @@ export function Stars() {
             >
               <SelectTrigger
                 className="stars-sort-trigger h-8 min-w-[140px] text-xs font-semibold"
-                aria-label="Sort bookmarked skills"
+                aria-label={t("Sort bookmarked skills")}
               >
                 <ArrowDownUp className="mr-1.5 h-3.5 w-3.5" />
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="starred">Recently bookmarked</SelectItem>
+                <SelectItem value="starred">{t("Recently bookmarked")}</SelectItem>
                 <SelectItem value="updated" disabled={!canSortCompleteSet}>
-                  Recently updated
+                  {t("Recently updated")}
                 </SelectItem>
                 <SelectItem value="stars" disabled={!canSortCompleteSet}>
-                  Most bookmarked
+                  {t("Most bookmarked")}
                 </SelectItem>
               </SelectContent>
             </Select>
             <nav
               className="publisher-filter-tabs publisher-view-tabs stars-view-tabs"
-              aria-label="Bookmarked skills view"
+              aria-label={t("Bookmarked skills view")}
             >
               <Link
                 to="/stars"
                 search={{ ...search, view: undefined }}
                 resetScroll={false}
                 className={`publisher-filter-tab${activeView === "grid" ? " is-active" : ""}`}
-                aria-label="Grid view"
+                aria-label={t("Grid view")}
               >
                 <LayoutGrid size={14} aria-hidden="true" />
               </Link>
@@ -159,7 +162,7 @@ export function Stars() {
                 search={{ ...search, view: "list" }}
                 resetScroll={false}
                 className={`publisher-filter-tab${activeView === "list" ? " is-active" : ""}`}
-                aria-label="List view"
+                aria-label={t("List view")}
               >
                 <List size={14} aria-hidden="true" />
               </Link>
@@ -172,8 +175,8 @@ export function Stars() {
       {skills.length === 0 ? (
         <EmptyState
           icon={Bookmark}
-          title="No bookmarks yet"
-          description="Browse skills and bookmark your favorites."
+          title={t("No bookmarks yet")}
+          description={t("Browse skills and bookmark your favorites.")}
           action={{ label: "Browse skills", href: "/skills" }}
         />
       ) : activeView === "grid" ? (

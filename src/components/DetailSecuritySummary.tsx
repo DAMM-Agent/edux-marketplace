@@ -1,6 +1,7 @@
 import { Info } from "lucide-react";
-import "./detail-security-summary.css";
 import { useId } from "react";
+import "./detail-security-summary.css";
+import { useTranslation } from "../i18n";
 import {
   aggregateAuditVerdict,
   SECURITY_AUDIT_SUBTEXT,
@@ -23,6 +24,7 @@ export function DetailSecuritySummary({
   githubScanStatus,
   description,
 }: DetailSecuritySummaryProps) {
+  const { t } = useTranslation();
   const descriptionId = useId();
   const auditVerdict = llmAnalysis
     ? aggregateAuditVerdict({ llmAnalysis })
@@ -31,15 +33,15 @@ export function DetailSecuritySummary({
   const meterLevel = auditVerdictMeterLevel(auditVerdict);
   const label = meterLevel === 3 ? "Clean" : auditVerdictInfo.label;
   return (
-    <span className="detail-audit" title={description}>
+    <span className="detail-audit" title={description ? t(description) : undefined}>
       <a
         href={auditHref}
         className="detail-audit__link"
-        aria-label={`View Security Audit: ${label}`}
+        aria-label={`View Security Audit: ${t(label)}`}
         aria-describedby={description ? descriptionId : undefined}
       >
         <span className="security-audit-sidebar-verdict" data-status={auditVerdict}>
-          {label}
+          {t(label)}
         </span>
         <span className="security-audit-meter" data-level={meterLevel} aria-hidden="true">
           <span />
@@ -49,7 +51,7 @@ export function DetailSecuritySummary({
       </a>
       {description ? (
         <span id={descriptionId} className="sr-only">
-          {description}
+          {t(description)}
         </span>
       ) : null}
     </span>
@@ -57,22 +59,23 @@ export function DetailSecuritySummary({
 }
 
 export function DetailSecuritySummaryLabel({ label = "Security audit" }: { label?: string }) {
+  const { t } = useTranslation();
   return (
     <span className="security-audit-sidebar-label">
-      <span>{label}</span>
+      <span>{t(label)}</span>
       <TooltipProvider delayDuration={400}>
         <Tooltip>
           <TooltipTrigger asChild>
             <button
               type="button"
               className="security-audit-sidebar-info"
-              aria-label={SECURITY_AUDIT_SUBTEXT}
+              aria-label={t(SECURITY_AUDIT_SUBTEXT)}
             >
               <Info size={13} aria-hidden="true" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="top" align="start" className="security-report-title-tooltip">
-            {SECURITY_AUDIT_SUBTEXT}
+            {t(SECURITY_AUDIT_SUBTEXT)}
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>

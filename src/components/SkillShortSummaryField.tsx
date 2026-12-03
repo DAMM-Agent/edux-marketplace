@@ -1,4 +1,5 @@
 import { Lightbulb, X } from "lucide-react";
+import { useTranslation } from "../i18n";
 import { cn } from "../lib/utils";
 import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
@@ -22,20 +23,22 @@ export function SkillShortSummaryField({
   onDismissRecommendation,
   onChange,
 }: SkillShortSummaryFieldProps) {
+  const { t } = useTranslation();
+
   const countLabel = `${value.trim().length}/${SKILL_PUBLISH_SUMMARY_MAX_LENGTH}`;
 
   return (
     <div className="flex flex-col gap-3 col-span-full">
-      <Label htmlFor={id}>Summary</Label>
+      <Label htmlFor={id}>{t("Summary")}</Label>
       <Textarea
         id={id}
-        aria-label="Summary"
+        aria-label={t("Summary")}
         rows={3}
         value={value}
         maxLength={SKILL_PUBLISH_SUMMARY_MAX_LENGTH}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Enter a brief description..."
+        placeholder={t("Enter a brief description...")}
       />
       <div className="flex items-center justify-end gap-3">
         {recommendation ? (
@@ -49,13 +52,13 @@ export function SkillShortSummaryField({
             />
             <span className="min-w-0">
               <span className="font-semibold text-[color:var(--oc-status-info-fg)]">
-                Pulled from your SKILL.md.
+                {t("Pulled from your SKILL.md.")}
               </span>{" "}
-              This is what people see in cards and search.
+              {t("This is what people see in cards and search.")}
             </span>
             <button
               type="button"
-              aria-label="Dismiss summary recommendation"
+              aria-label={t("Dismiss summary recommendation")}
               disabled={disabled}
               className={cn(
                 "flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[color:var(--ink-soft)] transition-colors hover:text-[color:var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]/35",

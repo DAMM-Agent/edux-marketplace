@@ -1,5 +1,6 @@
 import { ArrowRight, Check, Copy } from "lucide-react";
 import { useMemo } from "react";
+import { useTranslation } from "../i18n";
 import { getPublicClawHubSiteUrl } from "../lib/site";
 import { MarketplaceIcon } from "./MarketplaceIcon";
 import {
@@ -34,6 +35,8 @@ export function PluginPublishSubmittedDialog({
   plugin,
   onDismiss,
 }: PluginPublishSubmittedDialogProps) {
+  const { t } = useTranslation();
+
   const { name: pluginName, path: pluginPath, publisher } = plugin;
   const pluginUrl = useMemo(() => buildAbsolutePluginUrl(pluginPath), [pluginPath]);
   const {
@@ -61,8 +64,8 @@ export function PluginPublishSubmittedDialog({
     <PublishDialogFrame
       open={isOpen && !dismissed}
       onDismiss={dismiss}
-      title="Plugin submitted"
-      description="Your plugin is under review"
+      title={t("Plugin submitted")}
+      description={t("Your plugin is under review")}
     >
       <div>
         <div className="relative z-10 rounded-t-[var(--radius-md)] rounded-b-[var(--radius-sm)] border border-[color:var(--line)] bg-[color:color-mix(in_srgb,var(--surface-muted)_78%,var(--surface))] px-3.5 pb-3.5 pt-3">
@@ -96,7 +99,7 @@ export function PluginPublishSubmittedDialog({
           className="min-h-0 border-transparent bg-transparent p-0 text-[color:var(--ink-soft)] hover:not-disabled:border-transparent hover:not-disabled:bg-transparent hover:not-disabled:text-[color:var(--ink)]"
         >
           <a href={pluginPath}>
-            View plugin
+            {t("View plugin")}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </Button>

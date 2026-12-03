@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -34,6 +35,8 @@ export function SkillReportDialog({
   onCancel,
   onSubmit,
 }: SkillReportDialogProps) {
+  const { t } = useTranslation();
+
   return (
     <Dialog
       open={isOpen}
@@ -43,8 +46,8 @@ export function SkillReportDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{t(title)}</DialogTitle>
+          <DialogDescription>{t(description)}</DialogDescription>
         </DialogHeader>
         <form
           className="flex flex-col gap-3"
@@ -54,8 +57,8 @@ export function SkillReportDialog({
           }}
         >
           <Textarea
-            aria-label="Report reason"
-            placeholder="What should moderators know?"
+            aria-label={t("Report reason")}
+            placeholder={t("What should moderators know?")}
             value={reportReason}
             onChange={(event) => onReasonChange(event.target.value)}
             rows={5}
@@ -64,7 +67,7 @@ export function SkillReportDialog({
           />
           {reportError ? (
             <p className="text-sm font-medium text-status-error-fg" role="alert">
-              {reportError}
+              {t(reportError)}
             </p>
           ) : null}
           <DialogFooter>
@@ -76,10 +79,10 @@ export function SkillReportDialog({
               }}
               disabled={isSubmitting}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting} loading={isSubmitting}>
-              {isSubmitting ? "Submitting..." : submitLabel}
+              {isSubmitting ? t("Submitting...") : t(submitLabel)}
             </Button>
           </DialogFooter>
         </form>

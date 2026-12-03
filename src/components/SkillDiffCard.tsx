@@ -14,6 +14,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Doc, Id } from "../../convex/_generated/dataModel";
+import { useTranslation } from "../i18n";
 import {
   buildFileDiffList,
   getDefaultDiffSelection,
@@ -131,11 +132,13 @@ function useCompactDiffLayout(threshold = COMPACT_DIFF_THRESHOLD) {
 }
 
 function DiffViewerLoading() {
+  const { t } = useTranslation();
+
   return (
     <div
       className="diff-skeleton-editor diff-skeleton-editor-embedded"
       role="status"
-      aria-label="Loading diff"
+      aria-label={t("Loading diff")}
     >
       <div className="diff-skeleton-gutter" aria-hidden="true">
         <Skeleton />
@@ -159,6 +162,8 @@ function DiffViewerLoading() {
 }
 
 export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCardProps) {
+  const { t } = useTranslation();
+
   const getFilePreview = useAction(api.skills.getFilePreview);
   const monaco = useMonaco();
   const { ref: containerRef, isCompact } = useCompactDiffLayout();
@@ -473,8 +478,8 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
       {variant === "card" ? (
         <div className="diff-header">
           <div className="diff-header-copy">
-            <h2 className="section-title text-[1.2rem] m-0">Version diff</h2>
-            <p className="section-subtitle m-0">Inline or side-by-side diff for any file.</p>
+            <h2 className="section-title text-[1.2rem] m-0">{t("Version diff")}</h2>
+            <p className="section-subtitle m-0">{t("Inline or side-by-side diff for any file.")}</p>
           </div>
         </div>
       ) : null}
@@ -484,7 +489,7 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
           <div className="diff-version-row">
             <div className="diff-field">
               <label className="diff-field-label" htmlFor="diff-left">
-                Base version
+                {t("Base version")}
               </label>
               <div className="diff-select-control">
                 <select
@@ -494,7 +499,7 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
                   onChange={(event) => setLeftVersionId(event.target.value as Id<"skillVersions">)}
                 >
                   <option value="" disabled>
-                    Select base version
+                    {t("Select base version")}
                   </option>
                   {renderOptions(versionOptions)}
                 </select>
@@ -506,8 +511,8 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
               type="button"
               size="icon-sm"
               variant="secondary"
-              aria-label="Swap base and target versions"
-              title="Swap base and target versions"
+              aria-label={t("Swap base and target versions")}
+              title={t("Swap base and target versions")}
               onClick={() => {
                 setLeftVersionId(rightVersionId);
                 setRightVersionId(leftVersionId);
@@ -518,7 +523,7 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
             </Button>
             <div className="diff-field">
               <label className="diff-field-label" htmlFor="diff-right">
-                Target version
+                {t("Target version")}
               </label>
               <div className="diff-select-control">
                 <select
@@ -528,7 +533,7 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
                   onChange={(event) => setRightVersionId(event.target.value as Id<"skillVersions">)}
                 >
                   <option value="" disabled>
-                    Select target version
+                    {t("Select target version")}
                   </option>
                   {renderOptions(versionOptions)}
                 </select>
@@ -537,9 +542,9 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
             </div>
           </div>
           <div className="diff-field diff-view-field">
-            <span className="diff-field-label">View</span>
+            <span className="diff-field-label">{t("View")}</span>
             <fieldset className="diff-toggle-group">
-              <legend className="sr-only">Diff layout</legend>
+              <legend className="sr-only">{t("Diff layout")}</legend>
               <button
                 className={`diff-toggle${viewMode === "split" ? " is-active" : ""}`}
                 type="button"
@@ -547,7 +552,7 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
                 onClick={() => updateViewMode("split")}
               >
                 <Columns2 size={14} aria-hidden="true" />
-                Side-by-side
+                {t("Side-by-side")}
               </button>
               <button
                 className={`diff-toggle${viewMode === "inline" ? " is-active" : ""}`}
@@ -556,7 +561,7 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
                 onClick={() => updateViewMode("inline")}
               >
                 <AlignJustify size={14} aria-hidden="true" />
-                Inline
+                {t("Inline")}
               </button>
             </fieldset>
           </div>
@@ -574,8 +579,8 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
                   <button
                     type="button"
                     className="diff-review-icon-button"
-                    aria-label="Previous file"
-                    title="Previous file"
+                    aria-label={t("Previous file")}
+                    title={t("Previous file")}
                     disabled={!canSelectPreviousFile}
                     onClick={() => selectRelativeFile(-1)}
                   >
@@ -586,7 +591,7 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
                   <select
                     id="diff-file"
                     className="search-input diff-file-select"
-                    aria-label="File"
+                    aria-label={t("File")}
                     value={selectedPath ?? ""}
                     onChange={(event) => setSelectedPath(event.target.value)}
                   >
@@ -602,8 +607,8 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
                   <button
                     type="button"
                     className="diff-review-icon-button"
-                    aria-label="Next file"
-                    title="Next file"
+                    aria-label={t("Next file")}
+                    title={t("Next file")}
                     disabled={!canSelectNextFile}
                     onClick={() => selectRelativeFile(1)}
                   >
@@ -633,7 +638,8 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
               <div className="diff-file-review-actions">
                 {selectedReviewIndex >= 0 ? (
                   <span className="diff-file-count">
-                    {selectedReviewIndex + 1} of {reviewFileItems.length} files
+                    {selectedReviewIndex + 1} {" " + t("of") + " "}
+                    {reviewFileItems.length} {" " + t("files")}
                   </span>
                 ) : null}
                 {diffStats.hunks > 1 ? (
@@ -641,8 +647,8 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
                     <button
                       type="button"
                       className="diff-review-icon-button"
-                      aria-label="Previous change"
-                      title="Previous change"
+                      aria-label={t("Previous change")}
+                      title={t("Previous change")}
                       onClick={() => diffEditorRef.current?.goToDiff("previous")}
                     >
                       <ArrowUp size={15} aria-hidden="true" />
@@ -650,8 +656,8 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
                     <button
                       type="button"
                       className="diff-review-icon-button"
-                      aria-label="Next change"
-                      title="Next change"
+                      aria-label={t("Next change")}
+                      title={t("Next change")}
                       onClick={() => diffEditorRef.current?.goToDiff("next")}
                     >
                       <ArrowDown size={15} aria-hidden="true" />
@@ -666,11 +672,11 @@ export function SkillDiffCard({ skill, versions, variant = "card" }: SkillDiffCa
           {previewMessage ? (
             <div className="diff-empty">{previewMessage}</div>
           ) : diffUnavailable ? (
-            <div className="diff-empty">Publish another version to view a diff.</div>
+            <div className="diff-empty">{t("Publish another version to view a diff.")}</div>
           ) : !selectionReady ? (
-            <div className="diff-empty">Select two versions.</div>
+            <div className="diff-empty">{t("Select two versions.")}</div>
           ) : !fileSelected ? (
-            <div className="diff-empty">Select a file.</div>
+            <div className="diff-empty">{t("Select a file.")}</div>
           ) : monacoError ? (
             <div className="diff-empty">{monacoError}</div>
           ) : !monacoReady || !monaco || isLoading ? (

@@ -1,8 +1,14 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import * as React from "react";
+import { useTranslation } from "../../i18n";
 import { cn } from "../../lib/utils";
 import { Button } from "./button";
+
+function CloseLabel() {
+  const { t } = useTranslation();
+  return <span className="sr-only">{t("Close")}</span>;
+}
 
 const Dialog = DialogPrimitive.Root;
 const DialogTrigger = DialogPrimitive.Trigger;
@@ -73,7 +79,7 @@ const DialogContent = React.forwardRef<
             className="absolute top-4 right-4 text-[color:var(--ink-soft)] opacity-70 transition-opacity hover:opacity-100"
           >
             <X className="h-4 w-4" />
-            <span className="sr-only">Close</span>
+            <CloseLabel />
           </Button>
         </DialogPrimitive.Close>
       )}

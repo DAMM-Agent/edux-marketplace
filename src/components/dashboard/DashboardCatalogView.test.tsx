@@ -3,6 +3,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { makeDashboardPackage } from "../../__tests__/helpers/dashboard";
+import { I18nProvider } from "../../i18n";
 import { mergeDashboardItems } from "./dashboardCatalog";
 import { DashboardCatalogView } from "./DashboardCatalogView";
 import type { DashboardCatalogItem, DashboardSkill } from "./types";
@@ -97,6 +98,51 @@ describe("DashboardCatalogView", () => {
     expect(
       screen.getByTitle(
         "12 ClawHub downloads. skills.sh lifetime installs unavailable; GitHub stars unavailable. 7 OpenClaw installs; 4 bookmarks.",
+      ),
+    ).toBeTruthy();
+  });
+  it("localizes visibility and source metric tooltips while keeping source statuses unchanged", () => {
+    render(
+      <I18nProvider initialLocale="zh-CN">
+        <DashboardCatalogView
+          items={[{ ...item, data: { ...skill, moderationStatus: "hidden" } }]}
+          view="list"
+          ownerHandle="owner"
+          canManage={false}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.getByTitle("已从公开目录隐藏")).toBeTruthy();
+    expect(screen.getByText("已从公开目录隐藏")).toBeTruthy();
+    expect(
+      screen.getByTitle(
+        "EduxHub 下载 12 次。skills.sh 累计安装 8 次; 99 个 GitHub 星标。OpenClaw 安装 7 次；4 次收藏。",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("keeps unavailable external metrics distinct from zero in Chinese", () => {
+    render(
+      <I18nProvider initialLocale="zh-CN">
+        <DashboardCatalogView
+          items={[
+            {
+              ...item,
+              data: {
+                ...skill,
+                metricSources: { ...skill.metricSources!, skillsShInstalls: null, githubStars: 0 },
+              },
+            },
+          ]}
+          view="grid"
+          ownerHandle="owner"
+          canManage={false}
+        />
+      </I18nProvider>,
+    );
+    expect(
+      screen.getByTitle(
+        "EduxHub 下载 12 次。skills.sh 累计安装量不可用; 0 个 GitHub 星标。OpenClaw 安装 7 次；4 次收藏。",
       ),
     ).toBeTruthy();
   });

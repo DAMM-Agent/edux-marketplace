@@ -14,6 +14,7 @@ import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import type { PluggableList } from "unified";
+import { useTranslation } from "../i18n";
 import { rehypeProxyImages } from "../lib/rehypeProxyImages";
 import { isDarkThemeResolved, onThemeChange } from "../lib/theme";
 import { cn } from "../lib/utils";
@@ -185,6 +186,8 @@ function removeMermaidRenderArtifacts(diagramId: string) {
 }
 
 function MermaidDiagram({ source }: { source: string }) {
+  const { t } = useTranslation();
+
   const rawId = useId();
   const diagramId = useMemo(
     () => `clawhub-mermaid-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`,
@@ -233,7 +236,7 @@ function MermaidDiagram({ source }: { source: string }) {
       {state.status === "rendered" ? (
         <div className="mermaid-diagram__svg" dangerouslySetInnerHTML={{ __html: state.svg }} />
       ) : (
-        <span className="mermaid-diagram__loading">Rendering diagram...</span>
+        <span className="mermaid-diagram__loading">{t("Rendering diagram...")}</span>
       )}
     </div>
   );

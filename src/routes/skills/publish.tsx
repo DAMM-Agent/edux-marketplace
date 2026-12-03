@@ -48,6 +48,8 @@ import { Label } from "../../components/ui/label";
 import { Textarea } from "../../components/ui/textarea";
 import { UploadDropzoneDecor } from "../../components/UploadDropzoneDecor";
 import { VersionInput } from "../../components/VersionInput";
+import { useTranslation } from "../../i18n";
+import { translateAccountMessage } from "../../i18n/accountMessages";
 import { captureAnalyticsOperation, emitAnalytics } from "../../lib/analyticsEvents";
 import { setPostPublishFlash } from "../../lib/postPublishFlash";
 import { parseSkillPublishSearch } from "../../lib/publishRouteOptions";
@@ -86,6 +88,8 @@ export const Route = createFileRoute("/skills/publish")({
 });
 
 export function Upload() {
+  const { t } = useTranslation();
+
   const { isAuthenticated, isLoading: isAuthLoading, me } = useAuthStatus();
   const { updateSlug, ownerHandle: searchOwnerHandle } = useSearch({ from: "/skills/publish" });
   const showChangelogField = Boolean(updateSlug);
@@ -591,8 +595,8 @@ export function Upload() {
       <main className="py-10">
         <Container size="narrow">
           <EmptyState
-            title="Sign in to publish a skill"
-            description="You need to be signed in to publish skills on ClawHub."
+            title={t("Sign in to publish a skill")}
+            description={t("You need to be signed in to publish skills on ClawHub.")}
           >
             <SignInButton />
           </EmptyState>
@@ -669,7 +673,7 @@ export function Upload() {
       });
       const message = validation.issues[0] ?? "Fix validation issues to continue.";
       setError(message);
-      toast.error(message);
+      toast.error(translateAccountMessage(message, t));
       return;
     }
     setError(null);
@@ -736,7 +740,7 @@ export function Upload() {
             action_result: "accepted",
             ui_location: "publish",
           });
-          toast.success("Publish received. Security checks are running.");
+          toast.success(t("Publish received. Security checks are running."));
           void navigate({ to: "/dashboard" });
           return;
         }
@@ -749,7 +753,9 @@ export function Upload() {
         const ownerParam = ownerHandle || me?.handle || (me?._id ? String(me._id) : "unknown");
         const didSetPostPublishFlash = setPostPublishFlash(ownerParam, trimmedSlug);
         if (!didSetPostPublishFlash) {
-          toast.success(`Published ${trimmedSlug}@${trimmedVersion}`);
+          toast.success(
+            t("Published {{value1}}@{{value2}}", { value1: trimmedSlug, value2: trimmedVersion }),
+          );
         }
         void navigate({
           to: "/$owner/skills/$slug",
@@ -767,7 +773,7 @@ export function Upload() {
       setStatus(null);
       const message = formatPublishError(publishError);
       setError(message);
-      toast.error(message);
+      toast.error(translateAccountMessage(message, t));
     } finally {
       setIsSubmitting(false);
     }
@@ -786,12 +792,12 @@ export function Upload() {
             className={isNewSkillPublishEmpty ? "publish-empty-heading" : "publish-skill-heading"}
           >
             <h1 className="font-display text-2xl font-bold text-[color:var(--ink)]">
-              {isNewSkillPublishEmpty ? "Publish Skill" : "Publish a skill"}
+              {isNewSkillPublishEmpty ? t("Publish Skill") : t("Publish a skill")}
             </h1>
             <p className="text-sm text-[color:var(--ink-soft)]">
               {isNewSkillPublishEmpty
-                ? "Publish your skill to ClawHub so others can discover and install it."
-                : "Review the detected skill details before publishing."}
+                ? t("Publish your skill to ClawHub so others can discover and install it.")
+                : t("Review the detected skill details before publishing.")}
             </p>
           </div>
           <div
@@ -805,13 +811,13 @@ export function Upload() {
               <Button asChild variant="outline" size="sm" className="w-fit">
                 <Link to="/import" search={{ ownerHandle: undefined }}>
                   <GitHubLogo className="h-3.5 w-3.5" />
-                  Import from GitHub
+                  {t("Import from GitHub")}
                 </Link>
               </Button>
             ) : null}
             <Button asChild variant="outline" size="sm" className="w-fit">
               <a href={SKILL_PUBLISHING_GUIDE_URL} target="_blank" rel="noreferrer">
-                {isNewSkillPublishEmpty ? "Skill docs" : "Skill publishing guide"}
+                {isNewSkillPublishEmpty ? t("Skill docs") : t("Skill publishing guide")}
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </Button>
@@ -871,10 +877,11 @@ export function Upload() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <strong className="text-sm text-[color:var(--ink)]">
-                        Skill folder selected
+                        {t("Skill folder selected")}
                       </strong>
                       <span className="text-xs text-[color:var(--ink-soft)]">
-                        {files.length} files · {sizeLabel}
+                        {files.length} {t("files · ")}
+                        {sizeLabel}
                       </span>
                     </div>
                   </div>
@@ -886,14 +893,14 @@ export function Upload() {
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    Replace folder
+                    {t("Replace folder")}
                   </Button>
                   <button
                     type="button"
                     className="cursor-pointer text-xs font-medium text-[color:var(--ink-soft)] transition-colors hover:text-[color:var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--bg)]"
                     onClick={clearSelectedFiles}
                   >
-                    Clear files
+                    {t("Clear files")}
                   </button>
                 </div>
               </div>
@@ -905,7 +912,7 @@ export function Upload() {
                         {REQUIRED_FILE_LABEL}
                       </span>
                       <Badge variant="destructive" size="sm">
-                        Missing
+                        {t("Missing")}
                       </Badge>
                     </div>
                   ) : null}
@@ -922,11 +929,11 @@ export function Upload() {
                         {isConfirmingRemoval ? (
                           <div className="flex shrink-0 items-center gap-1">
                             <span className="text-xs font-medium text-status-error-fg">
-                              Remove?
+                              {t("Remove?")}
                             </span>
                             <Button
-                              aria-label={`Cancel removing ${path}`}
-                              title={`Cancel removing ${path}`}
+                              aria-label={t("Cancel removing {{value1}}", { value1: path })}
+                              title={t("Cancel removing {{value1}}", { value1: path })}
                               variant="ghost"
                               size="icon-xs"
                               type="button"
@@ -936,8 +943,8 @@ export function Upload() {
                               <X className="h-3.5 w-3.5" aria-hidden="true" />
                             </Button>
                             <Button
-                              aria-label={`Confirm removing ${path}`}
-                              title={`Confirm removing ${path}`}
+                              aria-label={t("Confirm removing {{value1}}", { value1: path })}
+                              title={t("Confirm removing {{value1}}", { value1: path })}
                               variant="ghost"
                               size="icon-xs"
                               type="button"
@@ -949,8 +956,8 @@ export function Upload() {
                           </div>
                         ) : (
                           <Button
-                            aria-label={`Remove ${path}`}
-                            title={`Remove ${path}`}
+                            aria-label={t("Remove {{value1}}", { value1: path })}
+                            title={t("Remove {{value1}}", { value1: path })}
                             variant="ghost"
                             size="icon-xs"
                             type="button"
@@ -966,9 +973,11 @@ export function Upload() {
                 {hasFilePanelFooter ? (
                   <div className="border-t border-[color:var(--line)] bg-[color:var(--surface-muted)] px-3 py-2 text-xs text-[color:var(--ink-soft)]">
                     <div className="flex flex-col gap-1">
-                      {ignoredLocalMetadataNote ? <p>{ignoredLocalMetadataNote}</p> : null}
+                      {ignoredLocalMetadataNote ? (
+                        <p>{translateAccountMessage(ignoredLocalMetadataNote, t)}</p>
+                      ) : null}
                       {visibleFileIssues.map((issue) => (
-                        <p key={issue}>{issue}</p>
+                        <p key={issue}>{translateAccountMessage(issue, t)}</p>
                       ))}
                     </div>
                   </div>
@@ -1003,10 +1012,10 @@ export function Upload() {
                         className="h-4 w-4 text-[color:var(--ink-soft)]"
                         aria-hidden="true"
                       />
-                      <strong className="text-[color:var(--ink)]">Upload skill first</strong>
+                      <strong className="text-[color:var(--ink)]">{t("Upload skill first")}</strong>
                     </div>
                     <span className="max-w-[520px] text-sm text-[color:var(--ink-soft)]">
-                      Drop a skill folder here.
+                      {t("Drop a skill folder here.")}
                     </span>
                     <Button
                       className="mt-2"
@@ -1015,7 +1024,7 @@ export function Upload() {
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                     >
-                      Choose folder
+                      {t("Choose folder")}
                     </Button>
                   </div>
                 </div>
@@ -1028,7 +1037,7 @@ export function Upload() {
             <CardContent className="publish-skill-section-content gap-5">
               <div className="publish-skill-primary-grid grid gap-x-4 gap-y-4 md:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="displayName">Display name</Label>
+                  <Label htmlFor="displayName">{t("Display name")}</Label>
                   <Input
                     id="displayName"
                     value={displayName}
@@ -1040,7 +1049,7 @@ export function Upload() {
                       markFieldDirty("displayName");
                       setDisplayName(event.target.value);
                     }}
-                    placeholder="My skill"
+                    placeholder={t("My skill")}
                   />
                   <InlineValidationMessage
                     id="display-name-validation-error"
@@ -1049,7 +1058,7 @@ export function Upload() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="slug">Slug</Label>
+                  <Label htmlFor="slug">{t("Slug")}</Label>
                   <div className="relative">
                     <Input
                       id="slug"
@@ -1061,17 +1070,17 @@ export function Upload() {
                         markFieldDirty("slug");
                         setSlug(event.target.value);
                       }}
-                      placeholder="skill-name"
+                      placeholder={t("skill-name")}
                     />
                     {showSlugAvailableIcon ? (
                       <Check
-                        aria-label="Slug available"
+                        aria-label={t("Slug available")}
                         className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-status-success-fg"
                       />
                     ) : null}
                     {showSlugUnavailableIcon ? (
                       <CircleX
-                        aria-label="Slug unavailable"
+                        aria-label={t("Slug unavailable")}
                         className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-status-error-fg"
                       />
                     ) : null}
@@ -1082,10 +1091,10 @@ export function Upload() {
                       href={slugCollisionIssue.url}
                       target="_blank"
                       rel="noreferrer"
-                      aria-label="Open existing skill in a new tab"
+                      aria-label={t("Open existing skill in a new tab")}
                       className="inline-flex w-fit items-center gap-1 text-sm text-[color:var(--ink-soft)] hover:text-[color:var(--accent)] hover:underline"
                     >
-                      View existing skill
+                      {t("View existing skill")}
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   ) : null}
@@ -1132,13 +1141,13 @@ export function Upload() {
               {visibleMetadataIssues.length > 0 ? (
                 <ul className="flex flex-col gap-1 list-disc pl-5 text-sm text-[color:var(--ink-soft)]">
                   {visibleMetadataIssues.map((issue) => (
-                    <li key={issue}>{issue}</li>
+                    <li key={issue}>{translateAccountMessage(issue, t)}</li>
                   ))}
                 </ul>
               ) : null}
 
               <div className="flex flex-col gap-2">
-                <Label htmlFor="ownerHandle">Publishing as</Label>
+                <Label htmlFor="ownerHandle">{t("Publishing as")}</Label>
                 <PublisherOwnerSelect
                   id="ownerHandle"
                   value={ownerHandle}
@@ -1162,10 +1171,13 @@ export function Upload() {
                       onChange={(event) => setConfirmMigrateOwner(event.target.checked)}
                     />
                     <span>
-                      Move ownership of <strong>{trimmedSlug || "this skill"}</strong> from{" "}
-                      <strong>@{existingOwnerHandle}</strong> to <strong>@{ownerHandle}</strong>.
-                      Versions, tags, stats and bookmarks are preserved; the old URL redirects to
-                      the new one.
+                      {t("Move ownership of ")}
+                      <strong>{trimmedSlug || t("this skill")}</strong> {t("from")}{" "}
+                      <strong>@{existingOwnerHandle}</strong> {t("to ")}
+                      <strong>@{ownerHandle}</strong>
+                      {t(
+                        ". Versions, tags, stats and bookmarks are preserved; the old URL redirects to the new one.",
+                      )}
                     </span>
                   </label>
                 ) : null}
@@ -1178,7 +1190,7 @@ export function Upload() {
             <CardContent className="publish-skill-section-content gap-4">
               <div className="grid gap-x-4 gap-y-4 md:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="version">Version</Label>
+                  <Label htmlFor="version">{t("Version")}</Label>
                   <VersionInput
                     id="version"
                     value={version}
@@ -1194,7 +1206,7 @@ export function Upload() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="tags">Release tags</Label>
+                  <Label htmlFor="tags">{t("Release tags")}</Label>
                   <Input
                     id="tags"
                     value={tags}
@@ -1202,7 +1214,7 @@ export function Upload() {
                       markFieldDirty("tags");
                       setTags(event.target.value);
                     }}
-                    placeholder="latest, stable"
+                    placeholder={t("latest, stable")}
                   />
                 </div>
               </div>
@@ -1213,11 +1225,11 @@ export function Upload() {
             <CardContent className="publish-skill-section-content gap-4">
               <div>
                 <CardTitle>
-                  License
+                  {t("License")}
                   <span className="text-status-error-fg" aria-hidden="true">
                     *
                   </span>
-                  <span className="sr-only"> (required)</span>
+                  <span className="sr-only"> {t("(required)")}</span>
                 </CardTitle>
                 <p className="text-sm text-[color:var(--ink-soft)]">
                   {PLATFORM_SKILL_LICENSE} · {PLATFORM_SKILL_LICENSE_NAME}
@@ -1225,11 +1237,13 @@ export function Upload() {
               </div>
               <div className="flex flex-col gap-1 text-sm text-[color:var(--ink-soft)]">
                 <p>
-                  All skills published on ClawHub are licensed under {PLATFORM_SKILL_LICENSE}.{" "}
-                  {PLATFORM_SKILL_LICENSE_SUMMARY}
+                  {t("All skills published on ClawHub are licensed under ")}
+                  {PLATFORM_SKILL_LICENSE}. {PLATFORM_SKILL_LICENSE_SUMMARY}
                 </p>
                 <p>
-                  ClawHub does not support paid skills, per-skill pricing, or paywalled releases.
+                  {t(
+                    "ClawHub does not support paid skills, per-skill pricing, or paywalled releases.",
+                  )}
                 </p>
               </div>
               <div className="flex flex-col gap-2">
@@ -1245,8 +1259,8 @@ export function Upload() {
                     }}
                   />
                   <span>
-                    I have the rights to publish this skill under {PLATFORM_SKILL_LICENSE}.
-                    <span className="sr-only"> (required)</span>
+                    {t("I have the rights to publish this skill under ")}
+                    {PLATFORM_SKILL_LICENSE}.<span className="sr-only"> {t("(required)")}</span>
                   </span>
                 </label>
               </div>
@@ -1257,13 +1271,13 @@ export function Upload() {
             <Card className="publish-skill-section publish-skill-changelog">
               <CardContent className="publish-skill-section-content">
                 <div>
-                  <CardTitle>Changelog</CardTitle>
+                  <CardTitle>{t("Changelog")}</CardTitle>
                   <p className="text-sm text-[color:var(--ink-soft)]">
-                    Summarize what changed in this version.
+                    {t("Summarize what changed in this version.")}
                   </p>
                 </div>
                 <Label htmlFor="changelog" className="sr-only">
-                  Changelog
+                  {t("Changelog")}
                 </Label>
                 <Textarea
                   id="changelog"
@@ -1274,19 +1288,21 @@ export function Upload() {
                     setChangelogSource("user");
                     setChangelogStatus("idle");
                   }}
-                  placeholder="Describe what changed in this skill..."
+                  placeholder={t("Describe what changed in this skill...")}
                 />
                 {changelogStatus === "loading" ? (
-                  <div className="text-sm text-[color:var(--ink-soft)]">Generating changelog…</div>
+                  <div className="text-sm text-[color:var(--ink-soft)]">
+                    {t("Generating changelog…")}
+                  </div>
                 ) : null}
                 {changelogStatus === "error" ? (
                   <div className="text-sm text-[color:var(--ink-soft)]">
-                    Could not auto-generate changelog.
+                    {t("Could not auto-generate changelog.")}
                   </div>
                 ) : null}
                 {changelogSource === "auto" && changelog ? (
                   <div className="text-sm text-[color:var(--ink-soft)]">
-                    Auto-generated changelog (edit as needed).
+                    {t("Auto-generated changelog (edit as needed).")}
                   </div>
                 ) : null}
               </CardContent>
@@ -1298,13 +1314,17 @@ export function Upload() {
             <div className="flex flex-col gap-2">
               {error ? (
                 <div className="text-sm font-medium text-status-error-fg" role="alert">
-                  {error}
+                  {translateAccountMessage(error, t)}
                 </div>
               ) : null}
-              {status ? <div className="text-sm text-[color:var(--ink-soft)]">{status}</div> : null}
+              {status ? (
+                <div className="text-sm text-[color:var(--ink-soft)]">
+                  {translateAccountMessage(status, t)}
+                </div>
+              ) : null}
               {publishBlockerSummary ? (
                 <div className="text-sm font-medium text-status-error-fg">
-                  {publishBlockerSummary}
+                  {translateAccountMessage(publishBlockerSummary, t)}
                 </div>
               ) : null}
             </div>
@@ -1318,7 +1338,7 @@ export function Upload() {
               {!validation.ready && !isSubmitting ? (
                 <Lock className="h-4 w-4" aria-hidden="true" />
               ) : null}
-              Publish skill
+              {t("Publish skill")}
             </Button>
           </div>
         </form>
@@ -1328,10 +1348,11 @@ export function Upload() {
 }
 
 function InlineValidationMessage(props: { id: string; message?: string }) {
+  const { t } = useTranslation();
   if (!props.message) return null;
   return (
     <p id={props.id} className="text-sm font-medium text-status-error-fg">
-      {props.message}
+      {translateAccountMessage(props.message, t)}
     </p>
   );
 }

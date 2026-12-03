@@ -4,6 +4,7 @@ import {
   INTERNAL_UNCATEGORIZED_CATEGORY,
 } from "clawhub-schema/catalogMetadata";
 import { ChevronDown, Lightbulb, Sparkles } from "lucide-react";
+import { useTranslation } from "../i18n";
 import { PLUGIN_CATEGORIES, SKILL_CATEGORIES } from "../lib/categories";
 import { getCategoryIconComponent } from "../lib/categoryIcons";
 import { CatalogTopicInput, getCatalogTopicLabels } from "./CatalogTopicInput";
@@ -41,6 +42,8 @@ export function CatalogMetadataFields({
   onCategoriesChange = () => undefined,
   onTopicsChange,
 }: CatalogMetadataFieldsProps) {
+  const { t } = useTranslation();
+
   const isPublishPresentation = presentation === "publish";
   const categories = kind === "skill" ? SKILL_CATEGORIES : PLUGIN_CATEGORIES;
   const prefix = kind === "skill" ? "skill" : "plugin";
@@ -83,7 +86,9 @@ export function CatalogMetadataFields({
           variant="ghost"
           size="xs"
           disabled={disabled}
-          aria-label={isPublishPresentation ? "Suggestions for categories" : "Generate categories"}
+          aria-label={
+            isPublishPresentation ? t("Suggestions for categories") : t("Generate categories")
+          }
           onClick={() =>
             onCategoriesChange(
               generatedCategories.length ? generatedCategories : [INTERNAL_UNCATEGORIZED_CATEGORY],
@@ -95,7 +100,7 @@ export function CatalogMetadataFields({
           ) : (
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-          {isPublishPresentation ? "Suggestions" : "Generate"}
+          {isPublishPresentation ? t("Suggestions") : t("Generate")}
         </Button>
       ) : null}
       <span className="text-xs font-medium text-[color:var(--ink-soft)]">
@@ -112,7 +117,7 @@ export function CatalogMetadataFields({
       {showCategories ? (
         <div className="catalog-metadata-field flex min-w-0 flex-col gap-2">
           <div className="catalog-metadata-field-header">
-            <Label htmlFor={`${fieldIdPrefix}Categories`}>Categories</Label>
+            <Label htmlFor={`${fieldIdPrefix}Categories`}>{t("Categories")}</Label>
             {categoryToolbar}
           </div>
           {/* modal={false}: a modal dropdown disables pointer events on the rest
@@ -126,13 +131,15 @@ export function CatalogMetadataFields({
                 id={`${fieldIdPrefix}Categories`}
                 type="button"
                 disabled={disabled}
-                aria-label="Categories"
+                aria-label={t("Categories")}
                 className="flex min-h-[44px] w-full min-w-0 cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-input-border bg-input-bg px-3.5 py-space-3 text-sm text-[color:var(--ink)] transition-all duration-[180ms] ease-out focus:outline-none focus:border-input-focus-border focus:shadow-[0_0_0_3px_var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <span
                   className={selectedLabels.length ? "truncate" : "truncate text-input-placeholder"}
                 >
-                  {selectedLabels.length ? selectedLabels.join(", ") : "Choose categories"}
+                  {selectedLabels.length
+                    ? selectedLabels.map((label) => t(label)).join(", ")
+                    : t("Choose categories")}
                 </span>
                 <ChevronDown className="h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
               </button>
@@ -160,7 +167,7 @@ export function CatalogMetadataFields({
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       {Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
-                      <span className="truncate">{category.label}</span>
+                      <span className="truncate">{t(category.label)}</span>
                     </span>
                   </DropdownMenuCheckboxItem>
                 );
@@ -172,7 +179,7 @@ export function CatalogMetadataFields({
       <div className="catalog-metadata-field flex min-w-0 flex-col gap-2">
         <div className="catalog-metadata-field-header">
           <Label htmlFor={`${fieldIdPrefix}Topics`}>
-            {isPublishPresentation ? "Search keywords" : "Topics"}
+            {isPublishPresentation ? t("Search keywords") : t("Topics")}
             {isPublishPresentation ? (
               <span
                 id={topicCountId}
@@ -183,7 +190,8 @@ export function CatalogMetadataFields({
                   {getCatalogTopicLabels(topics).length}/{CATALOG_TOPIC_LIMIT}
                 </span>
                 <span className="sr-only">
-                  {getCatalogTopicLabels(topics).length} of {CATALOG_TOPIC_LIMIT} keywords used
+                  {getCatalogTopicLabels(topics).length} {" " + t("of") + " "}
+                  {CATALOG_TOPIC_LIMIT} {" " + t("keywords used")}
                 </span>
               </span>
             ) : null}

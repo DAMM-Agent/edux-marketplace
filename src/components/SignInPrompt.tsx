@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { LockKeyhole } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
+import { useTranslation } from "../i18n";
 import { isBannedAccountAuthError, routeToBannedAccountPage } from "../lib/authErrorMessage";
 import { useAuthError } from "../lib/useAuthError";
 import { AuthErrorMessage } from "./AuthErrorMessage";
@@ -30,6 +31,8 @@ export function SignInPrompt({
   onDismissError,
   className,
 }: SignInPromptProps) {
+  const { t } = useTranslation();
+
   const { error: globalAuthError, clear: clearGlobalAuthError } = useAuthError();
   const rawVisibleError = error ?? globalAuthError;
   const isBannedAuthError = isBannedAccountAuthError(rawVisibleError);
@@ -51,7 +54,7 @@ export function SignInPrompt({
       className="min-h-10 w-full shrink-0 border-[color-mix(in_srgb,var(--accent)_82%,var(--border-ui))] bg-transparent px-4 text-sm text-[color:var(--ink)] hover:not-disabled:border-[color:var(--accent)] hover:not-disabled:bg-[color-mix(in_srgb,var(--accent)_7%,transparent)] sm:w-auto"
     >
       <GitHubLogo className="h-4 w-4" />
-      Sign in with GitHub
+      {t("Sign in with GitHub")}
     </SignInButton>
   );
 
@@ -79,11 +82,11 @@ export function SignInPrompt({
               <Icon size={21} />
             </span>
             <h1 className="font-display text-xl font-black leading-tight text-[color:var(--ink)] sm:text-3xl">
-              {title}
+              {t(title)}
             </h1>
             {description ? (
               <p className="mt-1 max-w-2xl text-sm leading-6 text-[color:var(--ink-soft)] sm:text-base sm:leading-7">
-                {description}
+                {t(description)}
               </p>
             ) : null}
             {visibleError ? (
@@ -96,7 +99,7 @@ export function SignInPrompt({
                   <button
                     type="button"
                     onClick={dismissVisibleError}
-                    aria-label="Dismiss"
+                    aria-label={t("Dismiss")}
                     className="cursor-pointer border-none bg-transparent px-0.5 text-inherit"
                   >
                     &times;

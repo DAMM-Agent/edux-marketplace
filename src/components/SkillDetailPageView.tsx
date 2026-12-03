@@ -5,6 +5,7 @@ import { Bookmark, BookOpenText, Flag, Settings, ShieldCheck, Upload } from "luc
 import { useState, type ReactNode } from "react";
 import type { Doc, Id } from "../../convex/_generated/dataModel";
 import type { SkillPublicationProgress } from "../../convex/lib/skillPublicationProgress";
+import { useTranslation } from "../i18n";
 import { getSkillBadges, hasOfficialBadge, isSkillOfficial } from "../lib/badges";
 import { BrowseCategoryIcon } from "../lib/browseCategoryIcons";
 import {
@@ -227,6 +228,8 @@ export function SkillDetailPageView({
   pageOverlays,
   children,
 }: SkillDetailPageViewProps) {
+  const { t, locale } = useTranslation();
+
   const installOwnerId = owner?._id ?? skill.ownerPublisherId ?? skill.ownerUserId ?? null;
   const hasOwnerActions = Boolean(newVersionHref) || Boolean(settingsHref);
   const showReportAction = showReportActionOverride ?? (!canManage || isStaff);
@@ -282,22 +285,22 @@ export function SkillDetailPageView({
   const renderStarAction = () => (
     <SignedInActionTooltip
       isAuthenticated={isAuthenticated}
-      message="You must be signed in to bookmark a skill"
+      message={t("You must be signed in to bookmark a skill")}
     >
       <button
         type="button"
         className="skill-sidebar-action-link skill-sidebar-star-action"
         onClick={isAuthenticated ? onToggleStar : onRequireSignIn}
         aria-pressed={Boolean(isAuthenticated && isStarred)}
-        aria-label={isStarred ? "Unbookmark skill" : "Bookmark skill"}
+        aria-label={isStarred ? t("Unbookmark skill") : t("Bookmark skill")}
       >
         <Bookmark
           size={14}
           aria-hidden="true"
           fill={isAuthenticated && isStarred ? "currentColor" : "none"}
         />
-        {isAuthenticated && isStarred ? "Unbookmark" : "Bookmark"}
-        <span className="skill-action-count">{formatCompactStat(skill.stats.stars)}</span>
+        {isAuthenticated && isStarred ? t("Unbookmark") : t("Bookmark")}
+        <span className="skill-action-count">{formatCompactStat(skill.stats.stars, locale)}</span>
       </button>
     </SignedInActionTooltip>
   );
@@ -312,17 +315,17 @@ export function SkillDetailPageView({
           <div className="skill-management-toolbar-inner">
             {newVersionHref ? (
               <Button asChild variant="ghost" size="xs" className="skill-management-toolbar-action">
-                <a href={newVersionHref} aria-label="New version">
+                <a href={newVersionHref} aria-label={t("New version")}>
                   <Upload size={13} aria-hidden="true" />
-                  New version
+                  {t("New version")}
                 </a>
               </Button>
             ) : null}
             {settingsHref ? (
               <Button asChild variant="ghost" size="xs" className="skill-management-toolbar-action">
-                <a href={settingsHref} aria-label="Settings">
+                <a href={settingsHref} aria-label={t("Settings")}>
                   <Settings size={13} aria-hidden="true" />
-                  Settings
+                  {t("Settings")}
                 </a>
               </Button>
             ) : null}
@@ -330,7 +333,7 @@ export function SkillDetailPageView({
               <Button asChild variant="ghost" size="xs" className="skill-management-toolbar-action">
                 <Link to="/management" search={{ skill: skill.slug, plugin: undefined }}>
                   <ShieldCheck size={13} aria-hidden="true" />
-                  Manage
+                  {t("Manage")}
                 </Link>
               </Button>
             ) : null}
@@ -367,27 +370,27 @@ export function SkillDetailPageView({
       {hasPluginBundle ? (
         <div className="skill-panel bundle-card">
           <div className="bundle-header">
-            <div className="bundle-title">Plugin bundle (nix)</div>
-            <div className="bundle-subtitle">Skill pack · CLI binary · Config</div>
+            <div className="bundle-title">{t("Plugin bundle (nix)")}</div>
+            <div className="bundle-subtitle">{t("Skill pack · CLI binary · Config")}</div>
           </div>
           <div className="bundle-includes">
             <span>SKILL.md</span>
             <span>CLI</span>
-            <span>Config</span>
+            <span>{t("Config")}</span>
           </div>
           {configRequirements ? (
             <div className="bundle-section">
-              <div className="bundle-section-title">Config requirements</div>
+              <div className="bundle-section-title">{t("Config requirements")}</div>
               <div className="bundle-meta">
                 {configRequirements.requiredEnv?.length ? (
                   <div className="stat">
-                    <strong>Required env</strong>
+                    <strong>{t("Required env")}</strong>
                     <span>{configRequirements.requiredEnv.join(", ")}</span>
                   </div>
                 ) : null}
                 {configRequirements.stateDirs?.length ? (
                   <div className="stat">
-                    <strong>State dirs</strong>
+                    <strong>{t("State dirs")}</strong>
                     <span>{configRequirements.stateDirs.join(", ")}</span>
                   </div>
                 ) : null}
@@ -406,7 +409,7 @@ export function SkillDetailPageView({
       {taxonomyPrefix || headerCategories.length > 0 || headerTopics.length > 0 ? (
         <div
           className="skill-hero-taxonomy-row"
-          aria-label={renderSidebarContent ? "Skill metadata" : "Skill taxonomy"}
+          aria-label={renderSidebarContent ? t("Skill metadata") : t("Skill taxonomy")}
         >
           {taxonomyPrefix ? (
             <div className="skill-hero-taxonomy-prefix">{taxonomyPrefix}</div>
@@ -415,13 +418,13 @@ export function SkillDetailPageView({
             <span className="skill-hero-taxonomy-separator" aria-hidden="true" />
           ) : null}
           {headerCategories.length > 0 ? (
-            <div className="skill-category-meta-list" aria-label="Categories">
+            <div className="skill-category-meta-list" aria-label={t("Categories")}>
               {headerCategories.map((categoryItem) => (
                 <a
                   key={categoryItem.slug}
                   className="skill-category-meta-link"
                   href={buildSkillCategoryBrowseHref(categoryItem)}
-                  aria-label={`View ${categoryItem.label} skills`}
+                  aria-label={`View ${t(categoryItem.label)} skills`}
                 >
                   <BrowseCategoryIcon
                     slug={categoryItem.slug}
@@ -429,7 +432,7 @@ export function SkillDetailPageView({
                     size={14}
                     className="skill-category-icon"
                   />
-                  <span>{categoryItem.label}</span>
+                  <span>{t(categoryItem.label)}</span>
                 </a>
               ))}
             </div>
@@ -438,7 +441,7 @@ export function SkillDetailPageView({
             <span className="skill-hero-taxonomy-separator" aria-hidden="true" />
           ) : null}
           {headerTopics.length > 0 ? (
-            <div className="skill-hero-topic-list" aria-label="Topics">
+            <div className="skill-hero-topic-list" aria-label={t("Topics")}>
               {headerTopics.map((topic) => (
                 <a
                   key={topic}
@@ -456,7 +459,7 @@ export function SkillDetailPageView({
 
       {fullDescription && fullDescription !== headerDescription && (
         <details className="skill-catalog-more">
-          <summary>Full description</summary>
+          <summary>{t("Full description")}</summary>
           <p data-analytics-public-detail="">
             <InlineMarkdownSummary>{fullDescription}</InlineMarkdownSummary>
           </p>
@@ -474,35 +477,37 @@ export function SkillDetailPageView({
       ) : isPendingPublication ? (
         <div className="pending-banner">
           <div className="pending-banner-content">
-            <strong>Pending publication</strong>
+            <strong>{t("Pending publication")}</strong>
             <p>
-              This skill is visible to its publisher and ClawHub staff, but not yet public or
-              installable. ClawHub is completing security and publication checks.
+              {t(
+                "This skill is visible to its publisher and ClawHub staff, but not yet public or installable. ClawHub is completing security and publication checks.",
+              )}
             </p>
           </div>
         </div>
       ) : modInfo?.isPendingScan ? (
         <div className="pending-banner">
           <div className="pending-banner-content">
-            <strong>Security scan in progress</strong>
+            <strong>{t("Security scan in progress")}</strong>
             <p>
-              Your skill is undergoing security checks. It will be visible to others once the checks
-              complete.
+              {t(
+                "Your skill is undergoing security checks. It will be visible to others once the checks complete.",
+              )}
             </p>
           </div>
         </div>
       ) : modInfo?.isRemoved ? (
         <div className="pending-banner pending-banner-blocked">
           <div className="pending-banner-content">
-            <strong>Skill removed by moderator</strong>
-            <p>This skill has been removed and is not visible to others.</p>
+            <strong>{t("Skill removed by moderator")}</strong>
+            <p>{t("This skill has been removed and is not visible to others.")}</p>
           </div>
         </div>
       ) : modInfo?.isHiddenByMod ? (
         <div className="pending-banner pending-banner-blocked">
           <div className="pending-banner-content">
-            <strong>Skill hidden</strong>
-            <p>This skill is currently hidden and not visible to others.</p>
+            <strong>{t("Skill hidden")}</strong>
+            <p>{t("This skill is currently hidden and not visible to others.")}</p>
           </div>
         </div>
       ) : null}
@@ -525,12 +530,17 @@ export function SkillDetailPageView({
                 <div
                   className="skill-catalog-secondary-actions"
                   role="group"
-                  aria-label="Skill actions"
+                  aria-label={t("Skill actions")}
                 >
-                  {repository && <span>Repository: {repository}</span>}
+                  {repository && (
+                    <span>
+                      {t("Repository:") + " "}
+                      {repository}
+                    </span>
+                  )}
                   {!scanStatus && securityAuditHref && (
                     <a className="skill-sidebar-action-link" href={securityAuditHref}>
-                      Full security report
+                      {t("Full security report")}
                     </a>
                   )}
                   {versionHistory}
@@ -538,7 +548,7 @@ export function SkillDetailPageView({
                   {showReportAction && (
                     <SignedInActionTooltip
                       isAuthenticated={isAuthenticated}
-                      message="You must be signed in to report a skill"
+                      message={t("You must be signed in to report a skill")}
                     >
                       <button
                         type="button"
@@ -546,7 +556,7 @@ export function SkillDetailPageView({
                         onClick={isAuthenticated ? onOpenReport : onRequireSignIn}
                       >
                         <Flag size={14} aria-hidden="true" />
-                        Report
+                        {t("Report")}
                       </button>
                     </SignedInActionTooltip>
                   )}
@@ -557,8 +567,8 @@ export function SkillDetailPageView({
         }
         breadcrumb={
           breadcrumbSkillHref ? (
-            <nav className="catalog-detail__breadcrumb" aria-label="Skill breadcrumbs">
-              <a href="/skills">Skills</a>
+            <nav className="catalog-detail__breadcrumb" aria-label={t("Skill breadcrumbs")}>
+              <a href="/skills">{t("Skills")}</a>
               <span aria-hidden="true">/</span>
               {breadcrumbOwnerLabel}
               <span aria-hidden="true">/</span>
@@ -567,7 +577,7 @@ export function SkillDetailPageView({
               </a>
             </nav>
           ) : (
-            <CatalogDetailBreadcrumb href="/skills" label="Skills" current={displayName} />
+            <CatalogDetailBreadcrumb href="/skills" label={t("Skills")} current={displayName} />
           )
         }
         icon={
@@ -603,7 +613,7 @@ export function SkillDetailPageView({
                   {badge}
                 </Badge>
               ))}
-            {nixPlugin ? <Badge variant="accent">Plugin bundle (nix)</Badge> : null}
+            {nixPlugin ? <Badge variant="accent">{t("Plugin bundle (nix)")}</Badge> : null}
             {titleAccessory}
           </>
         }
@@ -636,7 +646,7 @@ export function SkillDetailPageView({
         {overview}
         {postInstallContent}
         {showHeroMeta ? (
-          <div className="skill-hero-meta-row" aria-label="Skill lineage">
+          <div className="skill-hero-meta-row" aria-label={t("Skill lineage")}>
             {forkOf && forkOfHref ? (
               <span className="skill-hero-meta-item">
                 <span className="skill-hero-meta-label">{forkOfLabel}</span>
@@ -651,7 +661,7 @@ export function SkillDetailPageView({
             ) : null}
             {canonicalHref ? (
               <span className="skill-hero-meta-item">
-                <span className="skill-hero-meta-label">canonical</span>
+                <span className="skill-hero-meta-label">{t("canonical")}</span>
                 <a className="skill-hero-meta-link" href={canonicalHref}>
                   {canonicalOwnerHandle ? `@${canonicalOwnerHandle}/` : ""}
                   {canonical?.skill?.slug}
@@ -662,7 +672,9 @@ export function SkillDetailPageView({
         ) : null}
 
         {nixPlugin && (
-          <p>Bundles the skill pack, CLI binary, and config requirements in one Nix install.</p>
+          <p>
+            {t("Bundles the skill pack, CLI binary, and config requirements in one Nix install.")}
+          </p>
         )}
         {metadata}
         {children}

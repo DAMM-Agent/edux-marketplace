@@ -10,7 +10,7 @@ describe("og helpers", () => {
       summary: "Forecasts for your area.",
       version: "1.2.3",
     });
-    expect(meta.title).toBe("Weather — ClawHub");
+    expect(meta.title).toBe("Weather — EduxHub");
     expect(meta.description).toBe("Forecasts for your area.");
     expect(meta.url).toContain("/steipete/skills/weather");
     expect(meta.owner).toBe("steipete");
@@ -31,7 +31,7 @@ describe("og helpers", () => {
       summary: "OpenClaw Codex harness.",
       latestVersion: "1.0.0",
     });
-    expect(meta.title).toBe("Codex — ClawHub Plugins");
+    expect(meta.title).toBe("Codex — EduxHub Plugins");
     expect(meta.description).toBe("OpenClaw Codex harness.");
     expect(meta.url).toBe("https://clawhub.ai/openclaw/plugins/codex");
     expect(meta.image).toContain("/og/plugin?");
@@ -53,7 +53,7 @@ describe("og helpers", () => {
       ],
       downloads: 1200,
     });
-    expect(meta.title).toBe("byungkyu — ClawHub");
+    expect(meta.title).toBe("byungkyu — EduxHub");
     expect(meta.description).toBe("maton.ai");
     expect(meta.url).toBe("https://clawhub.ai/byungkyu");
     expect(meta.image).toContain("/og/profile?");
@@ -86,7 +86,7 @@ describe("og helpers", () => {
 
   it("uses defaults when owner and summary are missing", () => {
     const meta = buildSkillMeta({ slug: "parser" });
-    expect(meta.title).toBe("parser — ClawHub");
+    expect(meta.title).toBe("parser — EduxHub");
     expect(meta.description).toBe("Discover skills and plugins from top creators");
     expect(meta.url).toContain("/unknown/skills/parser");
     expect(meta.owner).toBeNull();

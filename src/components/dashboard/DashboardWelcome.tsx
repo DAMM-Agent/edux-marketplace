@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Compass, Package, Plug, Plus } from "lucide-react";
 import type { ReactNode } from "react";
+import { useTranslation } from "../../i18n";
 import { addSearchParams } from "../../lib/addRoutes";
 import { CLAWHUB_DOCS_URL } from "../../lib/publicRegistry";
 import { Button } from "../ui/button";
@@ -20,6 +21,8 @@ type DashboardWelcomeProps = {
 };
 
 export function DashboardWelcome({ ownerHandle, publisherSelector }: DashboardWelcomeProps) {
+  const { t } = useTranslation();
+
   return (
     <main className="section dashboard-route dashboard-route--welcome">
       {publisherSelector ? (
@@ -39,9 +42,9 @@ export function DashboardWelcome({ ownerHandle, publisherSelector }: DashboardWe
               <img src="/logo-transparent.png" alt="" draggable={false} />
             </span>
           </span>
-          <h1 className="dashboard-welcome-title">Welcome to ClawHub</h1>
+          <h1 className="dashboard-welcome-title">{t("Welcome to ClawHub")}</h1>
           <p className="dashboard-welcome-body">
-            Publish your first skill or plugin for others to discover and use.
+            {t("Publish your first skill or plugin for others to discover and use.")}
           </p>
         </div>
 
@@ -49,7 +52,7 @@ export function DashboardWelcome({ ownerHandle, publisherSelector }: DashboardWe
           <Button asChild size="lg" variant="primary">
             <Link to="/add" search={addSearchParams({ ownerHandle })}>
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Add skill or plugin
+              {t("Add skill or plugin")}
             </Link>
           </Button>
         </div>
@@ -57,16 +60,16 @@ export function DashboardWelcome({ ownerHandle, publisherSelector }: DashboardWe
         <div className="dashboard-welcome-explore">
           <span className="dashboard-welcome-explore-label">
             <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            Or explore ClawHub
+            {t("Or explore ClawHub")}
           </span>
-          <nav className="dashboard-welcome-explore-links" aria-label="Explore ClawHub">
+          <nav className="dashboard-welcome-explore-links" aria-label={t("Explore ClawHub")}>
             <Link to="/skills" search={emptySkillsSearch}>
-              Skills
+              {t("Skills")}
             </Link>
-            <Link to="/plugins">Plugins</Link>
-            <Link to="/official">Official</Link>
+            <Link to="/plugins">{t("Plugins")}</Link>
+            <Link to="/official">{t("Official")}</Link>
             <a href={CLAWHUB_DOCS_URL} target="_blank" rel="noreferrer">
-              Docs
+              {t("Docs")}
               <ArrowUpRight size={12} aria-hidden="true" />
             </a>
           </nav>

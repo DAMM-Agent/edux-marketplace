@@ -2,6 +2,7 @@ import {
   collectPluginApiRetirements,
   type PluginApiRetirement,
 } from "../../convex/lib/pluginApiRetirements";
+import { useTranslation } from "../i18n";
 import { Alert, AlertDescription } from "./ui/alert";
 
 export function PluginApiRetirementNotice({
@@ -11,6 +12,8 @@ export function PluginApiRetirementNotice({
   retirements: PluginApiRetirement[];
   id?: string;
 }) {
+  const { t, locale } = useTranslation();
+
   const groups = new Map<string, PluginApiRetirement[]>();
   for (const retirement of collectPluginApiRetirements(
     retirements.map((entry) => ({ ...entry, deprecated: true })),
@@ -31,7 +34,7 @@ export function PluginApiRetirementNotice({
       className="plugin-api-retirement-notice"
     >
       {Array.from(groups, ([removeAfter, entries]) => {
-        const date = new Date(`${removeAfter}T00:00:00Z`).toLocaleDateString("en-US", {
+        const date = new Date(`${removeAfter}T00:00:00Z`).toLocaleDateString(locale, {
           month: "short",
           day: "numeric",
           year: "numeric",
@@ -50,7 +53,7 @@ export function PluginApiRetirementNotice({
                 : `Uses OpenClaw APIs with a retirement date of ${date}. The author can update to ${replacements}.`}
             </AlertDescription>
             <details>
-              <summary>API details</summary>
+              <summary>{t("API details")}</summary>
               <dl>
                 {entries.map((entry) => (
                   <div key={`${entry.deprecatedApi}:${entry.replacement}`}>

@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import { MarketplaceIcon } from "./MarketplaceIcon";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 
@@ -28,6 +29,8 @@ export function PublisherOwnerSelect({
   disabled,
   onValueChange,
 }: PublisherOwnerSelectProps) {
+  const { t } = useTranslation();
+
   const availableMemberships = memberships ?? [];
   const selected = availableMemberships.find((entry) => entry.publisher.handle === value) ?? null;
 
@@ -36,24 +39,24 @@ export function PublisherOwnerSelect({
       <button
         id={id}
         type="button"
-        aria-label="Publishing as"
+        aria-label={t("Publishing as")}
         disabled
         className="flex w-full min-h-[44px] items-center justify-between rounded-[var(--radius-sm)] border border-input-border bg-input-bg px-3.5 py-space-3 text-sm text-[color:var(--ink)] opacity-60"
       >
-        <span className="truncate">{value ? `@${value}` : "Select owner"}</span>
+        <span className="truncate">{value ? `@${value}` : t("Select owner")}</span>
       </button>
     );
   }
 
   return (
     <Select value={value} onValueChange={onValueChange} disabled={disabled}>
-      <SelectTrigger id={id} aria-label="Publishing as">
+      <SelectTrigger id={id} aria-label={t("Publishing as")}>
         {selected ? (
           <PublisherOwnerOption membership={selected} />
         ) : value ? (
           <span className="truncate">@{value}</span>
         ) : (
-          <SelectValue placeholder="Select owner" />
+          <SelectValue placeholder={t("Select owner")} />
         )}
       </SelectTrigger>
       <SelectContent>

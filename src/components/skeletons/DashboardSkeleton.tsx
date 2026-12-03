@@ -1,13 +1,16 @@
+import { useTranslation } from "../../i18n";
 import { Skeleton } from "../ui/skeleton";
 
 const ATTENTION_PLACEHOLDERS = 3;
 const PACKAGE_PLACEHOLDERS = 5;
 
 export function DashboardSkeleton() {
+  const { t } = useTranslation();
+
   return (
     <main
       className="browse-page browse-page-borderless-header dashboard-route dashboard-final dashboard-skeleton"
-      aria-label="Loading dashboard"
+      aria-label={t("Loading dashboard")}
       aria-busy="true"
     >
       <header className="browse-page-header dashboard-page-header dashboard-header">

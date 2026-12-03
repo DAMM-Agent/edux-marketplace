@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { SecurityAuditPage } from "../../../components/SecurityAuditPage";
+import { translate, type Locale } from "../../../i18n";
+import { useTranslation } from "../../../i18n";
 import { getOpenClawPackageCandidateNames } from "../../../lib/openClawExtensionSlugs";
 import {
   fetchPackageDetail,
@@ -65,15 +67,21 @@ export async function loadPluginSecurityAudit(
   }
 }
 
-export function pluginSecurityAuditHead(name: string, loaderData?: PluginSecurityAuditLoaderData) {
+export function pluginSecurityAuditHead(
+  name: string,
+  loaderData?: PluginSecurityAuditLoaderData,
+  locale: Locale = "en",
+) {
   return {
     meta: [
       {
-        title: `Security audit · ${loaderData?.detail.package?.displayName ?? name}`,
+        title: `${translate(locale, "Security audit")} · ${loaderData?.detail.package?.displayName ?? name}`,
       },
       {
         name: "description",
-        content: `Security audit details for ${loaderData?.detail.package?.displayName ?? name}.`,
+        content: translate(locale, "Security audit details for {{name}}.", {
+          name: loaderData?.detail.package?.displayName ?? name,
+        }),
       },
     ],
   };
@@ -89,6 +97,8 @@ export function PluginSecurityAuditPage({
   name: string;
   loaderData: PluginSecurityAuditLoaderData;
 }) {
+  const { t } = useTranslation();
+
   const { detail, version, resolvedName, rateLimited } = loaderData;
   const pkg = detail.package;
   const release = version?.version ?? null;
@@ -101,7 +111,7 @@ export function PluginSecurityAuditPage({
   if (rateLimited) {
     return (
       <main className="section">
-        <div className="card">Plugin security audit is temporarily unavailable.</div>
+        <div className="card">{t("Plugin security audit is temporarily unavailable.")}</div>
       </main>
     );
   }
@@ -109,7 +119,7 @@ export function PluginSecurityAuditPage({
   if (!pkg || !release) {
     return (
       <main className="section">
-        <div className="card">Security audit is unavailable for this plugin.</div>
+        <div className="card">{t("Security audit is unavailable for this plugin.")}</div>
       </main>
     );
   }

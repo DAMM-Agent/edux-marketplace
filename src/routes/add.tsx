@@ -19,6 +19,7 @@ import {
 } from "../components/PublisherOwnerSelect";
 import { SignInPrompt } from "../components/SignInPrompt";
 import { Card, CardContent } from "../components/ui/card";
+import { useTranslation } from "../i18n";
 import type { AddKind, AddMethod } from "../lib/addRoutes";
 import { useAuthStatus } from "../lib/useAuthStatus";
 
@@ -50,6 +51,8 @@ const emptyPluginPublishSearch = {
 } as const;
 
 export function AddPage() {
+  const { t } = useTranslation();
+
   const { isAuthenticated, isLoading, me } = useAuthStatus();
   const search = Route.useSearch();
   const memberships = useQuery(
@@ -100,7 +103,7 @@ export function AddPage() {
   }
 
   if (!isAuthenticated || !me) {
-    return <SignInPrompt title="Sign in to add a skill or plugin." />;
+    return <SignInPrompt title={t("Sign in to add a skill or plugin.")} />;
   }
 
   return (
@@ -108,19 +111,21 @@ export function AddPage() {
       <Container size="narrow">
         <header className="mb-8">
           <p className="mb-2 text-sm font-semibold uppercase tracking-[0.08em] text-[color:var(--accent)]">
-            Publish
+            {t("Publish")}
           </p>
           <h1 className="font-display text-3xl font-black text-[color:var(--ink)]">
-            Add a skill or plugin
+            {t("Add a skill or plugin")}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[color:var(--ink-soft)]">
-            Choose what you are adding, then pick the source that matches how you maintain it.
+            {t(
+              "Choose what you are adding, then pick the source that matches how you maintain it.",
+            )}
           </p>
         </header>
 
         <div className="mb-6 flex flex-col gap-3">
           <label htmlFor="add-owner" className="text-sm font-semibold text-[color:var(--ink)]">
-            Add as
+            {t("Add as")}
           </label>
           <PublisherOwnerSelect
             id="add-owner"
@@ -130,7 +135,8 @@ export function AddPage() {
           />
           {selectedMembership?.publisher.kind === "org" ? (
             <p className="text-xs text-[color:var(--ink-soft)]">
-              This will publish into @{selectedMembership.publisher.handle}.
+              {t("This will publish into @")}
+              {selectedMembership.publisher.handle}.
             </p>
           ) : null}
         </div>
@@ -147,7 +153,7 @@ export function AddPage() {
             onClick={() => setKind("skill")}
           >
             <Plus size={16} aria-hidden="true" />
-            Skill
+            {t("Skill")}
           </button>
           <button
             type="button"
@@ -160,7 +166,7 @@ export function AddPage() {
             onClick={() => setKind("plugin")}
           >
             <Package size={16} aria-hidden="true" />
-            Plugin
+            {t("Plugin")}
           </button>
         </div>
 
@@ -168,15 +174,15 @@ export function AddPage() {
           <div className="grid gap-3">
             <AddMethodCard
               icon={<Braces size={20} aria-hidden="true" />}
-              title="Code plugin"
-              description="Executable OpenClaw plugin with package.json and plugin manifest."
+              title={t("Code plugin")}
+              description={t("Executable OpenClaw plugin with package.json and plugin manifest.")}
               action="Choose code plugin"
               onSelect={() => setPluginFamily("code-plugin")}
             />
             <AddMethodCard
               icon={<Layers size={20} aria-hidden="true" />}
-              title="Bundle plugin"
-              description="Packaged plugin bundle distributed as a .zip or .tgz archive."
+              title={t("Bundle plugin")}
+              description={t("Packaged plugin bundle distributed as a .zip or .tgz archive.")}
               action="Choose bundle plugin"
               onSelect={() => setPluginFamily("bundle-plugin")}
             />
@@ -189,14 +195,16 @@ export function AddPage() {
                 className="mb-1 self-start text-xs font-semibold text-[color:var(--ink-soft)] hover:text-[color:var(--ink)]"
                 onClick={() => setPluginFamily(null)}
               >
-                ← Change plugin type
+                {t("← Change plugin type")}
               </button>
             ) : null}
             {kind === "skill" && hasGitSyncPublisher ? (
               <AddMethodCard
                 icon={<FolderGit2 size={20} aria-hidden="true" />}
-                title="Git sync"
-                description="Keep a public GitHub skills repo connected and sync changes automatically."
+                title={t("Git sync")}
+                description={t(
+                  "Keep a public GitHub skills repo connected and sync changes automatically.",
+                )}
                 to="/settings"
                 search={{ view: "githubSources", ownerHandle: ownerHandle || undefined }}
                 action="Configure sync"
@@ -205,8 +213,10 @@ export function AddPage() {
             {kind === "skill" ? (
               <AddMethodCard
                 icon={<Download size={20} aria-hidden="true" />}
-                title="Import from GitHub"
-                description="Bring one or more skills over from a public repository, then review before publishing."
+                title={t("Import from GitHub")}
+                description={t(
+                  "Bring one or more skills over from a public repository, then review before publishing.",
+                )}
                 to="/import"
                 search={{ ownerHandle: ownerHandle || undefined }}
                 action="Import skills"
@@ -214,13 +224,13 @@ export function AddPage() {
             ) : null}
             <AddMethodCard
               icon={<Upload size={20} aria-hidden="true" />}
-              title="Upload files"
+              title={t("Upload files")}
               description={
                 kind === "skill"
-                  ? "Upload a skill folder containing SKILL.md and publish it manually."
+                  ? t("Upload a skill folder containing SKILL.md and publish it manually.")
                   : pluginFamily === "bundle-plugin"
-                    ? "Upload a plugin bundle (.zip or .tgz) and publish a release."
-                    : "Upload a plugin folder and publish a release."
+                    ? t("Upload a plugin bundle (.zip or .tgz) and publish a release.")
+                    : t("Upload a plugin folder and publish a release.")
               }
               to={kind === "skill" ? "/skills/publish" : "/plugins/publish"}
               search={
@@ -238,7 +248,7 @@ export function AddPage() {
         )}
 
         <p className="mt-6 text-center text-xs text-[color:var(--ink-soft)]">
-          You can change the publisher later from the publish form.
+          {t("You can change the publisher later from the publish form.")}
         </p>
       </Container>
     </main>
@@ -262,6 +272,8 @@ function AddMethodCard({
   title: string;
   to?: string;
 }) {
+  const { t } = useTranslation();
+
   const content = (
     <Card className="h-full cursor-pointer transition-colors group-hover:border-[color:var(--accent)]">
       <CardContent className="flex-col items-center gap-4 p-5 text-center">
@@ -286,7 +298,7 @@ function AddMethodCard({
     return (
       <button
         type="button"
-        aria-label={`${title}. ${description}`}
+        aria-label={t("{{value1}}. {{value2}}", { value1: title, value2: description })}
         className="group block w-full rounded-[var(--radius-md)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--bg)]"
         onClick={onSelect}
       >
@@ -299,7 +311,7 @@ function AddMethodCard({
     <Link
       to={to!}
       search={search as never}
-      aria-label={`${title}. ${description}`}
+      aria-label={t("{{value1}}. {{value2}}", { value1: title, value2: description })}
       className="group block rounded-[var(--radius-md)] !no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--bg)]"
     >
       {content}

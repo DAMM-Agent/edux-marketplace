@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import { BrowseCategoryIcon } from "../lib/browseCategoryIcons";
 import { buildSkillCategoryBrowseHref, type SkillCategory } from "../lib/categories";
 import { formatSkillStatsTriplet } from "../lib/numberFormat";
@@ -38,6 +39,8 @@ export function SkillRelatedSection({
   relatedSkills,
   isLoading,
 }: SkillRelatedSectionProps) {
+  const { t, locale } = useTranslation();
+
   const visibleSkills = relatedSkills.slice(0, 5);
   if (!category || (!isLoading && visibleSkills.length === 0)) return null;
 
@@ -48,7 +51,7 @@ export function SkillRelatedSection({
     >
       <div className="related-skills-header">
         <h2 id="related-skills-heading" className="related-skills-title">
-          Related skills
+          {t("Related skills")}
         </h2>
       </div>
       <div className="related-skills-list" aria-busy={isLoading}>
@@ -70,7 +73,7 @@ export function SkillRelatedSection({
               const owner = ownerLabel(entry);
               const ownerId =
                 entry.owner?._id ?? entry.skill.ownerPublisherId ?? entry.skill.ownerUserId;
-              const formattedStats = formatSkillStatsTriplet(entry.skill.stats);
+              const formattedStats = formatSkillStatsTriplet(entry.skill.stats, locale);
               const href = buildSkillHref(
                 entry.ownerHandle ?? entry.owner?.handle ?? null,
                 ownerId,
@@ -102,7 +105,7 @@ export function SkillRelatedSection({
                   </span>
                   <span
                     className="related-skill-stats"
-                    aria-label={`${entry.skill.stats.downloads.toLocaleString()} downloads`}
+                    aria-label={`${entry.skill.stats.downloads.toLocaleString(locale)} downloads`}
                   >
                     {formattedStats.downloads}
                   </span>
@@ -114,7 +117,8 @@ export function SkillRelatedSection({
         <Button asChild variant="ghost" size="xs" className="related-skills-category-link">
           <a href={buildSkillCategoryBrowseHref(category)}>
             <BrowseCategoryIcon slug={category.slug} icon={category.icon} size={13} />
-            More in {category.label}
+            {t("More in") + " "}
+            {category.label}
           </a>
         </Button>
       </div>

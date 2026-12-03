@@ -1,3 +1,4 @@
+import type { Locale } from "../../i18n/config";
 import type { DashboardPackage, DashboardSkill } from "./types";
 
 export type DownloadRange = "1w" | "1m" | "all";
@@ -111,9 +112,9 @@ export function sumSeries(series: number[]) {
   return series.reduce((sum, value) => sum + value, 0);
 }
 
-export function formatRangeTotal(value: number) {
+export function formatRangeTotal(value: number, locale: Locale = "en") {
   if (value >= 1000) return `${(value / 1000).toFixed(value >= 10_000 ? 0 : 1)}k`;
-  return Math.round(value).toLocaleString();
+  return Math.round(value).toLocaleString(locale);
 }
 
 export function rangeDelta(series: number[]) {
@@ -136,20 +137,24 @@ function rangeDates(length: number, endDay: number) {
   });
 }
 
-function formatRangeDate(date: Date) {
-  return date.toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+function formatRangeDate(date: Date, locale: Locale = "en") {
+  return date.toLocaleString(locale, { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
-export function rangeLabels(range: DownloadRange, endDay: number): string[] {
+export function rangeLabels(range: DownloadRange, endDay: number, locale: Locale = "en"): string[] {
   if (range === "1w") {
-    return rangeDates(7, endDay).map(formatRangeDate);
+    return rangeDates(7, endDay).map((date) => formatRangeDate(date, locale));
   }
   return rangeDates(30, endDay).map((date, index) => {
     if (index % 7 !== 0 && index !== 29) return "";
-    return formatRangeDate(date);
+    return formatRangeDate(date, locale);
   });
 }
 
-export function rangeTooltipLabels(range: DownloadRange, endDay: number): string[] {
-  return rangeDates(range === "1w" ? 7 : 30, endDay).map(formatRangeDate);
+export function rangeTooltipLabels(
+  range: DownloadRange,
+  endDay: number,
+  locale: Locale = "en",
+): string[] {
+  return rangeDates(range === "1w" ? 7 : 30, endDay).map((date) => formatRangeDate(date, locale));
 }

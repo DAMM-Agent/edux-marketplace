@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Copy, ExternalLink } from "lucide-react";
 import type { MouseEventHandler, ReactNode } from "react";
 import { useMemo } from "react";
+import { useTranslation } from "../i18n";
 import {
   analyticsExternalLinkParameters,
   captureAnalyticsOperation,
@@ -69,6 +70,8 @@ export function SkillPublishSuccessDialog({
   categoryLabel,
   onDismiss,
 }: SkillPublishSuccessDialogProps) {
+  const { t } = useTranslation();
+
   const skillUrl = useMemo(() => buildAbsoluteSkillUrl(skillPath), [skillPath]);
   const {
     copyState,
@@ -93,13 +96,15 @@ export function SkillPublishSuccessDialog({
       onDismiss={dismiss}
       title={
         <>
-          <span>It's alive!</span>
+          <span>{t("It's alive!")}</span>
           <span className="text-[1.35rem] leading-none" aria-hidden="true">
             🦞
           </span>
         </>
       }
-      description="Give your skill a first boost in the OpenClaw community or share it with your network."
+      description={t(
+        "Give your skill a first boost in the OpenClaw community or share it with your network.",
+      )}
       className="[--discord-accent:#5865F2]"
     >
       <div>
@@ -133,28 +138,28 @@ export function SkillPublishSuccessDialog({
           <button
             type="button"
             className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[var(--radius-sm)] px-2 text-xs font-semibold text-[color:var(--ink-soft)] transition hover:bg-[color:var(--surface-muted)] hover:text-[color:var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--publish-accent)]/30"
-            aria-label={copyState === "copied" ? "Copied link" : "Copy skill link"}
+            aria-label={copyState === "copied" ? t("Copied link") : t("Copy skill link")}
             onClick={() => void copySkillLink()}
           >
             {copyState === "copied" ? (
               <>
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                Copied
+                {t("Copied")}
               </>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                Copy link
+                {t("Copy link")}
               </>
             )}
           </button>
         </PublishDialogLink>
       </div>
 
-      <div className="skill-publish-share-list" aria-label="Share destinations">
+      <div className="skill-publish-share-list" aria-label={t("Share destinations")}>
         <ShareListAction
           href={OPENCLAW_SKILLS_DISCORD_URL}
-          title="Share on Discord"
+          title={t("Share on Discord")}
           mobileTitle="Share with the OpenClaw community"
           channelName="#skills"
           serverName="Friends of the Crustacean 🦞🤝"
@@ -200,7 +205,7 @@ export function SkillPublishSuccessDialog({
               ...analyticsExternalLinkParameters(event.currentTarget, window.location.origin),
             })
           }
-          title="Share on Twitter"
+          title={t("Share on Twitter")}
           icon={<XIcon className="h-3.5 w-3.5" aria-hidden="true" />}
         />
       </div>
@@ -211,7 +216,7 @@ export function SkillPublishSuccessDialog({
           className="min-h-0 border-transparent bg-transparent p-0 text-[color:var(--ink-soft)] hover:not-disabled:border-transparent hover:not-disabled:bg-transparent hover:not-disabled:text-[color:var(--ink)]"
           onClick={() => dismiss("button")}
         >
-          View skill
+          {t("View skill")}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>

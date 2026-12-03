@@ -1,3 +1,4 @@
+import { useTranslation } from "../../i18n";
 import { Skeleton } from "../ui/skeleton";
 
 type BrowseResultsSkeletonProps = {
@@ -16,8 +17,10 @@ export function BrowseResultsSkeleton({
   downloadsOnly = false,
   showStats = true,
 }: BrowseResultsSkeletonProps) {
+  const { t } = useTranslation();
+
   return (
-    <div className="browse-list-stack" role="status" aria-label="Loading results">
+    <div className="browse-list-stack" role="status" aria-label={t("Loading results")}>
       <div className="results-list">
         {Array.from({ length: count }, (_, i) => (
           <div

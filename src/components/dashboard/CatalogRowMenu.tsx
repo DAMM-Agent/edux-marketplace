@@ -5,6 +5,7 @@ import { useRef, useState, type RefObject } from "react";
 import { toast } from "sonner";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { useTranslation } from "../../i18n";
 import { getUserFacingConvexError } from "../../lib/convexError";
 import { buildSkillSettingsHref } from "../../lib/ownerRoute";
 import { buildPluginDetailHref } from "../../lib/pluginRoutes";
@@ -61,6 +62,8 @@ function TemplateRowMenu({
   item: Extract<DashboardCatalogItem, { kind: "plugin" }>;
   ownerHandle: string;
 }) {
+  const { t } = useTranslation();
+
   const softDelete = useMutation(api.packages.softDeletePackage);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -77,7 +80,7 @@ function TemplateRowMenu({
     try {
       await softDelete({ packageId: item.id as Id<"packages"> });
       setConfirmOpen(false);
-      toast.success(`${item.name} deleted`);
+      toast.success(t("{{value1}} deleted", { value1: item.name }));
     } catch (cause) {
       setError(getUserFacingConvexError(cause, "Could not delete this template. Try again."));
     } finally {
@@ -116,15 +119,19 @@ function TemplateRowMenu({
           }}
         >
           <DialogHeader>
-            <DialogTitle>Delete {item.name}?</DialogTitle>
+            <DialogTitle>
+              {t("Delete ")}
+              {item.name}?
+            </DialogTitle>
             <DialogDescription>
-              This removes the template and all its versions from the public catalog and prevents
-              new downloads. Existing installations are not removed.
+              {t(
+                "This removes the template and all its versions from the public catalog and prevents new downloads. Existing installations are not removed.",
+              )}
             </DialogDescription>
           </DialogHeader>
           {error ? (
             <p role="alert" className="text-sm text-status-error-fg">
-              {error}
+              {t(error)}
             </p>
           ) : null}
           <DialogFooter>
@@ -134,14 +141,14 @@ function TemplateRowMenu({
               disabled={isDeleting}
               onClick={() => setConfirmOpen(false)}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               variant="destructive"
               loading={isDeleting}
               onClick={() => void deleteTemplate()}
             >
-              Delete template
+              {t("Delete template")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -160,6 +167,8 @@ function RowMenu({
   onDelete?: () => void;
   triggerRef?: RefObject<HTMLButtonElement | null>;
 }) {
+  const { t } = useTranslation();
+
   const actions = buildRowActions(item, ownerHandle);
 
   return (
@@ -170,7 +179,7 @@ function RowMenu({
             ref={triggerRef}
             type="button"
             className="dashboard-row-btn"
-            aria-label={`Open actions for ${item.name}`}
+            aria-label={t("Open actions for {{value1}}", { value1: item.name })}
           >
             <MoreHorizontal size={16} aria-hidden="true" />
           </button>
@@ -183,13 +192,13 @@ function RowMenu({
                 <Tooltip key={action.id}>
                   <TooltipTrigger asChild>
                     <span>
-                      <DropdownMenuItem disabled aria-label="Settings (restricted)">
+                      <DropdownMenuItem disabled aria-label={t("Settings (restricted)")}>
                         <Icon size={14} aria-hidden="true" />
-                        Settings
+                        {t("Settings")}
                       </DropdownMenuItem>
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent side="left">{PUBLISHER_ROLE_TOOLTIP}</TooltipContent>
+                  <TooltipContent side="left">{t(PUBLISHER_ROLE_TOOLTIP)}</TooltipContent>
                 </Tooltip>
               );
             }
@@ -197,9 +206,21 @@ function RowMenu({
             if (action.external) {
               return (
                 <DropdownMenuItem key={action.id} asChild>
-                  <a href={action.href} aria-label={action.ariaLabel}>
+                  <a
+                    href={action.href}
+                    aria-label={t(
+                      action.id === "settings"
+                        ? "Open settings for {{name}}"
+                        : action.id === "public"
+                          ? "View public page for {{name}}"
+                          : item.kind === "plugin" && item.data.family === "template"
+                            ? "How to publish a new version of {{name}}"
+                            : "Publish new version of {{name}}",
+                      { name: item.name },
+                    )}
+                  >
                     <Icon size={14} aria-hidden="true" />
-                    {action.label}
+                    {t(action.label)}
                   </a>
                 </DropdownMenuItem>
               );
@@ -210,10 +231,19 @@ function RowMenu({
                 <Link
                   to={action.href}
                   search={action.search as never}
-                  aria-label={action.ariaLabel}
+                  aria-label={t(
+                    action.id === "settings"
+                      ? "Open settings for {{name}}"
+                      : action.id === "public"
+                        ? "View public page for {{name}}"
+                        : item.kind === "plugin" && item.data.family === "template"
+                          ? "How to publish a new version of {{name}}"
+                          : "Publish new version of {{name}}",
+                    { name: item.name },
+                  )}
                 >
                   <Icon size={14} aria-hidden="true" />
-                  {action.label}
+                  {t(action.label)}
                 </Link>
               </DropdownMenuItem>
             );
@@ -223,7 +253,7 @@ function RowMenu({
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={onDelete}>
                 <Trash2 size={14} aria-hidden="true" />
-                Delete template
+                {t("Delete template")}
               </DropdownMenuItem>
             </>
           ) : null}

@@ -2,6 +2,8 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { api } from "../../../../../convex/_generated/api";
 import { SkillsShCatalogDetailPage } from "../../../../components/SkillsShCatalogDetail";
 import { convexHttp } from "../../../../convex/client";
+import { translate } from "../../../../i18n";
+import { SITE_NAME } from "../../../../lib/site";
 
 export const Route = createFileRoute("/skills-sh/$owner/$repo/$slug")({
   loader: async ({ params }) => {
@@ -14,14 +16,22 @@ export const Route = createFileRoute("/skills-sh/$owner/$repo/$slug")({
     if (result.kind === "redirect") throw redirect({ href: result.canonicalRoute });
     return result.entry;
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, match }) => ({
     meta: [
-      { title: `${loaderData?.displayName ?? "Skill"} - ClawHub` },
+      {
+        title: `${loaderData?.displayName ?? translate(match?.context?.locale ?? "en", "Skill")} - ${SITE_NAME}`,
+      },
       {
         name: "description",
         content: loaderData
-          ? `${loaderData.displayName}, a stored upstream skills.sh listing`
-          : "A stored upstream skills.sh listing",
+          ? translate(
+              match?.context?.locale ?? "en",
+              "{{name}}, a stored upstream skills.sh listing",
+              {
+                name: loaderData.displayName,
+              },
+            )
+          : translate(match?.context?.locale ?? "en", "A stored upstream skills.sh listing"),
       },
     ],
   }),

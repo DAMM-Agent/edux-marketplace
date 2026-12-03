@@ -1,3 +1,5 @@
+import type { Locale } from "../i18n/config";
+
 export type SkillStatsTriplet = {
   stars: number;
   downloads: number;
@@ -7,8 +9,13 @@ export type SkillStatsTriplet = {
 const THOUSAND = 1_000;
 const MILLION = 1_000_000;
 
-export function formatCompactStat(value: number): string {
+export function formatCompactStat(value: number, locale: Locale = "en"): string {
   if (!Number.isFinite(value)) return "0";
+  if (locale === "zh-CN") {
+    return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(
+      value,
+    );
+  }
   const sign = value < 0 ? "-" : "";
   const absolute = Math.abs(value);
 
@@ -27,11 +34,11 @@ export function formatCompactStat(value: number): string {
   return `${sign}${formatUnit(absolute / MILLION).formatted}M`;
 }
 
-export function formatSkillStatsTriplet(stats: SkillStatsTriplet) {
+export function formatSkillStatsTriplet(stats: SkillStatsTriplet, locale: Locale = "en") {
   return {
-    stars: formatCompactStat(stats.stars),
-    downloads: formatCompactStat(stats.downloads),
-    installs: formatCompactStat(stats.installs ?? 0),
+    stars: formatCompactStat(stats.stars, locale),
+    downloads: formatCompactStat(stats.downloads, locale),
+    installs: formatCompactStat(stats.installs ?? 0, locale),
   };
 }
 

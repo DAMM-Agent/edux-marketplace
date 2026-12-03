@@ -1,5 +1,6 @@
 import type { PluginManifestSummary } from "clawhub-schema";
 import { Fragment, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "../i18n";
 import { CatalogPreviewContent } from "./CatalogPreviewContent";
 import { MarkdownPreview } from "./MarkdownPreview";
 import { PluginSkillPreview } from "./PluginSkillPreview";
@@ -142,11 +143,13 @@ function CapabilitySection({
   id?: string;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
+
   const heading = useId();
   return (
     <section id={id} aria-labelledby={heading} className="catalog-section">
       <h2 className="catalog-label" id={heading}>
-        {title}
+        {t(title)}
       </h2>
       <div className="catalog-group">{children}</div>
     </section>
@@ -217,6 +220,8 @@ function SkillRow({
 const authLabels = { oauth: "OAuth", "api-key": "API key", none: "None" };
 
 function McpRow({ server }: { server: McpServer }) {
+  const { t } = useTranslation();
+
   const fields = [
     [
       "Endpoint",
@@ -249,7 +254,7 @@ function McpRow({ server }: { server: McpServer }) {
           ) : null}
           {server.setup ? <p>{server.setup}</p> : null}
           {!fields.length && !server.setup ? (
-            <p>Connection details are not included in this plugin’s catalog metadata.</p>
+            <p>{t("Connection details are not included in this plugin’s catalog metadata.")}</p>
           ) : null}
         </div>
       </CatalogPreviewContent>
@@ -258,6 +263,8 @@ function McpRow({ server }: { server: McpServer }) {
 }
 
 function ReadmeWell({ readme, assetBaseUrl }: { readme: string; assetBaseUrl?: string }) {
+  const { t } = useTranslation();
+
   const id = useId();
   const body = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -285,7 +292,7 @@ function ReadmeWell({ readme, assetBaseUrl }: { readme: string; assetBaseUrl?: s
   return (
     <section className="catalog-section" aria-labelledby={id + "-label"}>
       <h2 className="catalog-label" id={id + "-label"}>
-        Readme
+        {t("Readme")}
       </h2>
       <div className="catalog-readme-well" data-clamped={!expanded && overflows}>
         <div className="catalog-readme-body" id={id} ref={body} data-analytics-public-detail="">
@@ -303,7 +310,7 @@ function ReadmeWell({ readme, assetBaseUrl }: { readme: string; assetBaseUrl?: s
           hidden={!expanded && !overflows}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Show less" : "Show more"}
+          {expanded ? t("Show less") : t("Show more")}
           <Glyph path={expanded ? iconPaths.up : iconPaths.down} />
         </button>
       </div>
@@ -319,6 +326,8 @@ export function PluginCatalogOverview({
   readme,
   readmeAssetBaseUrl,
 }: OverviewProps) {
+  const { t } = useTranslation();
+
   const capabilities = capabilityFamilies.filter(
     ({ family }) => manifest?.contracts?.[family]?.length,
   );
@@ -330,7 +339,7 @@ export function PluginCatalogOverview({
   return (
     <div className="plugin-catalog-overview">
       {capabilities.length ? (
-        <CapabilitySection title="Capabilities">
+        <CapabilitySection title={t("Capabilities")}>
           {capabilities.map(({ family, path, name, description }) => (
             <div className="catalog-row" key={family}>
               <RowContent path={path} name={name} description={description} />
@@ -339,7 +348,7 @@ export function PluginCatalogOverview({
         </CapabilitySection>
       ) : null}
       {skills.length ? (
-        <CapabilitySection id="skills" title="Skills">
+        <CapabilitySection id="skills" title={t("Skills")}>
           {skills.map((skill) => (
             <SkillRow
               key={JSON.stringify([packageName, version, skill.skillMdPath])}
@@ -352,7 +361,7 @@ export function PluginCatalogOverview({
         </CapabilitySection>
       ) : null}
       {tools.length ? (
-        <CapabilitySection title="Tools">
+        <CapabilitySection title={t("Tools")}>
           {tools.map((name) => (
             <div className="catalog-row" key={name}>
               <RowContent path={iconPaths.wrench} name={name} />
@@ -363,7 +372,7 @@ export function PluginCatalogOverview({
       {servers.length ? (
         <CapabilitySection
           id="mcp-servers"
-          title={servers.length === 1 ? "MCP server" : "MCP servers"}
+          title={servers.length === 1 ? t("MCP server") : t("MCP servers")}
         >
           {servers.map((server) => (
             <McpRow key={server.name} server={server} />

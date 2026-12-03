@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Id } from "../../convex/_generated/dataModel";
+import { useTranslation } from "../i18n";
 import { emitAnalytics } from "../lib/analyticsEvents";
 import { InstallCopyButton } from "./InstallCopyButton";
 import { OpenClawInstall } from "./OpenClawInstall";
@@ -97,6 +98,8 @@ export function InstallCommandCard({
   cliCopyAriaLabel = "Copy OpenClaw CLI command",
   secondaryInstall,
 }: InstallCommandCardProps) {
+  const { t } = useTranslation();
+
   type InstallTab = "desktop" | "cli" | "skills" | "prompt";
   // Without an explicit choice, follow the listing’s current install eligibility.
   const [selection, setActiveInstallTab] = useState<InstallTab | null>(null);
@@ -149,11 +152,11 @@ export function InstallCommandCard({
   return (
     <article
       className="skill-install-command-card"
-      aria-label="Install"
+      aria-label={t("Install")}
       data-desktop-install={desktopInstall ? "" : undefined}
     >
       <div className="skill-install-command-header">
-        <div className="skill-install-tab-toggle" role="group" aria-label="Install option">
+        <div className="skill-install-tab-toggle" role="group" aria-label={t("Install option")}>
           {desktopInstall ? (
             <button
               type="button"
@@ -161,7 +164,7 @@ export function InstallCommandCard({
               aria-pressed={activeInstallTab === "desktop"}
               onClick={() => selectInstallTab("desktop")}
             >
-              Desktop
+              {t("Desktop")}
             </button>
           ) : null}
           <button
@@ -189,7 +192,7 @@ export function InstallCommandCard({
               aria-pressed={activeInstallTab === "prompt"}
               onClick={() => selectInstallTab("prompt")}
             >
-              Prompt
+              {t("Prompt")}
             </button>
           ) : null}
         </div>

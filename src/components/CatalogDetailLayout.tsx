@@ -1,15 +1,18 @@
 import { ChevronRight } from "lucide-react";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
+import { useTranslation } from "../i18n";
 import { cn } from "../lib/utils";
 import "./catalog-detail-layout.css";
 
-const serverDate = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
-
 export function useCatalogDateFormatter() {
-  // The first client render must match the server, even across a calendar-day boundary.
-  const [formatter, setFormatter] = useState(serverDate);
-  useEffect(() => setFormatter(new Intl.DateTimeFormat(undefined, { dateStyle: "medium" })), []);
-  return formatter;
+  const { locale } = useTranslation();
+  // Use UTC on the server and first client render, then the visitor's time zone.
+  const [deviceZone, setDeviceZone] = useState("UTC");
+  useEffect(() => setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone), []);
+  return useMemo(
+    () => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: deviceZone }),
+    [locale, deviceZone],
+  );
 }
 
 // Keep the public detail views on one rail, like Control UI's PluginDetailShell.
@@ -73,8 +76,10 @@ export function CatalogDetailBreadcrumb({
   label: string;
   current: string;
 }) {
+  const { t } = useTranslation();
+
   return (
-    <nav className="catalog-detail__breadcrumb" aria-label="Breadcrumb">
+    <nav className="catalog-detail__breadcrumb" aria-label={t("Breadcrumb")}>
       <a href={href}>{label}</a>
       <ChevronRight size={12} aria-hidden="true" />
       <span aria-current="page">{current}</span>

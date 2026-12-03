@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Download } from "lucide-react";
+import { useTranslation } from "../i18n";
 import { emitAnalytics, publicAnalyticsContentId } from "../lib/analyticsEvents";
 import { formatCompactStat } from "../lib/numberFormat";
 import { skillsShRepositoryLabel, type SkillsShSearchResult } from "../lib/skillsShCatalog";
@@ -8,6 +9,8 @@ import { PUBLIC_CATALOG_NAME_PREVIEW_LENGTH, truncateText } from "../lib/truncat
 import { MarketplaceIcon } from "./MarketplaceIcon";
 
 export function SkillsShListItem({ result }: { result: SkillsShSearchResult }) {
+  const { t, locale } = useTranslation();
+
   return (
     <Link
       to={result.route}
@@ -36,10 +39,12 @@ export function SkillsShListItem({ result }: { result: SkillsShSearchResult }) {
       </div>
       <div className="skill-list-item-meta">
         <span className="skill-list-item-meta-item is-updated">
-          Observed {timeAgo(result.lastObservedAt)}
+          {t("Observed") + " "}
+          {timeAgo(result.lastObservedAt, locale)}
         </span>
         <span className="skill-list-item-meta-item" aria-label="skills.sh installs">
-          <Download size={14} aria-hidden="true" /> {formatCompactStat(result.upstreamInstalls)}
+          <Download size={14} aria-hidden="true" />{" "}
+          {formatCompactStat(result.upstreamInstalls, locale)}
         </span>
       </div>
     </Link>

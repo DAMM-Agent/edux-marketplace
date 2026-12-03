@@ -30,6 +30,7 @@ import {
   DialogTitle,
 } from "../components/ui/dialog";
 import { Textarea } from "../components/ui/textarea";
+import { useTranslation, type Translate } from "../i18n";
 import { isAdmin, isModerator } from "../lib/roles";
 import { useAuthStatus } from "../lib/useAuthStatus";
 import {
@@ -91,14 +92,24 @@ function isPublisherAbuseTab(value: unknown): value is PublisherAbuseTab {
   return typeof value === "string" && PUBLISHER_ABUSE_TABS.has(value);
 }
 
+type ConfirmText = { key: string; values?: Record<string, unknown> };
+
+function confirmText(key: string, values?: Record<string, unknown>): ConfirmText {
+  return { key, values };
+}
+
+function resolveConfirmText(text: ConfirmText | undefined, t: Translate) {
+  return text ? t(text.key, text.values) : undefined;
+}
+
 type ManagementConfirmRequest = {
-  title: string;
-  body?: string;
-  confirmLabel: string;
+  title: ConfirmText;
+  body?: ConfirmText;
+  confirmLabel: ConfirmText;
   destructive?: boolean;
   reason?: {
-    label: string;
-    placeholder?: string;
+    label: ConfirmText;
+    placeholder?: ConfirmText;
     required?: boolean;
     maxLength?: number;
   };
@@ -121,6 +132,7 @@ function ManagementConfirmDialog({
   request: ManagementConfirmRequest | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [reason, setReason] = useState("");
 
   useEffect(() => {
@@ -139,17 +151,19 @@ function ManagementConfirmDialog({
     >
       <DialogContent className="management-confirm">
         <DialogHeader>
-          <DialogTitle>{request?.title}</DialogTitle>
-          {request?.body ? <DialogDescription>{request.body}</DialogDescription> : null}
+          <DialogTitle>{resolveConfirmText(request?.title, t)}</DialogTitle>
+          {request?.body ? (
+            <DialogDescription>{resolveConfirmText(request.body, t)}</DialogDescription>
+          ) : null}
         </DialogHeader>
         {request?.reason ? (
           <label className="management-confirm-field">
-            <span>{request.reason.label}</span>
+            <span>{resolveConfirmText(request.reason.label, t)}</span>
             <Textarea
               autoFocus
               rows={3}
               maxLength={request.reason.maxLength}
-              placeholder={request.reason.placeholder}
+              placeholder={resolveConfirmText(request.reason.placeholder, t)}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
             />
@@ -157,7 +171,7 @@ function ManagementConfirmDialog({
         ) : null}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             type="button"
@@ -168,7 +182,7 @@ function ManagementConfirmDialog({
               onClose();
             }}
           >
-            {request?.confirmLabel}
+            {resolveConfirmText(request?.confirmLabel, t)}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -211,6 +225,7 @@ export const Route = createFileRoute("/management")({
 });
 
 export function Management() {
+  const { t } = useTranslation();
   const { isAuthenticated, isLoading: isAuthLoading, me } = useAuthStatus();
   const search = Route.useSearch();
   const navigate = useNavigate();
@@ -439,18 +454,18 @@ export function Management() {
   if (!staff) {
     return isAuthenticated ? (
       <SignInPrompt
-        title="Management is for ClawHub staff"
-        description="Your account doesn't have access to this page."
+        title={t("Management is for ClawHub staff")}
+        description={t("Your account doesn't have access to this page.")}
         action={
           <Button asChild variant="outline" className="w-full sm:w-auto">
-            <Link to="/">Back to ClawHub</Link>
+            <Link to="/">{t("Back to ClawHub")}</Link>
           </Button>
         }
       />
     ) : (
       <SignInPrompt
-        title="Sign in to access management"
-        description="Use your GitHub account with ClawHub staff access."
+        title={t("Sign in to access management")}
+        description={t("Use your GitHub account with ClawHub staff access.")}
       />
     );
   }
@@ -478,17 +493,20 @@ export function Management() {
   });
   const reportCountLabel =
     filteredReportedSkills?.length === 0 && (reportedSkills?.length ?? 0) > 0
-      ? "No matching reports."
-      : "No reports yet.";
+      ? t("No matching reports.")
+      : t("No reports yet.");
   const reportSummary = reportedSkills
-    ? `Showing ${filteredReportedSkills?.length ?? 0} of ${reportedSkills.length}`
-    : "Loading reports…";
+    ? t("Showing {{value0}} of {{value1}}", {
+        value0: filteredReportedSkills?.length ?? 0,
+        value1: reportedSkills.length,
+      })
+    : t("Loading reports…");
 
   const filteredUsers = userResult?.items ?? [];
   const userTotal = userResult?.total ?? 0;
   const userSummary = userResult
-    ? `Showing ${filteredUsers.length} of ${userTotal}`
-    : "Loading users…";
+    ? t("Showing {{value0}} of {{value1}}", { value0: filteredUsers.length, value1: userTotal })
+    : t("Loading users…");
   const ownerUsers = ownerResult?.items ?? [];
   const selectedOwnerOption: ManagementOwnerOption | null = selectedSkill?.owner?.linkedUserId
     ? {
@@ -506,15 +524,18 @@ export function Management() {
       ? [selectedOwnerOption, ...ownerUserOptions]
       : ownerUserOptions;
   const ownerSummary = ownerResult
-    ? `Showing ${ownerOptions.length} of ${Math.max(ownerResult.total, ownerOptions.length)}`
-    : "Loading owners…";
+    ? t("Showing {{value0}} of {{value1}}", {
+        value0: ownerOptions.length,
+        value1: Math.max(ownerResult.total, ownerOptions.length),
+      })
+    : t("Loading owners…");
   const userEmptyLabel = userResult
     ? filteredUsers.length === 0
       ? userQuery
-        ? "No matching users."
-        : "No users yet."
+        ? t("No matching users.")
+        : t("No users yet.")
       : ""
-    : "Loading users…";
+    : t("Loading users…");
 
   const managePlugin = () => {
     const name = pluginSearch.trim();
@@ -534,37 +555,41 @@ export function Management() {
   };
   const requestBanUser = (userId: Id<"users">, label: string) => {
     setConfirmRequest({
-      title: `Ban ${label}?`,
-      body: "Hides their skills and personal package/plugin resources, and revokes package publish tokens.",
-      confirmLabel: "Ban user",
+      title: confirmText("Ban {{value0}}?", { value0: label }),
+      body: confirmText(
+        "Hides their skills and personal package/plugin resources, and revokes package publish tokens.",
+      ),
+      confirmLabel: confirmText("Ban user"),
       destructive: true,
       reason: {
-        label: "Reason (optional)",
-        placeholder: "Why are you banning this user?",
+        label: confirmText("Reason (optional)"),
+        placeholder: confirmText("Why are you banning this user?"),
         maxLength: USER_BAN_REASON_MAX_LENGTH,
       },
       onConfirm: (reason) => {
         void banUser({ userId, reason })
-          .then(() => toast.success(`Banned ${label}.`))
-          .catch((error) => toast.error(formatMutationError(error)));
+          .then(() => toast.success(t("Banned {{value0}}.", { value0: label })))
+          .catch((error) => toast.error(t(formatMutationError(error))));
       },
     });
   };
 
   const requestUnbanUser = (userId: Id<"users">, label: string) => {
     setConfirmRequest({
-      title: `Unban ${label}?`,
-      body: "Restores eligible skills and ban-hidden personal package/plugin resources.",
-      confirmLabel: "Unban user",
+      title: confirmText("Unban {{value0}}?", { value0: label }),
+      body: confirmText(
+        "Restores eligible skills and ban-hidden personal package/plugin resources.",
+      ),
+      confirmLabel: confirmText("Unban user"),
       reason: {
-        label: "Reason (optional)",
-        placeholder: "Why are you unbanning this user?",
+        label: confirmText("Reason (optional)"),
+        placeholder: confirmText("Why are you unbanning this user?"),
         maxLength: USER_BAN_REASON_MAX_LENGTH,
       },
       onConfirm: (reason) => {
         void unbanUser({ userId, reason })
-          .then(() => toast.success(`Unbanned ${label}.`))
-          .catch((error) => toast.error(formatMutationError(error)));
+          .then(() => toast.success(t("Unbanned {{value0}}.", { value0: label })))
+          .catch((error) => toast.error(t(formatMutationError(error))));
       },
     });
   };
@@ -572,12 +597,16 @@ export function Management() {
   const requestToggleSkillHidden = (skill: Doc<"skills">) => {
     const hide = !skill.softDeletedAt;
     setConfirmRequest({
-      title: hide ? `Hide ${skill.displayName}?` : `Restore ${skill.displayName}?`,
-      confirmLabel: hide ? "Hide skill" : "Restore skill",
+      title: hide
+        ? confirmText("Hide {{value0}}?", { value0: skill.displayName })
+        : confirmText("Restore {{value0}}?", { value0: skill.displayName }),
+      confirmLabel: hide ? confirmText("Hide skill") : confirmText("Restore skill"),
       destructive: hide,
       reason: {
-        label: "Reason",
-        placeholder: hide ? "Why hide this skill?" : "Why restore this skill?",
+        label: confirmText("Reason"),
+        placeholder: hide
+          ? confirmText("Why hide this skill?")
+          : confirmText("Why restore this skill?"),
         required: true,
       },
       onConfirm: (reason) => {
@@ -586,22 +615,22 @@ export function Management() {
           deleted: hide,
           reason: reason ?? "",
         })
-          .then(() => toast.success(hide ? "Skill hidden." : "Skill restored."))
-          .catch((error) => toast.error(formatMutationError(error)));
+          .then(() => toast.success(hide ? t("Skill hidden.") : t("Skill restored.")))
+          .catch((error) => toast.error(t(formatMutationError(error))));
       },
     });
   };
 
   const requestHardDeleteSkill = (skill: Doc<"skills">) => {
     setConfirmRequest({
-      title: `Hard delete ${skill.displayName}?`,
-      body: "This permanently removes the skill and its history. It cannot be undone.",
-      confirmLabel: "Hard delete",
+      title: confirmText("Hard delete {{value0}}?", { value0: skill.displayName }),
+      body: confirmText("This permanently removes the skill and its history. It cannot be undone."),
+      confirmLabel: confirmText("Hard delete"),
       destructive: true,
       onConfirm: () => {
         void hardDelete({ skillId: skill._id })
-          .then(() => toast.success("Skill hard-deleted."))
-          .catch((error) => toast.error(formatMutationError(error)));
+          .then(() => toast.success(t("Skill hard-deleted.")))
+          .catch((error) => toast.error(t(formatMutationError(error))));
       },
     });
   };
@@ -613,9 +642,11 @@ export function Management() {
     // The review notes box above the Ban button is the ban reason — no separate prompt.
     const reason = publisherAbuseNotes.trim() || undefined;
     setConfirmRequest({
-      title: `Ban ${label}?`,
-      body: "Hides their skills and personal package/plugin resources, and revokes package publish tokens.",
-      confirmLabel: "Ban user",
+      title: confirmText("Ban {{value0}}?", { value0: label }),
+      body: confirmText(
+        "Hides their skills and personal package/plugin resources, and revokes package publish tokens.",
+      ),
+      confirmLabel: confirmText("Ban user"),
       destructive: true,
       onConfirm: () => {
         void banPublisherAbuseOwnerMutation({
@@ -625,11 +656,11 @@ export function Management() {
           reason,
         })
           .then(() => {
-            toast.success(`Banned ${label}.`);
+            toast.success(t("Banned {{value0}}.", { value0: label }));
             setPublisherAbuseNotes("");
             setSelectedPublisherAbuseNominationId(null);
           })
-          .catch((error) => toast.error(formatMutationError(error)));
+          .catch((error) => toast.error(t(formatMutationError(error))));
       },
     });
   };
@@ -637,19 +668,21 @@ export function Management() {
   const requestCancelPublisherAbuseSignalScan = (runId: Id<"publisherAbuseScoreRuns">) => {
     if (signalScanCancelPending) return;
     setConfirmRequest({
-      title: "Cancel the running signal scan?",
-      body: "Stops the in-progress scan and keeps every signal already recorded. You can start a new scan whenever you're ready.",
-      confirmLabel: "Cancel scan now",
+      title: confirmText("Cancel the running signal scan?"),
+      body: confirmText(
+        "Stops the in-progress scan and keeps every signal already recorded. You can start a new scan whenever you're ready.",
+      ),
+      confirmLabel: confirmText("Cancel scan now"),
       destructive: true,
       onConfirm: () => {
         setSignalScanCancelPending(true);
         void cancelPublisherAbuseSignalScan({ runId })
           .then((result) =>
             toast.success(
-              result.canceled ? "Signal scan canceled." : "No running signal scan to cancel.",
+              result.canceled ? t("Signal scan canceled.") : t("No running signal scan to cancel."),
             ),
           )
-          .catch((error) => toast.error(formatMutationError(error)))
+          .catch((error) => toast.error(t(formatMutationError(error))))
           .finally(() => setSignalScanCancelPending(false));
       },
     });
@@ -659,9 +692,11 @@ export function Management() {
     const label = item.nomination.handleSnapshot;
     const note = publisherAbuseNotes.trim() || undefined;
     setConfirmRequest({
-      title: `Mark ${label} reviewed?`,
-      body: "Removes this nomination from the active abuse queue without banning the user. The score and review note stay in the resolved history.",
-      confirmLabel: "Mark reviewed",
+      title: confirmText("Mark {{value0}} reviewed?", { value0: label }),
+      body: confirmText(
+        "Removes this nomination from the active abuse queue without banning the user. The score and review note stay in the resolved history.",
+      ),
+      confirmLabel: confirmText("Mark reviewed"),
       onConfirm: () => {
         void markPublisherAbuseNominationReviewed({
           nominationId: item.nomination._id,
@@ -670,11 +705,11 @@ export function Management() {
           note,
         })
           .then(() => {
-            toast.success("Nomination marked reviewed.");
+            toast.success(t("Nomination marked reviewed."));
             setPublisherAbuseNotes("");
             setSelectedPublisherAbuseNominationId(null);
           })
-          .catch((error) => toast.error(formatMutationError(error)));
+          .catch((error) => toast.error(t(formatMutationError(error))));
       },
     });
   };
@@ -682,36 +717,42 @@ export function Management() {
   const handleCreatePromotion = (input: PromotionInput) =>
     createPromotion(input)
       .then(() => {
-        toast.success("Promotion created as draft.");
+        toast.success(t("Promotion created as draft."));
         return true;
       })
       .catch((error) => {
-        toast.error(formatMutationError(error));
+        toast.error(t(formatMutationError(error)));
         return false;
       });
 
   const handleUpdatePromotion = (targetSlug: string, input: PromotionInput) =>
     updatePromotion({ targetSlug, ...input })
       .then(() => {
-        toast.success("Promotion updated.");
+        toast.success(t("Promotion updated."));
         return true;
       })
       .catch((error) => {
-        toast.error(formatMutationError(error));
+        toast.error(t(formatMutationError(error)));
         return false;
       });
 
   const handleSetPromotionStatus = (slug: string, status: PromotionStatus) => {
     const apply = () => {
       void setPromotionStatus({ slug, status })
-        .then(() => toast.success(`Promotion "${slug}" is now ${status}.`))
-        .catch((error) => toast.error(formatMutationError(error)));
+        .then(() =>
+          toast.success(
+            t('Promotion "{{value0}}" is now {{value1}}.', { value0: slug, value1: t(status) }),
+          ),
+        )
+        .catch((error) => toast.error(t(formatMutationError(error))));
     };
     if (status === "active") {
       setConfirmRequest({
-        title: `Activate "${slug}"?`,
-        body: "Active promotions inside their window are served publicly to every OpenClaw CLI.",
-        confirmLabel: "Activate promotion",
+        title: confirmText('Activate "{{value0}}"?', { value0: slug }),
+        body: confirmText(
+          "Active promotions inside their window are served publicly to every OpenClaw CLI.",
+        ),
+        confirmLabel: confirmText("Activate promotion"),
         onConfirm: apply,
       });
       return;
@@ -723,18 +764,24 @@ export function Management() {
     if (!publisherAbuseAutobanSetting) return;
     const nextEnabled = !publisherAbuseAutobanSetting.enabled;
     setConfirmRequest({
-      title: nextEnabled ? "Turn on auto-ban?" : "Turn off auto-ban?",
+      title: nextEnabled ? confirmText("Turn on auto-ban?") : confirmText("Turn off auto-ban?"),
       body: nextEnabled
-        ? "Scheduled publisher abuse sweeps will resume warning and banning potential-ban candidates."
-        : "Scheduled publisher abuse sweeps will stop warning or banning candidates. Manual bans stay available.",
-      confirmLabel: nextEnabled ? "Turn on auto-ban now" : "Turn off auto-ban now",
+        ? confirmText(
+            "Scheduled publisher abuse sweeps will resume warning and banning potential-ban candidates.",
+          )
+        : confirmText(
+            "Scheduled publisher abuse sweeps will stop warning or banning candidates. Manual bans stay available.",
+          ),
+      confirmLabel: nextEnabled
+        ? confirmText("Turn on auto-ban now")
+        : confirmText("Turn off auto-ban now"),
       destructive: !nextEnabled,
       onConfirm: () => {
         void setPublisherAbuseAutobanEnabled({ enabled: nextEnabled })
           .then(() => {
-            toast.success(nextEnabled ? "Auto-ban turned on." : "Auto-ban turned off.");
+            toast.success(nextEnabled ? t("Auto-ban turned on.") : t("Auto-ban turned off."));
           })
-          .catch((error) => toast.error(formatMutationError(error)));
+          .catch((error) => toast.error(t(formatMutationError(error))));
       },
     });
   };
@@ -756,16 +803,16 @@ export function Management() {
       />
       <section className="management-main">
         <div className="management-breadcrumb">
-          <span>Management</span>
+          <span>{t("Management")}</span>
           <ChevronRight size={13} aria-hidden="true" />
-          <strong>{MANAGEMENT_VIEW_LABELS[activeView]}</strong>
+          <strong>{t(MANAGEMENT_VIEW_LABELS[activeView])}</strong>
         </div>
 
         {activeView === "downloads" ? (
           admin ? (
             <DownloadsPage />
           ) : (
-            <p>Admin access is required to view download analytics.</p>
+            <p>{t("Admin access is required to view download analytics.")}</p>
           )
         ) : null}
         {activeView === "search-insights" ? <SearchInsightsPage endDay={search.endDay} /> : null}
@@ -819,31 +866,35 @@ export function Management() {
             onRefresh={() => {
               if (publisherAbuseTab === "signals") {
                 setConfirmRequest({
-                  title: "Rescan publisher abuse signals?",
-                  body: "Re-checks every active skill for all download/install signal types and refreshes the Signals tab. This can take a while.",
-                  confirmLabel: "Run signal scan",
+                  title: confirmText("Rescan publisher abuse signals?"),
+                  body: confirmText(
+                    "Re-checks every active skill for all download/install signal types and refreshes the Signals tab. This can take a while.",
+                  ),
+                  confirmLabel: confirmText("Run signal scan"),
                   onConfirm: () => {
                     void startPublisherAbuseSignalScan({})
                       .then((result) =>
                         toast.success(
                           "alreadyRunning" in result && result.alreadyRunning
-                            ? "Signal scan is already running."
-                            : "Signal scan started.",
+                            ? t("Signal scan is already running.")
+                            : t("Signal scan started."),
                         ),
                       )
-                      .catch((error) => toast.error(formatMutationError(error)));
+                      .catch((error) => toast.error(t(formatMutationError(error))));
                   },
                 });
                 return;
               }
               setConfirmRequest({
-                title: "Run a new abuse scan?",
-                body: "Re-scores every publisher in the catalog against the latest model. This normally runs automatically every few days; a manual run can take a while.",
-                confirmLabel: "Run scan",
+                title: confirmText("Run a new abuse scan?"),
+                body: confirmText(
+                  "Re-scores every publisher in the catalog against the latest model. This normally runs automatically every few days; a manual run can take a while.",
+                ),
+                confirmLabel: confirmText("Run scan"),
                 onConfirm: () => {
                   void startPublisherAbuseScoreRun({})
-                    .then(() => toast.success("Scan started."))
-                    .catch((error) => toast.error(formatMutationError(error)));
+                    .then(() => toast.success(t("Scan started.")))
+                    .catch((error) => toast.error(t(formatMutationError(error))));
                 },
               });
             }}
@@ -913,7 +964,7 @@ export function Management() {
             onManagePlugin={managePlugin}
             onSetPackageBatch={(packageId, batch) => {
               void setPackageBatch({ packageId, batch }).catch((error) =>
-                toast.error(formatMutationError(error)),
+                toast.error(t(formatMutationError(error))),
               );
             }}
           />
@@ -945,8 +996,8 @@ export function Management() {
         ) : null}
         {!admin && activeView === "users" ? (
           <ManagementPlaceholder
-            title="Users"
-            description="User administration is available to admins."
+            title={t("Users")}
+            description={t("User administration is available to admins.")}
           />
         ) : null}
         {admin && activeView === "promotions" ? (
@@ -961,38 +1012,46 @@ export function Management() {
         ) : null}
         {!admin && activeView === "promotions" ? (
           <ManagementPlaceholder
-            title="Promotions"
-            description="Promotion administration is available to admins."
+            title={t("Promotions")}
+            description={t("Promotion administration is available to admins.")}
           />
         ) : null}
         {activeView === "overview" ? (
           <ManagementPlaceholder
-            title="Overview"
-            description="Use the sidebar to jump into focused management queues."
+            title={t("Overview")}
+            description={t("Use the sidebar to jump into focused management queues.")}
           />
         ) : null}
         {activeView === "publishers" ? (
           <ManagementPlaceholder
-            title="Publishers"
-            description="Publisher-specific tooling will live here as it graduates out of one-off moderation flows."
+            title={t("Publishers")}
+            description={t(
+              "Publisher-specific tooling will live here as it graduates out of one-off moderation flows.",
+            )}
           />
         ) : null}
         {activeView === "audit" ? (
           <ManagementPlaceholder
-            title="Audit log"
-            description="Audit log exploration is still handled inside individual tools for now."
+            title={t("Audit log")}
+            description={t(
+              "Audit log exploration is still handled inside individual tools for now.",
+            )}
           />
         ) : null}
         {activeView === "system" ? (
           <ManagementPlaceholder
-            title="System"
-            description="System maintenance shortcuts can be added here without crowding moderation queues."
+            title={t("System")}
+            description={t(
+              "System maintenance shortcuts can be added here without crowding moderation queues.",
+            )}
           />
         ) : null}
         {activeView === "settings" ? (
           <ManagementPlaceholder
-            title="Settings"
-            description="Staff settings can be split into this view when we have more than inline controls."
+            title={t("Settings")}
+            description={t(
+              "Staff settings can be split into this view when we have more than inline controls.",
+            )}
           />
         ) : null}
       </section>
@@ -1027,6 +1086,7 @@ function ManagementSidebar({
   reportCount?: number;
   userCount?: number;
 }) {
+  const { t, locale } = useTranslation();
   const [open, setOpen] = useState(false);
   const linksId = useId();
   const pickerRef = useRef<HTMLButtonElement>(null);
@@ -1061,7 +1121,7 @@ function ManagementSidebar({
         }}
       >
         {icon}
-        <span>{MANAGEMENT_VIEW_LABELS[view]}</span>
+        <span>{t(MANAGEMENT_VIEW_LABELS[view])}</span>
         {badge ? <small>{badge}</small> : null}
       </Link>
     );
@@ -1070,7 +1130,7 @@ function ManagementSidebar({
   return (
     <aside className="management-sidebar">
       <nav
-        aria-label="Management sections"
+        aria-label={t("Management sections")}
         onKeyDown={(event) => {
           if (event.key !== "Escape" || !open) return;
           event.preventDefault();
@@ -1086,25 +1146,25 @@ function ManagementSidebar({
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          <span className="management-sidebar-picker-section">Management section</span>{" "}
-          <strong>{MANAGEMENT_VIEW_LABELS[activeView]}</strong>
+          <span className="management-sidebar-picker-section">{t("Management section")}</span>{" "}
+          <strong>{t(MANAGEMENT_VIEW_LABELS[activeView])}</strong>
           <ChevronDown size={16} aria-hidden="true" />
         </button>
         <div className="management-sidebar-links" id={linksId}>
-          <div className="management-sidebar-heading">Management</div>
-          <div className="management-sidebar-section-title">Review</div>
+          <div className="management-sidebar-heading">{t("Management")}</div>
+          <div className="management-sidebar-section-title">{t("Review")}</div>
           <div className="management-sidebar-group">
             {sectionLink("abuse", <AlertTriangle size={15} />, queueBadge(abuseCount))}
             {sectionLink("reports", <ClipboardList size={15} />, queueBadge(reportCount))}
           </div>
 
-          <div className="management-sidebar-section-title">Queues</div>
+          <div className="management-sidebar-section-title">{t("Queues")}</div>
           <div className="management-sidebar-group">
             {sectionLink("duplicates", <PackageSearch size={15} />, queueBadge(duplicateCount))}
             {sectionLink("recent", <GitBranch size={15} />, queueBadge(recentCount))}
           </div>
 
-          <div className="management-sidebar-section-title">Staff tools</div>
+          <div className="management-sidebar-section-title">{t("Staff tools")}</div>
           {admin ? sectionLink("downloads", <Download size={15} />) : null}
           {sectionLink("search-insights", <PackageSearch size={15} />)}
           <div className="management-sidebar-group">
@@ -1112,7 +1172,7 @@ function ManagementSidebar({
               ? sectionLink(
                   "users",
                   <UserRound size={15} />,
-                  userCount === undefined ? undefined : formatWholeNumber(userCount),
+                  userCount === undefined ? undefined : formatWholeNumber(userCount, locale),
                 )
               : null}
             {sectionLink("skills", <Wrench size={15} />)}

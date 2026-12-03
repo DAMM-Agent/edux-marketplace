@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select";
+import { useTranslation } from "../../i18n";
 import {
   getSkillBadges,
   isSkillDeprecated,
@@ -59,6 +60,7 @@ function SkillActionFeedback({
   action: SkillAction;
   feedback?: ActionFeedback;
 }) {
+  const { t } = useTranslation();
   if (!feedback) return null;
   return (
     <p
@@ -70,7 +72,7 @@ function SkillActionFeedback({
       }
       role={feedback.type === "error" ? "alert" : "status"}
     >
-      {feedback.message}
+      {t(feedback.message)}
     </p>
   );
 }
@@ -88,6 +90,7 @@ function SkillToggleAction({
   label: string;
   onClick: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="grid content-start gap-2">
       <Button
@@ -98,7 +101,7 @@ function SkillToggleAction({
         aria-describedby={feedback ? actionFeedbackId(action) : undefined}
         onClick={onClick}
       >
-        {busy ?? label}
+        {t(busy ?? label)}
       </Button>
       <SkillActionFeedback action={action} feedback={feedback} />
     </div>
@@ -158,6 +161,7 @@ export function SkillsPage({
   onSetOfficialBadge: (skillId: Id<"skills">, official: boolean) => Promise<unknown>;
   onToggleSkillHidden: (skill: Doc<"skills">) => void;
 }) {
+  const { t, locale } = useTranslation();
   const skillId = selectedSkill?.skill?._id;
   const selection = useMemo(() => ({ slug: selectedSlug, skillId }), [selectedSlug, skillId]);
   const activeSelection = useRef<typeof selection | null>(null);
@@ -203,12 +207,12 @@ export function SkillsPage({
       await mutate();
       if (activeSelection.current !== selection) return;
       setFeedback({ type: "success", message: success });
-      toast.success(success);
+      toast.success(t(success));
     } catch (error) {
       if (activeSelection.current !== selection) return;
-      const message = formatMutationError(error);
+      const message = t(formatMutationError(error));
       setFeedback({ type: "error", message });
-      toast.error(message);
+      toast.error(t(message));
     } finally {
       inFlight.current.delete(key);
       if (activeSelection.current) setPending(new Map(inFlight.current));
@@ -217,9 +221,9 @@ export function SkillsPage({
 
   return (
     <div className="management-view">
-      <h2 className="section-title text-[1.2rem] m-0">Skill tools</h2>
+      <h2 className="section-title text-[1.2rem] m-0">{t("Skill tools")}</h2>
       <p className="section-subtitle m-0 mt-1">
-        Look up a skill by slug to manage it and view its audit history.
+        {t("Look up a skill by slug to manage it and view its audit history.")}
       </p>
       <form
         className="management-controls"
@@ -229,21 +233,22 @@ export function SkillsPage({
         }}
       >
         <label className="management-control management-search">
-          <span className="mono">Skill</span>
+          <span className="mono">{t("Skill")}</span>
           <input
             type="search"
-            placeholder="skill-slug"
+            placeholder={t("skill-slug")}
             value={skillSearch}
             onChange={(event) => onChangeSkillSearch(event.target.value)}
           />
         </label>
         <Button type="submit" disabled={!skillSearch.trim()}>
-          Manage
+          {t("Manage")}
         </Button>
       </form>
       {selectedSlug ? (
         <div className="section-subtitle mt-2">
-          Managing "{selectedSlug}" ·{" "}
+          {t('Managing "')}
+          {selectedSlug}" ·{" "}
           <Link
             to="/management"
             search={{
@@ -252,19 +257,22 @@ export function SkillsPage({
               plugin: undefined,
             }}
           >
-            Clear selection
+            {t("Clear selection")}
           </Link>
         </div>
       ) : null}
       <div className="management-list">
         {!selectedSlug ? (
           <div className="management-empty">
-            Enter a skill slug above, or use the Manage button on a skill in another view.
+            {t("Enter a skill slug above, or use the Manage button on a skill in another view.")}
           </div>
         ) : selectedSkill === undefined ? (
-          <div className="management-empty">Loading skill…</div>
+          <div className="management-empty">{t("Loading skill…")}</div>
         ) : !selectedSkill?.skill ? (
-          <div className="management-empty">No skill found for "{selectedSlug}".</div>
+          <div className="management-empty">
+            {t('No skill found for "')}
+            {selectedSlug}".
+          </div>
         ) : (
           (() => {
             const { skill, latestVersion, owner, canonical, forkOf, auditLogs } = selectedSkill;
@@ -307,10 +315,12 @@ export function SkillsPage({
                     {skill.displayName}
                   </Link>
                   <div className="section-subtitle m-0">
-                    @{owner?.handle ?? owner?.displayName ?? "user"} · v
-                    {latestVersion?.version ?? "—"} · updated {formatTimestamp(skill.updatedAt)} ·{" "}
-                    {moderationStatus}
-                    {badges.length ? ` · ${badges.join(", ").toLowerCase()}` : ""}
+                    @{owner?.handle ?? owner?.displayName ?? t("user")} · v
+                    {latestVersion?.version ?? "—"} {t("· updated")}{" "}
+                    {formatTimestamp(skill.updatedAt, locale)} · {t(moderationStatus)}
+                    {badges.length
+                      ? t(" · {{value0}}", { value0: badges.join(", ").toLowerCase() })
+                      : ""}
                   </div>
                   {skill.moderationFlags?.length ? (
                     <div className="management-tags">
@@ -320,30 +330,33 @@ export function SkillsPage({
                     </div>
                   ) : null}
                   <div className="management-sublist">
-                    <div className="section-subtitle m-0">Recent audit activity</div>
+                    <div className="section-subtitle m-0">{t("Recent audit activity")}</div>
                     <section className="management-override-panel management-audit-panel">
                       <div className="management-report-item">
-                        <span className="management-report-meta">Window</span>
-                        <span>Last {SKILL_AUDIT_LOG_LIMIT} entries for this skill.</span>
+                        <span className="management-report-meta">{t("Window")}</span>
+                        <span>
+                          {t("Last")} {SKILL_AUDIT_LOG_LIMIT} {t("entries for this skill.")}
+                        </span>
                       </div>
                       {auditLogs.length === 0 ? (
-                        <div className="section-subtitle m-0">No audit activity yet.</div>
+                        <div className="section-subtitle m-0">{t("No audit activity yet.")}</div>
                       ) : (
                         <div className="management-audit-list">
                           {auditLogs.map((entry) => {
                             const auditSummary = formatAuditMetadataSummary(
                               entry.action,
                               entry.metadata,
+                              t,
                             );
                             return (
                               <div key={entry._id} className="management-audit-item">
                                 <div className="management-report-item">
                                   <span className="management-report-meta">
-                                    {formatTimestamp(entry.createdAt)} ·{" "}
+                                    {formatTimestamp(entry.createdAt, locale)} ·{" "}
                                     {formatManagementUserLabel(entry.actor)}
                                   </span>
                                   <span>
-                                    {formatAuditActionLabel(entry.action, entry.metadata)}
+                                    {formatAuditActionLabel(entry.action, entry.metadata, t)}
                                   </span>
                                 </div>
                                 {auditSummary ? (
@@ -353,7 +366,7 @@ export function SkillsPage({
                                 ) : null}
                                 {entry.metadata ? (
                                   <details className="management-audit-details">
-                                    <summary>metadata</summary>
+                                    <summary>{t("metadata")}</summary>
                                     <pre className="management-audit-json">
                                       {JSON.stringify(entry.metadata, null, 2)}
                                     </pre>
@@ -370,20 +383,22 @@ export function SkillsPage({
                     <div className="col-span-full flex flex-wrap items-end gap-3">
                       <p id="management-duplicate-target" className="section-subtitle m-0 w-full">
                         {currentDuplicateSlug
-                          ? `Current duplicate target: ${currentDuplicateSlug}`
+                          ? t("Current duplicate target: {{value0}}", {
+                              value0: currentDuplicateSlug,
+                            })
                           : hasDuplicate
-                            ? "Current duplicate target unavailable."
-                            : "No duplicate target set."}
+                            ? t("Current duplicate target unavailable.")
+                            : t("No duplicate target set.")}
                       </p>
                       <label className="management-control management-control-stack flex-1 basis-48">
-                        <span className="mono">canonical skill slug</span>
+                        <span className="mono">{t("canonical skill slug")}</span>
                         <input
                           aria-describedby="management-duplicate-target"
                           className="management-field"
                           disabled={Boolean(setDuplicateBusy)}
                           value={selectedDuplicate}
                           onChange={(event) => onChangeSelectedDuplicate(event.target.value)}
-                          placeholder="canonical-slug"
+                          placeholder={t("canonical-slug")}
                         />
                       </label>
                       <Button
@@ -403,8 +418,8 @@ export function SkillsPage({
                         }}
                       >
                         {setDuplicateBusy === "Setting duplicate…"
-                          ? setDuplicateBusy
-                          : "Set duplicate"}
+                          ? t(setDuplicateBusy)
+                          : t("Set duplicate")}
                       </Button>
                       {hasDuplicate ? (
                         <Button
@@ -423,8 +438,8 @@ export function SkillsPage({
                           }
                         >
                           {setDuplicateBusy === "Clearing duplicate…"
-                            ? setDuplicateBusy
-                            : "Clear duplicate"}
+                            ? t(setDuplicateBusy)
+                            : t("Clear duplicate")}
                         </Button>
                       ) : null}
                       {feedback.duplicate ? (
@@ -436,18 +451,18 @@ export function SkillsPage({
                     {admin ? (
                       <>
                         <label className="management-control management-control-stack">
-                          <span className="mono">owner search</span>
+                          <span className="mono">{t("owner search")}</span>
                           <input
                             className="management-field"
                             type="search"
-                            placeholder="Search users by handle"
+                            placeholder={t("Search users by handle")}
                             value={ownerSearch}
                             onChange={(event) => onChangeOwnerSearch(event.target.value)}
                           />
                           <span className="management-count">{ownerSummary}</span>
                         </label>
                         <label className="management-control management-control-stack">
-                          <span className="mono">owner</span>
+                          <span className="mono">{t("owner")}</span>
                           <Select
                             value={selectedOwner}
                             disabled={Boolean(changeOwnerBusy)}
@@ -471,7 +486,7 @@ export function SkillsPage({
                           </Select>
                         </label>
                         <div className="management-control management-control-stack">
-                          <span className="mono">owner action</span>
+                          <span className="mono">{t("owner action")}</span>
                           <Button
                             className="management-action-btn"
                             type="button"
@@ -492,7 +507,7 @@ export function SkillsPage({
                               );
                             }}
                           >
-                            {changeOwnerBusy ?? "Change owner"}
+                            {changeOwnerBusy ? t(changeOwnerBusy) : t("Change owner")}
                           </Button>
                           <SkillActionFeedback action="owner" feedback={feedback.owner} />
                         </div>
@@ -506,7 +521,7 @@ export function SkillsPage({
                       to="/$owner/skills/$slug"
                       params={{ owner: ownerParam, slug: skill.slug }}
                     >
-                      View
+                      {t("View")}
                     </Link>
                   </Button>
                   <Button
@@ -514,13 +529,13 @@ export function SkillsPage({
                     type="button"
                     onClick={() => onToggleSkillHidden(skill)}
                   >
-                    {skill.softDeletedAt ? "Restore" : "Hide"}
+                    {skill.softDeletedAt ? t("Restore") : t("Hide")}
                   </Button>
                   <SkillToggleAction
                     action="featured"
                     busy={featuredBusy}
                     feedback={feedback.featured}
-                    label={isFeatured ? "Unfeature" : "Feature"}
+                    label={isFeatured ? t("Unfeature") : t("Feature")}
                     onClick={() =>
                       void runAction(
                         "featured",
@@ -537,7 +552,7 @@ export function SkillsPage({
                       variant="destructive"
                       onClick={() => onHardDeleteSkill(skill)}
                     >
-                      Hard delete
+                      {t("Hard delete")}
                     </Button>
                   ) : null}
                   {staff ? (
@@ -551,7 +566,7 @@ export function SkillsPage({
                         onBanUser(ownerUserId, `@${ownerHandle}`);
                       }}
                     >
-                      Ban user
+                      {t("Ban user")}
                     </Button>
                   ) : null}
                   {admin ? (
@@ -560,7 +575,7 @@ export function SkillsPage({
                         action="official"
                         busy={officialBusy}
                         feedback={feedback.official}
-                        label={isOfficial ? "Remove official" : "Mark official"}
+                        label={isOfficial ? t("Remove official") : t("Mark official")}
                         onClick={() =>
                           void runAction(
                             "official",
@@ -574,7 +589,7 @@ export function SkillsPage({
                         action="deprecated"
                         busy={deprecatedBusy}
                         feedback={feedback.deprecated}
-                        label={isDeprecated ? "Remove deprecated" : "Mark deprecated"}
+                        label={isDeprecated ? t("Remove deprecated") : t("Mark deprecated")}
                         onClick={() =>
                           void runAction(
                             "deprecated",

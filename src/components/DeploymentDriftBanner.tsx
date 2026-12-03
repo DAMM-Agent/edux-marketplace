@@ -1,6 +1,7 @@
 import { useQueries } from "convex/react";
 import { Component, useEffect, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
+import { useTranslation } from "../i18n";
 import { getDeploymentDriftInfo } from "../lib/deploymentDrift";
 import { getRuntimeEnv } from "../lib/runtimeEnv";
 
@@ -48,6 +49,8 @@ class DeploymentDriftBannerBoundary extends Component<
 }
 
 function DeploymentDriftBannerContent() {
+  const { t } = useTranslation();
+
   const deploymentInfoResult = useQueries(DEPLOYMENT_INFO_QUERY).deploymentInfo;
   const deploymentInfo = deploymentInfoResult instanceof Error ? null : deploymentInfoResult;
   const drift = getDeploymentDriftInfo({
@@ -71,8 +74,9 @@ function DeploymentDriftBannerContent() {
       role="alert"
       className="mx-auto mt-4 w-[min(1100px,calc(100vw-32px))] rounded-[var(--oc-radius-surface)] border border-status-warning-fg/40 bg-status-warning-bg px-4 py-3 text-[var(--oc-font-size-md)] leading-[1.4] text-status-warning-fg"
     >
-      Deploy mismatch detected. Frontend expects backend build <code>{drift.expectedBuildSha}</code>{" "}
-      but Convex reports <code>{drift.actualBuildSha}</code>.
+      {t("Deploy mismatch detected. Frontend expects backend build") + " "}
+      <code>{drift.expectedBuildSha}</code> {t("but Convex reports") + " "}
+      <code>{drift.actualBuildSha}</code>.
     </div>
   );
 }

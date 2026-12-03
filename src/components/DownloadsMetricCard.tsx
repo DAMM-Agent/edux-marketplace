@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "../i18n";
 import {
   buildDownloadsTrendForPeriod,
   DOWNLOAD_TREND_PERIODS,
@@ -25,8 +26,10 @@ function DownloadsMetricPeriodTabs({
   period: DownloadTrendPeriod;
   onPeriodChange: (period: DownloadTrendPeriod) => void;
 }) {
+  const { t } = useTranslation();
+
   return (
-    <div className="downloads-metric-tabs" role="tablist" aria-label="Download period">
+    <div className="downloads-metric-tabs" role="tablist" aria-label={t("Download period")}>
       {DOWNLOAD_TREND_PERIODS.map((tab) => (
         <button
           key={tab.id}

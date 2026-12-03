@@ -34,6 +34,10 @@ const fetch = createStartHandler(async (ctx) => {
       allowLocalDevelopment: isLocalDevelopmentRequestUrl(ctx.request.url),
     }),
   );
+  // HTML contains language preferences and a per-request CSP nonce.
+  ctx.responseHeaders.set("Cache-Control", "private, no-store");
+  const vary = ctx.responseHeaders.get("Vary");
+  ctx.responseHeaders.set("Vary", [vary, "Cookie", "Accept-Language"].filter(Boolean).join(", "));
   return defaultStreamHandler(ctx);
 });
 

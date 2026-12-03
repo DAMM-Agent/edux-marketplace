@@ -5,6 +5,7 @@ import {
   MAX_PLUGIN_PORTAL_ENTRIES,
 } from "../../convex/lib/pluginPortalArchive";
 import { MAX_PUBLISH_FILE_BYTES, MAX_PUBLISH_TOTAL_BYTES } from "../../convex/lib/publishLimits";
+import { useTranslation } from "../i18n";
 import type { PackagePickSource } from "../lib/pluginPortalSelection";
 import { expandDroppedItems } from "../lib/uploadFiles";
 import { formatBytes } from "../lib/uploadUtils";
@@ -119,6 +120,8 @@ export function PackageSourceChooser(props: {
   onClearFiles: () => void;
   emptyStateLayout?: boolean;
 }) {
+  const { t } = useTranslation();
+
   const [isDragging, setIsDragging] = useState(false);
   const archiveInputRef = useRef<HTMLInputElement | null>(null);
   const directoryInputRef = useRef<HTMLInputElement | null>(null);
@@ -210,7 +213,9 @@ export function PackageSourceChooser(props: {
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <strong className="text-sm text-[color:var(--ink)]">Package detected</strong>
+                  <strong className="text-sm text-[color:var(--ink)]">
+                    {t("Package detected")}
+                  </strong>
                   <span className="text-xs text-[color:var(--ink-soft)]">{fileSummary}</span>
                 </div>
               </div>
@@ -239,7 +244,7 @@ export function PackageSourceChooser(props: {
                   props.onClearFiles();
                 }}
               >
-                Clear package
+                {t("Clear package")}
               </button>
             </div>
           </div>
@@ -265,7 +270,7 @@ export function PackageSourceChooser(props: {
               })}
               {hiddenPackagePathCount > 0 ? (
                 <div className="px-3 py-1.5 text-xs text-[color:var(--ink-soft)]">
-                  +{hiddenPackagePathCount} more
+                  +{hiddenPackagePathCount} {" " + t("more")}
                 </div>
               ) : null}
             </div>
@@ -275,19 +280,22 @@ export function PackageSourceChooser(props: {
               <div className="flex flex-col gap-1">
                 <p>
                   {props.selectedSourceKind === "folder"
-                    ? "The listed files will upload together as one ZIP."
-                    : "Your entire archive will upload unchanged. Check for private or hidden files before publishing."}
+                    ? t("The listed files will upload together as one ZIP.")
+                    : t(
+                        "Your entire archive will upload unchanged. Check for private or hidden files before publishing.",
+                      )}
                 </p>
                 {props.repackDownload ? (
                   <p>
-                    ClawHub will rebuild the download as a ZIP so the installer uses the detected
-                    plugin root. Signatures for the original archive will not apply to that
-                    download.
+                    {t(
+                      "ClawHub will rebuild the download as a ZIP so the installer uses the detected plugin root. Signatures for the original archive will not apply to that download.",
+                    )}
                   </p>
                 ) : null}
                 {props.ignoredPaths.length > 0 ? (
                   <p>
-                    Ignored: {props.ignoredPaths.slice(0, 4).join(", ")}
+                    {t("Ignored:") + " "}
+                    {props.ignoredPaths.slice(0, 4).join(", ")}
                     {props.ignoredPaths.length > 4 ? ", ..." : ""}
                   </p>
                 ) : null}
@@ -317,16 +325,18 @@ export function PackageSourceChooser(props: {
             <div className="relative z-[1] flex w-full flex-col items-center gap-3">
               <div className="flex items-center gap-3">
                 <Upload className="h-4 w-4 text-[color:var(--ink-soft)]" aria-hidden="true" />
-                <strong className="text-[color:var(--ink)]">Upload plugin first</strong>
+                <strong className="text-[color:var(--ink)]">{t("Upload plugin first")}</strong>
               </div>
               <span className="max-w-[520px] text-sm text-[color:var(--ink-soft)]">
-                Drop one plugin folder or a .zip, .tgz, or .tar.gz archive here.
+                {t("Drop one plugin folder or a .zip, .tgz, or .tar.gz archive here.")}
               </span>
               <span className="text-xs text-[color:var(--ink-soft)]">
-                Up to {MAX_PUBLISH_FILE_BYTES / 2 ** 20} MiB per file,{" "}
-                {MAX_PUBLISH_TOTAL_BYTES / 2 ** 20} MiB unpacked, and{" "}
-                {MAX_PLUGIN_PORTAL_ARCHIVE_BYTES / 2 ** 20} MiB per archive. Maximum{" "}
-                {MAX_PLUGIN_PORTAL_ENTRIES.toLocaleString("en-US")} entries, including directories.
+                {t("Up to") + " "}
+                {MAX_PUBLISH_FILE_BYTES / 2 ** 20} {" " + t("MiB per file,")}{" "}
+                {MAX_PUBLISH_TOTAL_BYTES / 2 ** 20} {" " + t("MiB unpacked, and")}{" "}
+                {MAX_PLUGIN_PORTAL_ARCHIVE_BYTES / 2 ** 20} {" " + t("MiB per archive. Maximum")}{" "}
+                {MAX_PLUGIN_PORTAL_ENTRIES.toLocaleString("en-US")}{" "}
+                {" " + t("entries, including directories.")}
               </span>
               <div className="flex gap-3 pt-2">
                 <Button
@@ -335,7 +345,7 @@ export function PackageSourceChooser(props: {
                   size="sm"
                   onClick={() => archiveInputRef.current?.click()}
                 >
-                  Choose file
+                  {t("Choose file")}
                 </Button>
                 <Button
                   disabled={props.disabled}
@@ -343,7 +353,7 @@ export function PackageSourceChooser(props: {
                   size="sm"
                   onClick={() => directoryInputRef.current?.click()}
                 >
-                  Choose folder
+                  {t("Choose folder")}
                 </Button>
               </div>
             </div>

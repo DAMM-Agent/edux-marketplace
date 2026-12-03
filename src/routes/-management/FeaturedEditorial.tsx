@@ -7,8 +7,9 @@ import {
 } from "../../../convex/lib/featuredSelections";
 import { Alert, AlertDescription } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
+import { useTranslation } from "../../i18n";
 import { getUserFacingConvexError } from "../../lib/convexError";
-import { insightTime as date } from "./insightTime";
+import { insightTime } from "./insightTime";
 
 export function FeaturedEditorial({
   artifactKind,
@@ -17,6 +18,8 @@ export function FeaturedEditorial({
   artifactKind: "plugin" | "skill";
   reportRevision?: number;
 }) {
+  const { t, locale } = useTranslation();
+  const date = (value: number | null) => t(insightTime(value));
   const state = useQuery(api.featuredSelections.get, { artifactKind });
   const save = useMutation(api.featuredSelections.saveEditorial);
   const [draft, setDraft] = useState<{ revision: number; items: EditorialSelection[] } | null>(
@@ -33,7 +36,7 @@ export function FeaturedEditorial({
     saveControlsRef.current?.scrollIntoView?.({ block: "nearest" });
     saveErrorRef.current?.focus({ preventScroll: true });
   }, [error]);
-  if (!state) return <p role="status">Loading saved Featured selections…</p>;
+  if (!state) return <p role="status">{t("Loading saved Featured selections…")}</p>;
   const published = state.published;
   const editing = artifactKind === "plugin" && draft !== null;
   const stale = editing && draft.revision !== state.revision;
@@ -76,14 +79,18 @@ export function FeaturedEditorial({
     }
   }
   return (
-    <section className="featured-editorial" aria-label="Saved Featured selections">
+    <section className="featured-editorial" aria-label={t("Saved Featured selections")}>
       <div className="search-insights-header">
         <div>
-          <h2>Saved Featured selections</h2>
+          <h2>{t("Saved Featured selections")}</h2>
           <p>
             {published
-              ? `${published.items.length} published ${artifactKind === "plugin" ? "plugins" : "skills"} · ${date(published.at)}`
-              : "No approved selection has been published through this workflow yet."}
+              ? t("{{value0}} published {{value1}} · {{value2}}", {
+                  value0: published.items.length,
+                  value1: artifactKind === "plugin" ? t("plugins") : t("skills"),
+                  value2: date(published.at),
+                })
+              : t("No approved selection has been published through this workflow yet.")}
           </p>
         </div>
         {artifactKind === "plugin" && !editing ? (
@@ -98,7 +105,7 @@ export function FeaturedEditorial({
               setMessage(null);
             }}
           >
-            Edit editorial choices
+            {t("Edit editorial choices")}
           </Button>
         ) : null}
       </div>
@@ -106,41 +113,51 @@ export function FeaturedEditorial({
       reportRevision !== undefined &&
       reportRevision !== state.revision ? (
         <p role="alert">
-          The report uses editorial revision {reportRevision}; saved choices are revision{" "}
-          {state.revision}. Refresh before approving publication.
+          {t("The report uses editorial revision")} {reportRevision}
+          {t("; saved choices are revision")} {state.revision}
+          {t(". Refresh before approving publication.")}
         </p>
       ) : null}
       {artifactKind === "plugin" ? (
         <p>
-          Eight editorial slots stay reserved, followed by eight distinct download-ranked plugins.
-          Saving choices does not publish them.
+          {t(
+            "Eight editorial slots stay reserved, followed by eight distinct download-ranked plugins. Saving choices does not publish them.",
+          )}
         </p>
       ) : (
         <p>
-          Sixteen eligible native ClawHub skills, ranked by recorded installs. No editorial slots.
+          {t(
+            "Sixteen eligible native ClawHub skills, ranked by recorded installs. No editorial slots.",
+          )}
         </p>
       )}
       {published ? (
         <details>
-          <summary>Published order and evidence</summary>
+          <summary>{t("Published order and evidence")}</summary>
           <p>
-            {date(published.periodStart)} inclusive to {date(published.periodEnd)} exclusive.
-            Published by staff {published.byUserId}.
+            {date(published.periodStart)} {t("inclusive to")} {date(published.periodEnd)}{" "}
+            {t("exclusive. Published by staff")} {published.byUserId}.
           </p>
           <ol>
             {published.items.map((item) => (
               <li key={item.id}>
                 <strong>{item.id}</strong> · {item.version} ·{" "}
                 {item.selectionBasis === "editorial"
-                  ? "Editorial"
+                  ? t("Editorial")
                   : item.downloads30d !== undefined
-                    ? "Metered ClawHub downloads"
-                    : "Recorded installs"}
+                    ? t("Metered ClawHub downloads")
+                    : t("Recorded installs")}
                 {item.downloads30d !== undefined
-                  ? ` · ${item.downloads30d.toLocaleString()} downloads / 30 days · ${item.downloads7d?.toLocaleString() ?? "Unknown"} / final 7 days`
+                  ? t(" · {{value0}} downloads / 30 days · {{value1}} / final 7 days", {
+                      value0: item.downloads30d.toLocaleString(locale),
+                      value1: item.downloads7d?.toLocaleString(locale) ?? t("Unknown"),
+                    })
                   : item.installs30d === undefined
                     ? null
-                    : ` · ${item.installs30d.toLocaleString()} installs / 30 days · ${item.installs7d?.toLocaleString() ?? "Unknown"} / final 7 days`}
+                    : t(" · {{value0}} installs / 30 days · {{value1}} / final 7 days", {
+                        value0: item.installs30d.toLocaleString(locale),
+                        value1: item.installs7d?.toLocaleString(locale) ?? t("Unknown"),
+                      })}
                 <p>{item.reason}</p>
               </li>
             ))}
@@ -154,20 +171,26 @@ export function FeaturedEditorial({
             void saveDraft();
           }}
         >
-          <p>Editing revision {draft.revision}. Order determines editorial positions.</p>
+          <p>
+            {t("Editing revision")} {draft.revision}
+            {t(". Order determines editorial positions.")}
+          </p>
           {stale ? (
             <p role="alert">
-              The saved editorial choices changed while you were editing. Cancel and reload before
-              saving.
+              {t(
+                "The saved editorial choices changed while you were editing. Cancel and reload before saving.",
+              )}
             </p>
           ) : null}
           <ol className="featured-editorial-list">
             {draft.items.map((item, index) => (
               <li key={index}>
                 <fieldset disabled={saving} className="featured-editorial-row">
-                  <legend>Editorial slot {index + 1}</legend>
+                  <legend>
+                    {t("Editorial slot")} {index + 1}
+                  </legend>
                   <label>
-                    Plugin name
+                    {t("Plugin name")}
                     <input
                       required
                       maxLength={200}
@@ -179,7 +202,7 @@ export function FeaturedEditorial({
                     />
                   </label>
                   <label>
-                    Display name
+                    {t("Display name")}
                     <input
                       required
                       maxLength={120}
@@ -188,7 +211,7 @@ export function FeaturedEditorial({
                     />
                   </label>
                   <label className="featured-editorial-reason">
-                    Editorial reason
+                    {t("Editorial reason")}
                     <textarea
                       required
                       maxLength={500}
@@ -202,18 +225,18 @@ export function FeaturedEditorial({
                       variant="outline"
                       disabled={index === 0}
                       onClick={() => move(index, -1)}
-                      aria-label={`Move slot ${index + 1} up`}
+                      aria-label={t("Move slot {{value0}} up", { value0: index + 1 })}
                     >
-                      Move up
+                      {t("Move up")}
                     </Button>
                     <Button
                       type="button"
                       variant="outline"
                       disabled={index === draft.items.length - 1}
                       onClick={() => move(index, 1)}
-                      aria-label={`Move slot ${index + 1} down`}
+                      aria-label={t("Move slot {{value0}} down", { value0: index + 1 })}
                     >
-                      Move down
+                      {t("Move down")}
                     </Button>
                     <Button
                       type="button"
@@ -228,7 +251,7 @@ export function FeaturedEditorial({
                         )
                       }
                     >
-                      Clear slot {index + 1}
+                      {t("Clear slot")} {index + 1}
                     </Button>
                   </div>
                 </fieldset>
@@ -239,7 +262,7 @@ export function FeaturedEditorial({
             {error ? (
               <Alert ref={saveErrorRef} tabIndex={-1} variant="destructive">
                 <AlertDescription>
-                  <strong>Could not save editorial choices.</strong> {error}
+                  <strong>{t("Could not save editorial choices.")}</strong> {t(error)}
                 </AlertDescription>
               </Alert>
             ) : null}
@@ -261,11 +284,11 @@ export function FeaturedEditorial({
                   )
                 }
               >
-                Add editorial choice
+                {t("Add editorial choice")}
               </Button>
             ) : null}
             <Button type="submit" disabled={saving || stale}>
-              {saving ? "Saving…" : "Save editorial choices"}
+              {saving ? t("Saving…") : t("Save editorial choices")}
             </Button>
             <Button
               type="button"
@@ -276,29 +299,31 @@ export function FeaturedEditorial({
                 setError(null);
               }}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
           </div>
         </form>
       ) : artifactKind === "plugin" ? (
         <details>
-          <summary>Current editorial reservations · revision {state.revision}</summary>
+          <summary>
+            {t("Current editorial reservations · revision")} {state.revision}
+          </summary>
           <ol>
             {Array.from({ length: FEATURED_EDITORIAL_SLOTS }, (_, index) => {
               const reservation = state.reservations[index];
               const pending = !reservation?.currentArtifact?.eligibleForFeatured;
               return (
                 <li key={index}>
-                  <strong>{reservation?.displayName ?? "Unassigned editorial slot"}</strong>
-                  {reservation ? ` · ${reservation.name}` : ""} ·{" "}
-                  {pending ? "Pending" : "Ready for review"}
+                  <strong>{reservation?.displayName ?? t("Unassigned editorial slot")}</strong>
+                  {reservation ? t(" · {{value0}}", { value0: reservation.name }) : ""} ·{" "}
+                  {pending ? t("Pending") : t("Ready for review")}
                   <p>
-                    {reservation?.reason ?? "This slot stays reserved for an editorial choice."}
+                    {reservation?.reason ?? t("This slot stays reserved for an editorial choice.")}
                   </p>
                   {pending ? (
                     <p>
-                      {reservation?.pendingReasons.join(", ") || "No plugin selected"}. Not shown as
-                      a public card.
+                      {reservation?.pendingReasons.join(", ") || t("No plugin selected")}
+                      {t(". Not shown as a public card.")}
                     </p>
                   ) : null}
                 </li>
@@ -307,7 +332,7 @@ export function FeaturedEditorial({
           </ol>
         </details>
       ) : null}
-      {message ? <p role="status">{message}</p> : null}
+      {message ? <p role="status">{t(message)}</p> : null}
     </section>
   );
 }

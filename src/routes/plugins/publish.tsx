@@ -30,6 +30,8 @@ import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Textarea } from "../../components/ui/textarea";
 import { VersionInput } from "../../components/VersionInput";
+import { useTranslation } from "../../i18n";
+import { translateAccountMessage } from "../../i18n/accountMessages";
 import { captureAnalyticsOperation, emitAnalytics } from "../../lib/analyticsEvents";
 import { copyText } from "../../lib/clipboard";
 import {
@@ -177,22 +179,30 @@ function portalFailure(stage: PortalStage, error: unknown, reference: string): P
 }
 
 function PluginPublishError({ error }: { error: PortalFailure }) {
+  const { t } = useTranslation();
+
   const [copyStatus, setCopyStatus] = useState("");
   return (
     <div className="plugin-publish-error-text" role="alert">
       <p>
-        <strong>{error.stage} failed.</strong> {error.message}
+        <strong>
+          {t(error.stage)} {t("failed.")}
+        </strong>{" "}
+        {translateAccountMessage(error.message, t)}
       </p>
       <p>
         {error.stage === "Release"
-          ? "Your archive is uploaded. For a temporary failure, retry the release without uploading it again."
+          ? t(
+              "Your archive is uploaded. For a temporary failure, retry the release without uploading it again.",
+            )
           : error.stage !== "Preparation"
-            ? "Your archive is ready. Retry the upload without selecting it again."
-            : "Check the package and choose it again."}
+            ? t("Your archive is ready. Retry the upload without selecting it again.")
+            : t("Check the package and choose it again.")}
       </p>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span>
-          Support reference: <code>{error.reference}</code>
+          {t("Support reference: ")}
+          <code>{error.reference}</code>
         </span>
         <Button
           type="button"
@@ -203,7 +213,7 @@ function PluginPublishError({ error }: { error: PortalFailure }) {
             setCopyStatus(ok ? "Copied" : "Copy failed — select the reference above");
           }}
         >
-          {copyStatus || "Copy reference"}
+          {copyStatus || t("Copy reference")}
         </Button>
       </div>
     </div>
@@ -211,6 +221,8 @@ function PluginPublishError({ error }: { error: PortalFailure }) {
 }
 
 export function PublishPluginRoute() {
+  const { t } = useTranslation();
+
   const search = useSearch({ from: "/plugins/publish" });
   const navigate = useNavigate();
   const { isAuthenticated, isLoading: isAuthLoading, me } = useAuthStatus();
@@ -661,8 +673,8 @@ export function PublishPluginRoute() {
       >
         <Container size="narrow">
           <EmptyState
-            title="Sign in to publish a plugin"
-            description="You need to be signed in to publish plugins on ClawHub."
+            title={t("Sign in to publish a plugin")}
+            description={t("You need to be signed in to publish plugins on ClawHub.")}
           >
             <SignInButton />
           </EmptyState>
@@ -686,18 +698,19 @@ export function PublishPluginRoute() {
         >
           <div className={isNewPluginPublishEmpty ? "publish-empty-heading" : undefined}>
             <h1 className="mb-2 font-display text-2xl font-bold text-[color:var(--ink)]">
-              {search.name ? "Publish Plugin Release" : "Publish Plugin"}
+              {search.name ? t("Publish Plugin Release") : t("Publish Plugin")}
             </h1>
             <p className="text-sm text-[color:var(--ink-soft)]">
               {isNewPluginPublishEmpty
-                ? "Publish your plugin to ClawHub so others can discover and install it."
-                : "Review the detected plugin details before publishing."}
+                ? t("Publish your plugin to ClawHub so others can discover and install it.")
+                : t("Review the detected plugin details before publishing.")}
             </p>
             {search.name ? (
               <p className="text-sm text-[color:var(--ink-soft)]">
-                Prefilled for {search.displayName ?? search.name}
+                {t("Prefilled for ")}
+                {search.displayName ?? search.name}
                 {search.nextVersion && semver.valid(search.nextVersion)
-                  ? ` \u00b7 suggested ${search.nextVersion}`
+                  ? t(" · suggested {{value1}}", { value1: search.nextVersion })
                   : ""}
               </p>
             ) : null}
@@ -711,7 +724,7 @@ export function PublishPluginRoute() {
           >
             <Button asChild variant="outline" size="sm" className="w-fit">
               <a href={PLUGIN_PUBLISHING_GUIDE_URL} target="_blank" rel="noreferrer">
-                Plugin docs
+                {t("Plugin docs")}
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </Button>
@@ -736,7 +749,7 @@ export function PublishPluginRoute() {
         />
 
         {stage === "Preparation" ? (
-          <p role="status">Checking plugin files and preparing the archive…</p>
+          <p role="status">{t("Checking plugin files and preparing the archive…")}</p>
         ) : null}
         {error?.stage === "Preparation" ? (
           <PluginPublishError key={error.reference} error={error} />
@@ -750,28 +763,28 @@ export function PublishPluginRoute() {
               aria-disabled={isMetadataLocked}
             >
               <h2 className="font-display text-lg font-bold leading-tight text-[color:var(--ink)]">
-                Details
+                {t("Details")}
               </h2>
               <div className="flex flex-col gap-5">
                 <div className="grid gap-x-4 gap-y-4 md:grid-cols-2">
                   <div className="flex flex-col gap-2">
                     <Label htmlFor="pluginName">
-                      Plugin name
+                      {t("Plugin name")}
                       <RequiredIndicator />
                     </Label>
                     <Input
                       id="pluginName"
-                      placeholder="Plugin name"
+                      placeholder={t("Plugin name")}
                       value={name}
                       disabled={metadataDisabled || Boolean(staged)}
                       onChange={(event) => setName(event.target.value)}
                     />
                   </div>
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="pluginDisplayName">Display name</Label>
+                    <Label htmlFor="pluginDisplayName">{t("Display name")}</Label>
                     <Input
                       id="pluginDisplayName"
-                      placeholder="Display name"
+                      placeholder={t("Display name")}
                       value={displayName}
                       disabled={metadataDisabled}
                       onChange={(event) => setDisplayName(event.target.value)}
@@ -779,24 +792,24 @@ export function PublishPluginRoute() {
                   </div>
                   <div className="flex flex-col gap-2">
                     <Label htmlFor="pluginVersion">
-                      Version
+                      {t("Version")}
                       <RequiredIndicator />
                     </Label>
                     <VersionInput
                       id="pluginVersion"
-                      placeholder="Version"
+                      placeholder={t("Version")}
                       value={version}
                       disabled={metadataDisabled || Boolean(staged)}
                       onValueChange={setVersion}
                     />
                   </div>
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="pluginFamily">Package type</Label>
+                    <Label htmlFor="pluginFamily">{t("Package type")}</Label>
                     <div
                       id="pluginFamily"
                       className="min-h-[44px] w-full rounded-[var(--radius-sm)] border border-[rgba(29,59,78,0.22)] bg-[rgba(255,255,255,0.94)] px-3.5 py-[13px] text-sm text-[color:var(--ink)] dark:border-[rgba(255,255,255,0.12)] dark:bg-[rgba(14,28,37,0.84)]"
                     >
-                      {family === "code-plugin" ? "Code plugin" : "Bundle plugin"}
+                      {family === "code-plugin" ? t("Code plugin") : t("Bundle plugin")}
                     </div>
                   </div>
                   <CatalogMetadataFields
@@ -814,19 +827,19 @@ export function PublishPluginRoute() {
                   {family === "bundle-plugin" ? (
                     <>
                       <div className="flex flex-col gap-2">
-                        <Label htmlFor="pluginBundleFormat">Bundle format</Label>
+                        <Label htmlFor="pluginBundleFormat">{t("Bundle format")}</Label>
                         <Input
                           id="pluginBundleFormat"
-                          placeholder="Bundle format"
+                          placeholder={t("Bundle format")}
                           value={bundleFormat ?? ""}
                           readOnly
                         />
                       </div>
                       <div className="flex flex-col gap-2">
-                        <Label htmlFor="pluginHostTargets">Host targets</Label>
+                        <Label htmlFor="pluginHostTargets">{t("Host targets")}</Label>
                         <Input
                           id="pluginHostTargets"
-                          placeholder="Host targets (comma separated)"
+                          placeholder={t("Host targets (comma separated)")}
                           value={hostTargets}
                           disabled={metadataDisabled}
                           onChange={(event) => setHostTargets(event.target.value)}
@@ -836,19 +849,19 @@ export function PublishPluginRoute() {
                   ) : null}
                   {ownerScopeError ? (
                     <Badge variant="warning" className="md:col-span-2">
-                      <span>{ownerScopeError}</span>
+                      <span>{translateAccountMessage(ownerScopeError, t)}</span>
                       <a
                         href={DocsLinks.clawhub.packageScopeFaq}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="underline underline-offset-2"
                       >
-                        Learn how publishing works
+                        {t("Learn how publishing works")}
                       </a>
                     </Badge>
                   ) : null}
                   <div className="flex flex-col gap-2 md:col-span-2">
-                    <Label htmlFor="pluginOwner">Publishing as</Label>
+                    <Label htmlFor="pluginOwner">{t("Publishing as")}</Label>
                     <PublisherOwnerSelect
                       id="pluginOwner"
                       value={ownerHandle}
@@ -868,21 +881,21 @@ export function PublishPluginRoute() {
               <div className="flex flex-col gap-5">
                 <div>
                   <h2 className="font-display text-lg font-bold leading-tight text-[color:var(--ink)]">
-                    Source
+                    {t("Source")}
                   </h2>
                 </div>
                 <div className="grid gap-x-4 gap-y-4 md:grid-cols-2">
                   <div className="flex flex-col gap-2">
                     <FieldLabelWithHelp
                       htmlFor="pluginSourceRepo"
-                      help="Use owner/repo, for example openclaw/demo-plugin."
+                      help={t("Use owner/repo, for example openclaw/demo-plugin.")}
                       required={sourceFieldsRequired}
                     >
-                      GitHub repository
+                      {t("GitHub repository")}
                     </FieldLabelWithHelp>
                     <Input
                       id="pluginSourceRepo"
-                      placeholder="owner/repo"
+                      placeholder={t("owner/repo")}
                       value={sourceRepo}
                       disabled={metadataDisabled}
                       required={sourceFieldsRequired}
@@ -892,14 +905,16 @@ export function PublishPluginRoute() {
                   <div className="flex flex-col gap-2">
                     <FieldLabelWithHelp
                       htmlFor="pluginSourceCommit"
-                      help="Use the exact Git commit SHA for this release, preferably the full hash."
+                      help={t(
+                        "Use the exact Git commit SHA for this release, preferably the full hash.",
+                      )}
                       required={sourceFieldsRequired}
                     >
-                      Commit SHA
+                      {t("Commit SHA")}
                     </FieldLabelWithHelp>
                     <Input
                       id="pluginSourceCommit"
-                      placeholder="Full commit SHA"
+                      placeholder={t("Full commit SHA")}
                       value={sourceCommit}
                       disabled={metadataDisabled}
                       required={sourceFieldsRequired}
@@ -910,31 +925,35 @@ export function PublishPluginRoute() {
                         <span>
                           {readmeAssetWarning.showResolvableMissingSource ? (
                             <>
-                              Your README references{" "}
+                              {t("Your README references")}{" "}
                               {readmeAssetWarning.resolvableTotal === 1
-                                ? "a package-relative image path"
-                                : `${readmeAssetWarning.resolvableTotal} package-relative image paths`}{" "}
+                                ? t("a package-relative image path")
+                                : t("{{value1}} package-relative image paths", {
+                                    value1: readmeAssetWarning.resolvableTotal,
+                                  })}{" "}
                               ({readmeAssetWarning.resolvableSamples.slice(0, 3).join(", ")}
-                              {readmeAssetWarning.resolvableSamples.length > 3 ? ", \u2026" : ""}).
-                              Without Source repo + Commit SHA the plugin detail page can't resolve
-                              them to your source host, so they will 404. Fill in GitHub repository
-                              + Commit SHA (and Package path if the package isn't at the repo root)
-                              to serve them from raw.githubusercontent.com, or rewrite them to
-                              absolute URLs in the README.
+                              {readmeAssetWarning.resolvableSamples.length > 3 ? ", \u2026" : ""}
+                              {t(
+                                "). Without Source repo + Commit SHA the plugin detail page can't resolve them to your source host, so they will 404. Fill in GitHub repository + Commit SHA (and Package path if the package isn't at the repo root) to serve them from raw.githubusercontent.com, or rewrite them to absolute URLs in the README.",
+                              )}
                             </>
                           ) : null}
                           {readmeAssetWarning.showSourcePathReminder &&
                           readmeAssetWarning.resolvedBaseUrl ? (
                             <>
-                              Your README references{" "}
+                              {t("Your README references")}{" "}
                               {readmeAssetWarning.resolvableTotal === 1
-                                ? "a package-relative image path"
-                                : `${readmeAssetWarning.resolvableTotal} package-relative image paths`}{" "}
+                                ? t("a package-relative image path")
+                                : t("{{value1}} package-relative image paths", {
+                                    value1: readmeAssetWarning.resolvableTotal,
+                                  })}{" "}
                               ({readmeAssetWarning.resolvableSamples.slice(0, 3).join(", ")}
-                              {readmeAssetWarning.resolvableSamples.length > 3 ? ", \u2026" : ""}).
-                              They will be served from {readmeAssetWarning.resolvedBaseUrl} — make
-                              sure Package path matches where this package lives in the repo, or the
-                              images will 404.
+                              {readmeAssetWarning.resolvableSamples.length > 3 ? ", \u2026" : ""}
+                              {t("). They will be served from ")}
+                              {readmeAssetWarning.resolvedBaseUrl}{" "}
+                              {t(
+                                "— make sure Package path matches where this package lives in the repo, or the images will 404.",
+                              )}
                             </>
                           ) : null}
                           {(readmeAssetWarning.showResolvableMissingSource ||
@@ -944,16 +963,17 @@ export function PublishPluginRoute() {
                             : null}
                           {readmeAssetWarning.showUnresolvable ? (
                             <>
-                              Your README also references{" "}
+                              {t("Your README also references")}{" "}
                               {readmeAssetWarning.unresolvableTotal === 1
-                                ? "a root-absolute image path"
-                                : `${readmeAssetWarning.unresolvableTotal} root-absolute image paths`}{" "}
+                                ? t("a root-absolute image path")
+                                : t("{{value1}} root-absolute image paths", {
+                                    value1: readmeAssetWarning.unresolvableTotal,
+                                  })}{" "}
                               ({readmeAssetWarning.unresolvableSamples.slice(0, 3).join(", ")}
                               {readmeAssetWarning.unresolvableSamples.length > 3 ? ", \u2026" : ""}
-                              ). These start with "/" and are resolved against the page origin, not
-                              the package, so Source repo + Commit SHA cannot rewrite them — please
-                              replace them with absolute URLs or package-relative paths in the
-                              README.
+                              {t(
+                                '). These start with "/" and are resolved against the page origin, not the package, so Source repo + Commit SHA cannot rewrite them — please replace them with absolute URLs or package-relative paths in the README.',
+                              )}
                             </>
                           ) : null}
                         </span>
@@ -963,13 +983,13 @@ export function PublishPluginRoute() {
                   <div className="flex flex-col gap-2">
                     <FieldLabelWithHelp
                       htmlFor="pluginSourceRef"
-                      help="Optional tag or branch that points at the release source."
+                      help={t("Optional tag or branch that points at the release source.")}
                     >
-                      Tag or branch
+                      {t("Tag or branch")}
                     </FieldLabelWithHelp>
                     <Input
                       id="pluginSourceRef"
-                      placeholder="v1.0.0 or main"
+                      placeholder={t("v1.0.0 or main")}
                       value={sourceRef}
                       disabled={metadataDisabled}
                       onChange={(event) => setSourceRef(event.target.value)}
@@ -978,9 +998,11 @@ export function PublishPluginRoute() {
                   <div className="flex flex-col gap-2">
                     <FieldLabelWithHelp
                       htmlFor="pluginSourcePath"
-                      help="Use . when the package is at the repo root; otherwise use its subfolder path."
+                      help={t(
+                        "Use . when the package is at the repo root; otherwise use its subfolder path.",
+                      )}
                     >
-                      Package path
+                      {t("Package path")}
                     </FieldLabelWithHelp>
                     <Input
                       id="pluginSourcePath"
@@ -1001,18 +1023,18 @@ export function PublishPluginRoute() {
               >
                 <div>
                   <h2 className="font-display text-lg font-bold leading-tight text-[color:var(--ink)]">
-                    Changelog
+                    {t("Changelog")}
                   </h2>
                   <p className="mt-1 text-sm text-[color:var(--ink-soft)]">
-                    Summarize what changed in this release.
+                    {t("Summarize what changed in this release.")}
                   </p>
                 </div>
                 <Label htmlFor="pluginChangelog" className="sr-only">
-                  Changelog
+                  {t("Changelog")}
                 </Label>
                 <Textarea
                   id="pluginChangelog"
-                  placeholder="Describe what changed in this release..."
+                  placeholder={t("Describe what changed in this release...")}
                   rows={4}
                   value={changelog}
                   disabled={metadataDisabled}
@@ -1029,17 +1051,20 @@ export function PublishPluginRoute() {
                   <PluginPublishError key={error.reference} error={error} />
                 ) : null}
                 {status ? (
-                  <div className="text-sm text-[color:var(--ink-soft)]">{status}</div>
+                  <div className="text-sm text-[color:var(--ink-soft)]">
+                    {translateAccountMessage(status, t)}
+                  </div>
                 ) : null}
                 {!status ? (
                   <div className="text-sm text-[color:var(--ink-soft)]">
-                    New releases stay private until automated security checks and verification
-                    finish.
+                    {t(
+                      "New releases stay private until automated security checks and verification finish.",
+                    )}
                   </div>
                 ) : null}
                 {publishBlockerSummary ? (
                   <div className="text-sm font-medium text-status-error-fg">
-                    {publishBlockerSummary}
+                    {translateAccountMessage(publishBlockerSummary, t)}
                   </div>
                 ) : null}
               </div>
@@ -1055,14 +1080,14 @@ export function PublishPluginRoute() {
                   <Lock className="h-4 w-4" aria-hidden="true" />
                 ) : null}
                 {stage === "Release"
-                  ? "Submitting release…"
-                  : stage === "Upload" || stage === "Upload setup"
-                    ? "Uploading archive…"
+                  ? t("Submitting release…")
+                  : stage === "Upload" || stage === t("Upload setup")
+                    ? t("Uploading archive…")
                     : error?.stage === "Release"
-                      ? "Retry release"
-                      : error?.stage === "Upload" || error?.stage === "Upload setup"
-                        ? "Retry upload"
-                        : "Publish plugin"}
+                      ? t("Retry release")
+                      : error?.stage === "Upload" || error?.stage === t("Upload setup")
+                        ? t("Retry upload")
+                        : t("Publish plugin")}
               </Button>
             </div>
           </div>
@@ -1080,12 +1105,14 @@ export function PublishPluginRoute() {
 }
 
 function RequiredIndicator() {
+  const { t } = useTranslation();
+
   return (
     <>
       <span className="text-status-error-fg" aria-hidden="true">
         *
       </span>
-      <span className="sr-only"> (required)</span>
+      <span className="sr-only"> {t("(required)")}</span>
     </>
   );
 }
@@ -1096,6 +1123,8 @@ function FieldLabelWithHelp(props: {
   children: ReactNode;
   required?: boolean;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex items-center gap-1.5">
       <Label htmlFor={props.htmlFor}>
@@ -1105,7 +1134,7 @@ function FieldLabelWithHelp(props: {
       <span
         tabIndex={0}
         role="img"
-        aria-label={`Help: ${props.help}`}
+        aria-label={t("Help: {{value1}}", { value1: props.help })}
         title={props.help}
         className="inline-flex cursor-help text-[color:var(--ink-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]/35"
       >

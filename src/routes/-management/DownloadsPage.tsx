@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
+import { useTranslation } from "../../i18n";
 
 type DownloadSummary = {
   scope: "templates";
@@ -21,11 +22,11 @@ type DownloadSummary = {
   consistencyNote?: string;
 };
 
-const numbers = new Intl.NumberFormat("en-US");
-const timestamp = (value: number) =>
-  new Date(value).toLocaleString(undefined, { timeZone: "UTC", timeZoneName: "short" });
-
 export function DownloadsPage() {
+  const { t, locale } = useTranslation();
+  const numbers = new Intl.NumberFormat(locale);
+  const timestamp = (value: number) =>
+    new Date(value).toLocaleString(locale, { timeZone: "UTC", timeZoneName: "short" });
   const convex = useConvex();
   const requestRefresh = useMutation(api.downloadAnalytics.refresh);
   const [summary, setSummary] = useState<DownloadSummary | null>(null);
@@ -92,65 +93,67 @@ export function DownloadsPage() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1>Template downloads</h1>
+          <h1>{t("Template downloads")}</h1>
           <p className="text-muted-foreground">
-            Recorded downloads across public, undeleted Templates.
+            {t("Recorded downloads across public, undeleted Templates.")}
           </p>
         </div>
         <Button variant="outline" disabled={refreshDisabled} onClick={() => void refresh()}>
           {refreshing
-            ? "Requesting refresh…"
+            ? t("Requesting refresh…")
             : refreshInProgress
-              ? "Refresh in progress…"
-              : "Refresh summary"}
+              ? t("Refresh in progress…")
+              : t("Refresh summary")}
         </Button>
       </header>
       {refreshError ? (
         <p role="alert" className="text-destructive">
-          {refreshError}
+          {t(refreshError)}
         </p>
       ) : null}
       {summaryError ? (
         <p role="alert" className="text-destructive">
-          {summaryError}
+          {t(summaryError)}
         </p>
       ) : null}
-      {summary?.lastError ? <p role="alert">{summary.lastError}</p> : null}
+      {summary?.lastError ? <p role="alert">{t(summary.lastError)}</p> : null}
       {summary?.countingPaused ? (
         <Card>
           <p>
-            Download counting is paused. New downloads may not be recorded; totals can contain gaps.
+            {t(
+              "Download counting is paused. New downloads may not be recorded; totals can contain gaps.",
+            )}
           </p>
         </Card>
       ) : null}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-busy={!summary && !summaryError}>
         <Card>
-          <h2 className="text-sm text-muted-foreground">Past 24 hours</h2>
+          <h2 className="text-sm text-muted-foreground">{t("Past 24 hours")}</h2>
           <p className="text-4xl font-semibold tabular-nums">{count(summary?.downloadsLast24h)}</p>
           <p className="text-sm text-muted-foreground">
-            A rolling 24-hour window, not yesterday’s UTC total.
+            {t("A rolling 24-hour window, not yesterday’s UTC total.")}
           </p>
         </Card>
         <Card>
-          <h2 className="text-sm text-muted-foreground">Lifetime</h2>
+          <h2 className="text-sm text-muted-foreground">{t("Lifetime")}</h2>
           <p className="text-4xl font-semibold tabular-nums">{count(summary?.downloadsAllTime)}</p>
           <p className="text-sm text-muted-foreground">
-            Durable recorded totals, including events no longer retained.
+            {t("Durable recorded totals, including events no longer retained.")}
           </p>
         </Card>
       </div>
       <Card>
-        <h2 className="text-base font-semibold">Summary freshness</h2>
-        {!summary && !summaryError ? <p role="status">Loading summary…</p> : null}
+        <h2 className="text-base font-semibold">{t("Summary freshness")}</h2>
+        {!summary && !summaryError ? <p role="status">{t("Loading summary…")}</p> : null}
         {summary?.status === "pending" ? (
           <p role="status">
-            The first summary is not ready.
-            {refreshDisabled ? null : " Request a refresh or wait for the next scheduled run."}
+            {t("The first summary is not ready.")}
+            {refreshDisabled ? null : t(" Request a refresh or wait for the next scheduled run.")}
           </p>
         ) : null}
         {summary?.generatedAt != null ? (
           <p>
-            Generated{" "}
+            {t("Generated")}{" "}
             <time dateTime={new Date(summary.generatedAt).toISOString()}>
               {timestamp(summary.generatedAt)}
             </time>
@@ -158,38 +161,42 @@ export function DownloadsPage() {
         ) : null}
         {summary?.windowStartAt != null && summary.windowEndAt != null ? (
           <p className="text-sm text-muted-foreground">
-            Window: {timestamp(summary.windowStartAt)} – {timestamp(summary.windowEndAt)}
+            {t("Window:")} {timestamp(summary.windowStartAt)} – {timestamp(summary.windowEndAt)}
           </p>
         ) : null}
         {stale ? (
           <p role="status">
-            This summary is older than 30 minutes.
-            {refreshDisabled ? null : " Request a refresh to update it."}
+            {t("This summary is older than 30 minutes.")}
+            {refreshDisabled ? null : t(" Request a refresh to update it.")}
           </p>
         ) : null}
         {refreshInProgress ? (
           <p role="status">
-            Refresh in progress. Background processing may take a few minutes; this page checks for
-            updates automatically.
+            {t(
+              "Refresh in progress. Background processing may take a few minutes; this page checks for updates automatically.",
+            )}
           </p>
         ) : null}
         <p className="text-sm text-muted-foreground">
-          Summaries update about every 15 minutes. Reads use a stored summary, not a live recount.
+          {t(
+            "Summaries update about every 15 minutes. Reads use a stored summary, not a live recount.",
+          )}
         </p>
       </Card>
       <section className="text-sm text-muted-foreground">
-        <h2 className="text-base font-semibold">What these numbers mean</h2>
+        <h2 className="text-base font-semibold">{t("What these numbers mean")}</h2>
         <p>
-          Downloads are not installs or unique people. Repeated downloads by the same identity for
-          the same Template on the same UTC day count once.
+          {t(
+            "Downloads are not installs or unique people. Repeated downloads by the same identity for the same Template on the same UTC day count once.",
+          )}
         </p>
         <p>
-          Only public, undeleted Templates are included, not plugins or skills. Lifetime totals
-          reflect recorded history, not a historical backfill. Counting pauses can leave permanent
-          gaps.
+          {t(
+            "Only public, undeleted Templates are included, not plugins or skills. Lifetime totals reflect recorded history, not a historical backfill. Counting pauses can leave permanent gaps.",
+          )}
         </p>
-        {summary?.counterLagNote ? <p>{summary.counterLagNote}</p> : null}
-        {summary?.consistencyNote ? <p>{summary.consistencyNote}</p> : null}
+        {summary?.counterLagNote ? <p>{t(summary.counterLagNote)}</p> : null}
+        {summary?.consistencyNote ? <p>{t(summary.consistencyNote)}</p> : null}
       </section>
     </div>
   );

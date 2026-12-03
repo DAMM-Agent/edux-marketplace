@@ -1,22 +1,19 @@
-import {
-  createRootRoute,
-  HeadContent,
-  redirect,
-  Scripts,
-  useLocation,
-  useRouter,
-} from "@tanstack/react-router";
+import { createRootRoute, redirect, Scripts, useLocation, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Toaster } from "sonner";
+import { AnalyticsEligibility } from "../components/AnalyticsEligibility";
 import { AppProviders } from "../components/AppProviders";
 import { ClientOnly } from "../components/ClientOnly";
 import { DeploymentDriftBanner } from "../components/DeploymentDriftBanner";
 import { ErrorBoundary } from "../components/ErrorBoundary";
-import { Footer } from "../components/Footer";
 import { GenericNotFoundPage } from "../components/GenericNotFoundPage";
 import { GoogleAnalytics } from "../components/GoogleAnalytics";
 import Header from "../components/Header";
 import { PromotionsBar } from "../components/PromotionsBar";
+import { I18nProvider, useTranslation } from "../i18n";
+import { LocalizedHeadContent } from "../i18n/LocalizedHeadContent";
+import { getRequestLocale } from "../i18n/request";
+import { translate } from "../i18n/translate";
 import {
   BANNED_ACCOUNT_PATH,
   isBannedAccountAuthError,
@@ -30,21 +27,23 @@ import appCss from "../styles.css?url";
 const OG_IMAGE_VERSION = "20261111-1";
 export const Route = createRootRoute({
   beforeLoad: ({ location }) => {
-    if (location.pathname === BANNED_ACCOUNT_PATH) return;
+    const locale = getRequestLocale();
+    if (location.pathname === BANNED_ACCOUNT_PATH) return { locale };
     const authError = getAuthErrorDescription(location);
-    if (!authError) return;
+    if (!authError) return { locale };
     const message = normalizeAuthErrorMessage(authError, "");
-    if (!isBannedAccountAuthError(message)) return;
+    if (!isBannedAccountAuthError(message)) return { locale };
 
     throw redirect({
       to: BANNED_ACCOUNT_PATH,
       replace: true,
     });
   },
-  head: () => {
+  head: (args) => {
+    const locale = args?.match?.context.locale ?? "en";
     const siteName = SITE_NAME;
-    const siteDescription = SITE_DESCRIPTION;
-    const socialTitle = SITE_TAGLINE;
+    const siteDescription = translate(locale, SITE_DESCRIPTION);
+    const socialTitle = translate(locale, SITE_TAGLINE);
     const imageAlt = `${socialTitle}. ${siteDescription}`;
     const siteUrl = getClawHubSiteUrl();
     const ogImage = `${siteUrl}/og.png?v=${OG_IMAGE_VERSION}`;
@@ -165,6 +164,16 @@ function getSearchStringValue(search: unknown, key: string) {
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const { locale } = Route.useRouteContext();
+  return (
+    <I18nProvider initialLocale={locale}>
+      <LocalizedDocument>{children}</LocalizedDocument>
+    </I18nProvider>
+  );
+}
+
+function LocalizedDocument({ children }: { children: React.ReactNode }) {
+  const { locale } = useTranslation();
   const router = useRouter();
   const initialThemeMode = normalizeThemeMode(
     (router.options.context as { initialThemeMode?: unknown } | undefined)?.initialThemeMode ??
@@ -183,11 +192,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       data-theme-family="claw"
       data-theme-mode={initialThemeMode}
       data-theme-resolved={initialResolvedTheme}
-      lang="en"
+      lang={locale}
       suppressHydrationWarning
     >
       <head>
-        <HeadContent />
+        <LocalizedHeadContent />
       </head>
       <body>
         <AppProviders>
@@ -198,7 +207,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               <DeploymentDriftBanner />
             </ClientOnly>
             <RouteErrorBoundary>{children}</RouteErrorBoundary>
-            <Footer />
           </div>
           <Toaster
             closeButton
@@ -218,6 +226,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             }}
           />
           <ClientOnly>
+            <AnalyticsEligibility />
             <GoogleAnalytics />
           </ClientOnly>
         </AppProviders>

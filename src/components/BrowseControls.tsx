@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { useTranslation } from "../i18n";
 import { BrowseCategoryIcon } from "../lib/browseCategoryIcons";
 import type { BrowseCategory } from "../lib/categories";
 import { Skeleton } from "./ui/skeleton";
@@ -49,8 +50,10 @@ type BrowseTabsProps = {
 };
 
 export function BrowseChipTabs({ ariaLabel, options, value, onChange }: BrowseTabsProps) {
+  const { t } = useTranslation();
+
   return (
-    <div className="browse-chip-tabs" role="radiogroup" aria-label={ariaLabel}>
+    <div className="browse-chip-tabs" role="radiogroup" aria-label={t(ariaLabel)}>
       {options.map((option) => {
         const active = value === option.value;
         return (
@@ -60,11 +63,13 @@ export function BrowseChipTabs({ ariaLabel, options, value, onChange }: BrowseTa
             type="button"
             role="radio"
             aria-checked={active}
-            aria-label={option.count != null ? `${option.label} ${option.count}` : option.label}
+            aria-label={
+              option.count != null ? `${t(option.label)} ${option.count}` : t(option.label)
+            }
             onClick={() => onChange(option.value)}
           >
             {option.icon}
-            <span className="browse-chip-tab-label">{option.label}</span>
+            <span className="browse-chip-tab-label">{t(option.label)}</span>
             {option.count != null ? (
               <span className="browse-chip-tab-count" aria-hidden="true">
                 {option.count}
@@ -78,8 +83,10 @@ export function BrowseChipTabs({ ariaLabel, options, value, onChange }: BrowseTa
 }
 
 export function BrowseSegmentedTabs({ ariaLabel, options, value, onChange }: BrowseTabsProps) {
+  const { t } = useTranslation();
+
   return (
-    <div className="clawhub-segmented" role="group" aria-label={ariaLabel}>
+    <div className="clawhub-segmented" role="group" aria-label={t(ariaLabel)}>
       {options.map((option) => {
         const active = value === option.value;
         return (
@@ -88,11 +95,13 @@ export function BrowseSegmentedTabs({ ariaLabel, options, value, onChange }: Bro
             type="button"
             className={`clawhub-segmented-btn${active ? " is-active" : ""}`}
             aria-pressed={active}
-            aria-label={option.count != null ? `${option.label} ${option.count}` : option.label}
+            aria-label={
+              option.count != null ? `${t(option.label)} ${option.count}` : t(option.label)
+            }
             onClick={() => onChange(option.value)}
           >
             {option.icon}
-            <span className="clawhub-segmented-label">{option.label}</span>
+            <span className="clawhub-segmented-label">{t(option.label)}</span>
             {option.count != null ? (
               <span className="clawhub-segmented-count" aria-hidden="true">
                 {option.count}
@@ -112,6 +121,8 @@ type BrowseSortSelectProps = {
 };
 
 export function BrowseSortSelect({ options, value, onChange }: BrowseSortSelectProps) {
+  const { t } = useTranslation();
+
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
@@ -147,13 +158,13 @@ export function BrowseSortSelect({ options, value, onChange }: BrowseSortSelectP
         type="button"
         className="browse-sort-trigger"
         role="combobox"
-        aria-label="Sort"
+        aria-label={t("Sort")}
         aria-controls={open ? listboxId : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((current) => !current)}
       >
-        <span className="browse-sort-label">{selected?.label ?? "Sort"}</span>
+        <span className="browse-sort-label">{t(selected?.label ?? "Sort")}</span>
         <ChevronDown
           size={16}
           className={`browse-sort-chevron${open ? " is-open" : ""}`}
@@ -163,7 +174,7 @@ export function BrowseSortSelect({ options, value, onChange }: BrowseSortSelectP
 
       {open ? (
         <div className="browse-sort-panel">
-          <ul id={listboxId} className="browse-sort-options" role="listbox" aria-label="Sort">
+          <ul id={listboxId} className="browse-sort-options" role="listbox" aria-label={t("Sort")}>
             {options.map((option) => {
               const active = option.value === value;
               return (
@@ -176,7 +187,7 @@ export function BrowseSortSelect({ options, value, onChange }: BrowseSortSelectP
                     onClick={() => pick(option.value)}
                   >
                     {option.icon}
-                    <span className="browse-sort-option-label">{option.label}</span>
+                    <span className="browse-sort-option-label">{t(option.label)}</span>
                     <span className="browse-sort-option-mark" aria-hidden="true">
                       {active ? <Check size={14} strokeWidth={2.4} /> : null}
                     </span>
@@ -275,13 +286,15 @@ type BrowseSearchTriggerProps = {
 };
 
 export function BrowseSearchTrigger({ open, onOpen, label, disabled }: BrowseSearchTriggerProps) {
+  const { t } = useTranslation();
+
   return (
     <button
       type="button"
       className={`browse-search-trigger${open ? " is-active" : ""}`}
-      aria-label={label}
+      aria-label={t(label)}
       aria-expanded={open}
-      title={`${label} (/)`}
+      title={`${t(label)} (/)`}
       onClick={onOpen}
       disabled={disabled}
     >
@@ -328,6 +341,8 @@ export function BrowseSearchInput({
   disabled,
   focusShortcut = false,
 }: BrowseSearchInputProps) {
+  const { t } = useTranslation();
+
   useEffect(() => {
     if (!focusShortcut || disabled) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -347,7 +362,7 @@ export function BrowseSearchInput({
         ref={inputRef}
         disabled={disabled}
         className="browse-search-input"
-        aria-label={label}
+        aria-label={t(label)}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
@@ -363,7 +378,7 @@ export function BrowseSearchInput({
         <button
           type="button"
           className="browse-search-clear"
-          aria-label={closeLabel ?? `Clear ${label}`}
+          aria-label={closeLabel ? t(closeLabel) : t("Clear {{label}}", { label: t(label) })}
           onClick={onClear}
         >
           <X size={14} aria-hidden="true" />
@@ -402,6 +417,8 @@ export function BrowseCategorySelect({
   onChange,
   responsive = false,
 }: BrowseCategorySelectProps) {
+  const { t } = useTranslation();
+
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -460,7 +477,7 @@ export function BrowseCategorySelect({
         type="button"
         className="browse-category-trigger"
         role="combobox"
-        aria-label="Category"
+        aria-label={t("Category")}
         aria-controls={open ? listboxId : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
@@ -474,10 +491,12 @@ export function BrowseCategorySelect({
             className="browse-category-icon"
           />
           <span className="browse-category-label">
-            {selected?.label ??
-              (value
-                ? value[0].toUpperCase() + value.slice(1).replaceAll("-", " ")
-                : "All categories")}
+            {t(
+              selected?.label ??
+                (value
+                  ? value[0].toUpperCase() + value.slice(1).replaceAll("-", " ")
+                  : "All categories"),
+            )}
           </span>
         </span>
         <ChevronDown
@@ -495,10 +514,10 @@ export function BrowseCategorySelect({
               ref={searchRef}
               type="search"
               className="browse-category-search"
-              placeholder="Search categories…"
+              placeholder={t("Search categories…")}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              aria-label="Search categories"
+              aria-label={t("Search categories")}
               autoComplete="off"
             />
           </div>
@@ -506,7 +525,7 @@ export function BrowseCategorySelect({
             id={listboxId}
             className="browse-category-options"
             role="radiogroup"
-            aria-label="Category"
+            aria-label={t("Category")}
           >
             {!query.trim() ? (
               <li className="browse-category-option-wrap is-reset" role="presentation">
@@ -525,7 +544,7 @@ export function BrowseCategorySelect({
                     size={16}
                     className="browse-category-option-icon"
                   />
-                  <span className="browse-category-option-label">All categories</span>
+                  <span className="browse-category-option-label">{t("All categories")}</span>
                 </button>
               </li>
             ) : null}
@@ -549,14 +568,14 @@ export function BrowseCategorySelect({
                       size={16}
                       className="browse-category-option-icon"
                     />
-                    <span className="browse-category-option-label">{category.label}</span>
+                    <span className="browse-category-option-label">{t(category.label)}</span>
                   </button>
                 </li>
               );
             })}
             {filteredCategories.length === 0 ? (
               <li className="browse-category-empty" role="presentation">
-                No categories match
+                {t("No categories match")}
               </li>
             ) : null}
           </ul>
@@ -581,6 +600,8 @@ export function BrowseCategorySidebar({
   onChange,
   disabled = false,
 }: BrowseCategorySidebarProps) {
+  const { t } = useTranslation();
+
   const sidebarRef = useRef<HTMLElement>(null);
   const categoriesRef = useRef<HTMLFieldSetElement>(null);
   const [edges, setEdges] = useState({ up: false, down: false });
@@ -606,13 +627,13 @@ export function BrowseCategorySidebar({
     <aside
       ref={sidebarRef}
       className="browse-sidebar browse-category-sidebar"
-      aria-label={ariaLabel}
+      aria-label={t(ariaLabel)}
       data-scroll-up={edges.up || undefined}
       data-scroll-down={edges.down || undefined}
       onScroll={updateEdges}
     >
       <fieldset ref={categoriesRef} className="sidebar-section">
-        <legend className="sidebar-title">Categories</legend>
+        <legend className="sidebar-title">{t("Categories")}</legend>
         <button
           className={`sidebar-option${!value ? " is-active" : ""}`}
           type="button"
@@ -621,7 +642,7 @@ export function BrowseCategorySidebar({
           disabled={disabled}
         >
           <BrowseCategoryIcon slug={null} size={16} className="sidebar-option-icon" />
-          <span>All categories</span>
+          <span>{t("All categories")}</span>
         </button>
         {categories.map((category) => {
           const active = category.slug === value;
@@ -640,7 +661,7 @@ export function BrowseCategorySidebar({
                 size={16}
                 className="sidebar-option-icon"
               />
-              <span>{category.label}</span>
+              <span>{t(category.label)}</span>
             </button>
           );
         })}
@@ -662,6 +683,8 @@ export function BrowseTopicChips({
   onChange,
   loading = false,
 }: BrowseTopicChipsProps) {
+  const { t } = useTranslation();
+
   const displayTopics = useMemo(() => {
     const safeTopics = Array.isArray(topics) ? topics.filter(Boolean) : [];
     if (!activeTopic || safeTopics.includes(activeTopic)) return safeTopics;
@@ -670,7 +693,7 @@ export function BrowseTopicChips({
 
   if (loading && !activeTopic) {
     return (
-      <div className="browse-topic-chips" role="status" aria-label="Loading topics">
+      <div className="browse-topic-chips" role="status" aria-label={t("Loading topics")}>
         {Array.from({ length: 8 }, (_, index) => (
           <Skeleton
             // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholder count
@@ -688,7 +711,7 @@ export function BrowseTopicChips({
     displayTopics.length === 1 && activeTopic ? "Active topic filter" : "Top topics";
 
   return (
-    <div className="browse-topic-chips" aria-label={ariaLabel}>
+    <div className="browse-topic-chips" aria-label={t(ariaLabel)}>
       {displayTopics.slice(0, 8).map((topic) => {
         const active = activeTopic === topic;
         if (active) {
@@ -734,12 +757,14 @@ type BrowseViewToggleProps = {
 };
 
 export function BrowseViewToggle({ view, onToggle }: BrowseViewToggleProps) {
+  const { t } = useTranslation();
+
   return (
-    <div className="clawhub-segmented browse-view-toggle" role="group" aria-label="Layout">
+    <div className="clawhub-segmented browse-view-toggle" role="group" aria-label={t("Layout")}>
       <button
         className={`clawhub-segmented-btn home-v2-listing-view-btn browse-view-btn${view === "list" ? " is-active" : ""}`}
         type="button"
-        aria-label="List"
+        aria-label={t("List")}
         aria-pressed={view === "list"}
         onClick={view === "grid" ? onToggle : undefined}
       >
@@ -748,7 +773,7 @@ export function BrowseViewToggle({ view, onToggle }: BrowseViewToggleProps) {
       <button
         className={`clawhub-segmented-btn home-v2-listing-view-btn browse-view-btn${view === "grid" ? " is-active" : ""}`}
         type="button"
-        aria-label="Grid"
+        aria-label={t("Grid")}
         aria-pressed={view === "grid"}
         onClick={view === "list" ? onToggle : undefined}
       >

@@ -5,6 +5,8 @@ import { PendingPackageListing } from "../../../components/PendingPackageListing
 import { SignInPrompt } from "../../../components/SignInPrompt";
 import { TemplateDetailSkeleton } from "../../../components/skeletons/TemplateDetailSkeleton";
 import { TemplateDetailPage } from "../../../components/TemplateDetailPage";
+import { translate } from "../../../i18n";
+import { useTranslation } from "../../../i18n";
 import { buildSocialMetaHead } from "../../../lib/og";
 import {
   fetchPackageFile,
@@ -12,7 +14,7 @@ import {
   type PackageVersionDetail,
   type PackageDetailResponse,
 } from "../../../lib/packageApi";
-import { getClawHubSiteUrl } from "../../../lib/site";
+import { getClawHubSiteUrl, SITE_NAME } from "../../../lib/site";
 import { getTemplateManifestPath } from "../../../lib/templateDetail";
 import {
   requireCurrentTemplateInventory,
@@ -102,7 +104,7 @@ export const Route = createFileRoute("/$owner/templates/$slug")({
     }
     return data;
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, match }) => {
     const pkg = loaderData?.detail.package;
     const owner = loaderData?.detail.owner?.handle;
     if (!pkg || !owner || pkg.channel === "private") return {};
@@ -110,7 +112,7 @@ export const Route = createFileRoute("/$owner/templates/$slug")({
     if (!path) return {};
     const site = getClawHubSiteUrl();
     const copy = getTemplateShareCopy(pkg);
-    const title = copy.title + " — ClawHub Templates";
+    const title = `${copy.title} — ${SITE_NAME} ${translate(match?.context?.locale ?? "en", "Templates")}`;
     const params = new URLSearchParams({ v: "2", name: pkg.name, owner });
     if (pkg.latestVersion) params.set("version", pkg.latestVersion);
     const head = buildSocialMetaHead({
@@ -137,21 +139,23 @@ export const Route = createFileRoute("/$owner/templates/$slug")({
 });
 
 function TemplateDetailError() {
+  const { t } = useTranslation();
+
   const router = useRouter();
   return (
     <main className="template-detail-page">
       <Container size="narrow">
         <div role="alert" className="space-y-3 py-12 text-center">
-          <h1 className="text-xl font-semibold">Could not load this Template</h1>
+          <h1 className="text-xl font-semibold">{t("Could not load this Template")}</h1>
           <p className="text-ink-soft">
-            The registry could not return the Template details. Please try again.
+            {t("The registry could not return the Template details. Please try again.")}
           </p>
           <button
             type="button"
             className="underline underline-offset-4"
             onClick={() => void router.invalidate()}
           >
-            Try again
+            {t("Try again")}
           </button>
         </div>
       </Container>
@@ -160,6 +164,8 @@ function TemplateDetailError() {
 }
 
 function PublisherTemplateNotFound({ data }: { data?: unknown }) {
+  const { t } = useTranslation();
+
   const params = Route.useParams();
   const { view } = Route.useSearch();
   if (data !== "listing") return <GenericNotFoundPage />;
@@ -171,8 +177,10 @@ function PublisherTemplateNotFound({ data }: { data?: unknown }) {
       signedOut={
         returnPath ? (
           <SignInPrompt
-            title="Sign in to view a Template submission"
-            description="Use the GitHub account you published with. After signing in, you’ll return to this listing."
+            title={t("Sign in to view a Template submission")}
+            description={t(
+              "Use the GitHub account you published with. After signing in, you’ll return to this listing.",
+            )}
             redirectTo={returnPath}
           />
         ) : null

@@ -1,6 +1,7 @@
 import { Download, EyeOff } from "lucide-react";
 import { Bot } from "lucide-react";
 import type { ReactNode } from "react";
+import { useTranslation, type Translate } from "../../i18n";
 import { formatCompactStat } from "../../lib/numberFormat";
 import { buildPluginDetailHref } from "../../lib/pluginRoutes";
 import { presentationTitle } from "../../lib/presentationTitle";
@@ -100,19 +101,21 @@ function SkillListRow({
   ownerHandle: string;
   canManage: boolean;
 }) {
+  const { t, locale } = useTranslation();
+
   const { detailHref } = skillHrefs(skill, ownerHandle);
   const visibility = skillVisibilityStatus(skill);
   return (
     <CatalogRow
       href={detailHref}
-      kindLabel="Skill"
+      kindLabel={t("Skill")}
       title={presentationTitle(skill.displayName, skill.slug)}
       version={skill.latestVersion?.version}
-      titleAccessory={visibilityIcon(visibility.label)}
-      secondary={packageRowSecondary(skill.updatedAt)}
+      titleAccessory={visibilityIcon(visibility.label, t)}
+      secondary={t("Updated {{time}}", { time: timeAgo(skill.updatedAt, locale) })}
       status={skillArtifactStatus(skill)}
       downloads={skill.stats?.downloads ?? 0}
-      downloadTitle={skillMetricSourceLabel(skill)}
+      downloadTitle={skillMetricSourceLabel(skill, t)}
       menu={<CatalogRowMenu item={item} ownerHandle={ownerHandle} canManage={canManage} />}
     />
   );
@@ -129,6 +132,8 @@ function PluginListRow({
   ownerHandle: string;
   canManage: boolean;
 }) {
+  const { t, locale } = useTranslation();
+
   return (
     <CatalogRow
       href={
@@ -139,7 +144,7 @@ function PluginListRow({
       kindLabel={pkg.family === "template" ? "Template" : "Plugin"}
       title={presentationTitle(pkg.displayName, pkg.name)}
       version={pkg.latestVersion ?? pkg.latestRelease?.version}
-      secondary={packageRowSecondary(pkg.updatedAt)}
+      secondary={t("Updated {{time}}", { time: timeAgo(pkg.updatedAt, locale) })}
       status={packageArtifactStatus(pkg)}
       downloads={pkg.stats.downloads ?? 0}
       menu={<CatalogRowMenu item={item} ownerHandle={ownerHandle} canManage={canManage} />}
@@ -170,9 +175,15 @@ function CatalogRow({
   downloadTitle?: string;
   menu: ReactNode;
 }) {
+  const { t, locale } = useTranslation();
+
   return (
     <div className="skill-list-item skill-list-item-with-taxonomy dashboard-catalog-row">
-      <a href={href} className="dashboard-catalog-row-link" aria-label={`Open ${title}`} />
+      <a
+        href={href}
+        className="dashboard-catalog-row-link"
+        aria-label={t("Open {{value1}}", { value1: title })}
+      />
       <div className="skill-list-item-body">
         <div className="skill-list-item-main">
           <span className="skill-list-item-name">{title}</span>
@@ -180,22 +191,29 @@ function CatalogRow({
           {titleAccessory}
         </div>
         <p className="skill-list-item-summary dashboard-catalog-row-secondary">
-          <span className="dashboard-catalog-kind-inline">{kindLabel}</span>
+          <span className="dashboard-catalog-kind-inline">{t(kindLabel)}</span>
           <span aria-hidden="true"> · </span>
           {secondary}
         </p>
       </div>
-      <div className="dashboard-catalog-review" aria-label="Review trend">
+      <div className="dashboard-catalog-review" aria-label={t("Review trend")}>
         <SecurityAuditMiniStatus status={status} />
       </div>
       <div className="skill-list-item-meta">
         <span
           className="dashboard-catalog-downloads"
-          title={downloadTitle ?? metricLabel(downloads, "download")}
+          title={
+            downloadTitle ??
+            t(downloads === 1 ? "{{count}} download" : "{{count}} downloads", { count: downloads })
+          }
         >
           <Download size={14} aria-hidden="true" />
-          <span aria-hidden="true">{formatCompactStat(downloads)}</span>
-          <span className="sr-only">{metricLabel(downloads, "download")}</span>
+          <span aria-hidden="true">{formatCompactStat(downloads, locale)}</span>
+          <span className="sr-only">
+            {t(downloads === 1 ? "{{count}} download" : "{{count}} downloads", {
+              count: downloads,
+            })}
+          </span>
         </span>
       </div>
       {menu}
@@ -203,17 +221,15 @@ function CatalogRow({
   );
 }
 
-function packageRowSecondary(updatedAt: number) {
-  return `Updated ${timeAgo(updatedAt)}`;
-}
-
 function SecurityAuditMiniStatus({ status }: { status: ArtifactDisplayStatus }) {
+  const { t } = useTranslation();
+
   const scanStatus = artifactStatusToScanStatus(status);
   const statusInfo = getScanStatusInfo(scanStatus);
   return (
     <div className="dashboard-mini-audit security-audit-sidebar-value-row" aria-hidden="true">
       <span className="security-audit-sidebar-verdict" data-status={scanStatus}>
-        {status.label === "Review" ? "Needs review" : status.label || statusInfo.label}
+        {status.label === "Review" ? t("Needs review") : t(status.label || statusInfo.label)}
       </span>
       <span className="security-audit-meter" data-level={auditVerdictMeterLevel(scanStatus)}>
         <span />
@@ -224,43 +240,54 @@ function SecurityAuditMiniStatus({ status }: { status: ArtifactDisplayStatus }) 
   );
 }
 
-function metricLabel(value: number, noun: string) {
-  return `${value} ${noun}${value === 1 ? "" : "s"}`;
-}
-
-function skillMetricSourceLabel(skill: DashboardSkill) {
+function skillMetricSourceLabel(skill: DashboardSkill, t: Translate) {
   const sources = skill.metricSources;
   const downloads = skill.stats?.downloads ?? 0;
-  if (!sources) return metricLabel(downloads, "download");
+  if (!sources) {
+    return t(downloads === 1 ? "{{count}} download" : "{{count}} downloads", { count: downloads });
+  }
   const externalMetrics = [
     sources.skillsShInstalls === null
-      ? "skills.sh lifetime installs unavailable"
-      : `${sources.skillsShInstalls} skills.sh lifetime installs`,
+      ? t("skills.sh lifetime installs unavailable")
+      : t("{{count}} skills.sh lifetime installs", { count: sources.skillsShInstalls }),
     sources.githubStars === null
-      ? "GitHub stars unavailable"
-      : `${sources.githubStars} GitHub stars`,
+      ? t("GitHub stars unavailable")
+      : t("{{count}} GitHub stars", { count: sources.githubStars }),
   ];
-  return `${sources.clawHubDownloads} ClawHub downloads. ${externalMetrics.join("; ")}. ${sources.openClawInstallsAllTime} OpenClaw installs; ${sources.bookmarks} bookmarks.`;
+  return t(
+    "{{downloads}} ClawHub downloads. {{external}}. {{installs}} OpenClaw installs; {{bookmarks}} bookmarks.",
+    {
+      downloads: sources.clawHubDownloads,
+      external: externalMetrics.join("; "),
+      installs: sources.openClawInstallsAllTime,
+      bookmarks: sources.bookmarks,
+    },
+  );
 }
 
-function visibilityIcon(label: string) {
+function visibilityIcon(label: string, t: Translate) {
   if (label !== "Hidden" && label !== "Removed") return undefined;
+  const description = t(
+    label === "Hidden" ? "Hidden from public catalog" : "Removed from public catalog",
+  );
   return (
-    <span className="dashboard-catalog-title-icon" title={`${label} from public catalog`}>
+    <span className="dashboard-catalog-title-icon" title={description}>
       <EyeOff size={13} aria-hidden="true" />
-      <span className="sr-only">{label} from public catalog</span>
+      <span className="sr-only">{description}</span>
     </span>
   );
 }
 
 function SkillGridCard({ skill, ownerHandle }: { skill: DashboardSkill; ownerHandle: string }) {
+  const { t } = useTranslation();
+
   const { detailHref } = skillHrefs(skill, ownerHandle);
   return (
     <DashboardCatalogGridCard
       href={detailHref}
       title={presentationTitle(skill.displayName, skill.slug)}
       summary={skill.summary}
-      summaryFallback="Agent-ready skill pack."
+      summaryFallback={t("Agent-ready skill pack.")}
       icon={
         <MarketplaceIcon
           kind="skill"
@@ -270,16 +297,18 @@ function SkillGridCard({ skill, ownerHandle }: { skill: DashboardSkill; ownerHan
           size="sm"
         />
       }
-      kindLabel="Skill"
+      kindLabel={t("Skill")}
       status={skillArtifactStatus(skill)}
       downloads={skill.stats?.downloads ?? 0}
-      downloadTitle={skillMetricSourceLabel(skill)}
+      downloadTitle={skillMetricSourceLabel(skill, t)}
       updatedAt={skill.updatedAt}
     />
   );
 }
 
 function PluginGridCard({ pkg, ownerHandle }: { pkg: DashboardPackage; ownerHandle: string }) {
+  const { t } = useTranslation();
+
   return (
     <DashboardCatalogGridCard
       href={
@@ -291,8 +320,8 @@ function PluginGridCard({ pkg, ownerHandle }: { pkg: DashboardPackage; ownerHand
       summary={pkg.summary}
       summaryFallback={
         pkg.family === "template"
-          ? "An agent template for OpenClaw."
-          : "Gateway plugin for OpenClaw workflows."
+          ? t("An agent template for OpenClaw.")
+          : t("Gateway plugin for OpenClaw workflows.")
       }
       icon={
         pkg.family === "template" ? (
@@ -331,41 +360,50 @@ function DashboardCatalogGridCard({
   summary?: string | null;
   summaryFallback: string;
   icon: ReactNode;
-  kindLabel: "Skill" | "Plugin" | "Template";
+  kindLabel: string;
   status: ArtifactDisplayStatus;
   downloads: number;
   downloadTitle?: string;
   updatedAt: number;
 }) {
+  const { t, locale } = useTranslation();
+
   return (
     <a href={href} className="home-v2-listing-card dashboard-catalog-grid-card">
-      <span className="dashboard-catalog-grid-card-kind">{kindLabel}</span>
+      <span className="dashboard-catalog-grid-card-kind">{t(kindLabel)}</span>
       <div className="home-v2-listing-card-head">
         <span className="home-v2-listing-card-icon" aria-hidden="true">
           {icon}
         </span>
         <div className="home-v2-listing-card-id">
           <span className="home-v2-listing-card-name">{truncateText(title, 40)}</span>
-          <span className="dashboard-catalog-grid-card-updated">{timeAgo(updatedAt)}</span>
+          <span className="dashboard-catalog-grid-card-updated">{timeAgo(updatedAt, locale)}</span>
         </div>
       </div>
       <p className="home-v2-listing-card-summary">
-        {truncateText(summary?.trim() || summaryFallback, 80)}
+        {truncateText(summary?.trim() || t(summaryFallback), 80)}
       </p>
       <div
         className="home-v2-listing-card-stats dashboard-catalog-grid-card-stats"
-        aria-label="Catalog activity"
+        aria-label={t("Catalog activity")}
       >
         <span className="dashboard-catalog-grid-card-scan">
           <SecurityAuditMiniStatus status={status} />
         </span>
         <span
           className="dashboard-catalog-grid-card-downloads"
-          title={downloadTitle ?? metricLabel(downloads, "download")}
+          title={
+            downloadTitle ??
+            t(downloads === 1 ? "{{count}} download" : "{{count}} downloads", { count: downloads })
+          }
         >
           <Download size={13} aria-hidden="true" />
-          <span aria-hidden="true">{formatCompactStat(downloads)}</span>
-          <span className="sr-only">{metricLabel(downloads, "download")}</span>
+          <span aria-hidden="true">{formatCompactStat(downloads, locale)}</span>
+          <span className="sr-only">
+            {t(downloads === 1 ? "{{count}} download" : "{{count}} downloads", {
+              count: downloads,
+            })}
+          </span>
         </span>
       </div>
     </a>

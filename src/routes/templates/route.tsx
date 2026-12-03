@@ -10,6 +10,7 @@ import {
   BrowseControls,
   BrowseSearchInput,
 } from "../../components/BrowseControls";
+import { useTranslation } from "../../i18n";
 
 function parseQuery(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -30,6 +31,8 @@ export const Route = createFileRoute("/templates")({
 });
 
 function TemplateCatalogLayout() {
+  const { t } = useTranslation();
+
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   // Sync from the requested URL, not a matched route whose loader may finish after another keystroke.
@@ -65,14 +68,14 @@ function TemplateCatalogLayout() {
   return (
     <main className="browse-page browse-page-borderless-header templates-browse-page catalog-browse-page">
       <div className="browse-page-header">
-        <h1 className="browse-title">Templates</h1>
+        <h1 className="browse-title">{t("Templates")}</h1>
       </div>
       <BrowseControls>
         <BrowseSearchInput
           inputRef={inputRef}
           focusShortcut
-          label="Template search"
-          placeholder="Search templates..."
+          label={t("Template search")}
+          placeholder={t("Search templates...")}
           value={query}
           onChange={(value) => {
             setQuery(value);
@@ -95,7 +98,7 @@ function TemplateCatalogLayout() {
       </BrowseControls>
       <div className="browse-layout browse-layout-with-sidebar">
         <BrowseCategorySidebar
-          ariaLabel="Template categories"
+          ariaLabel={t("Template categories")}
           categories={TEMPLATE_CATEGORY_DEFINITIONS}
           value={search.category}
           onChange={changeCategory}

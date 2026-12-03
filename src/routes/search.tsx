@@ -9,6 +9,7 @@ import { SkillListItem } from "../components/SkillListItem";
 import { SkillsShListItem } from "../components/SkillsShListItem";
 import { Card } from "../components/ui/card";
 import { convexHttp } from "../convex/client";
+import { useTranslation } from "../i18n";
 import { emitPublicSearchSubmission } from "../lib/analyticsEvents";
 import {
   navigateWithManualCatalogSearch,
@@ -99,6 +100,8 @@ async function loadInitialSearchResults(query: string | undefined) {
 }
 
 function UnifiedSearchPage() {
+  const { t } = useTranslation();
+
   const search = Route.useSearch();
   const { manualCatalogSearch } = Route.useRouteContext();
   const initialSearch = Route.useLoaderData() as UnifiedSearchInitialData | null | undefined;
@@ -249,7 +252,8 @@ function UnifiedSearchPage() {
       <h1 className="browse-title mb-4">
         {search.q ? (
           <>
-            Search results for <span className="text-[color:var(--accent)]">"{search.q}"</span>
+            {t("Search results for") + " "}
+            <span className="text-[color:var(--accent)]">"{search.q}"</span>
           </>
         ) : (
           "Search"
@@ -262,7 +266,7 @@ function UnifiedSearchPage() {
           <input
             className="browse-search-input"
             type="text"
-            placeholder="Search skills, plugins, templates, and creators..."
+            placeholder={t("Search skills, plugins, templates, and creators...")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
@@ -271,7 +275,7 @@ function UnifiedSearchPage() {
             <button
               className="search-clear-button"
               type="button"
-              aria-label="Clear search"
+              aria-label={t("Clear search")}
               onClick={clearSearch}
             >
               <X size={15} aria-hidden="true" />
@@ -286,51 +290,51 @@ function UnifiedSearchPage() {
           type="button"
           onClick={() => setType("all")}
         >
-          All
+          {t("All")}
         </button>
         <button
           className={`search-tab${activeType === "plugins" ? " is-active" : ""}`}
           type="button"
           onClick={() => setType("plugins")}
         >
-          Plugins
+          {t("Plugins")}
         </button>
         <button
           className={`search-tab${activeType === "skills" ? " is-active" : ""}`}
           type="button"
           onClick={() => setType("skills")}
         >
-          Skills
+          {t("Skills")}
         </button>
         <button
           className={`search-tab${activeType === "templates" ? " is-active" : ""}`}
           type="button"
           onClick={() => setType("templates")}
         >
-          Templates
+          {t("Templates")}
         </button>
         <button
           className={`search-tab${activeType === "creators" ? " is-active" : ""}`}
           type="button"
           onClick={() => setType("creators")}
         >
-          Creators
+          {t("Creators")}
         </button>
       </div>
 
       {!isSearching && skillSearchError && (activeType === "all" || activeType === "skills") ? (
         <div role="alert" className="empty-state">
-          <p className="empty-state-title">Unable to search skills</p>
+          <p className="empty-state-title">{t("Unable to search skills")}</p>
           <p className="empty-state-body">
-            The skill catalog is temporarily unavailable. Please try again later.
+            {t("The skill catalog is temporarily unavailable. Please try again later.")}
           </p>
         </div>
       ) : null}
       {!isSearching && pluginSearchError && (activeType === "all" || activeType === "plugins") ? (
         <div role="alert" className="empty-state">
-          <p className="empty-state-title">Unable to search plugins</p>
+          <p className="empty-state-title">{t("Unable to search plugins")}</p>
           <p className="empty-state-body">
-            The plugin catalog is temporarily unavailable. Please try again later.
+            {t("The plugin catalog is temporarily unavailable. Please try again later.")}
           </p>
         </div>
       ) : null}
@@ -338,9 +342,9 @@ function UnifiedSearchPage() {
       templateSearchError &&
       (activeType === "all" || activeType === "templates") ? (
         <div role="alert" className="empty-state">
-          <p className="empty-state-title">Unable to search templates</p>
+          <p className="empty-state-title">{t("Unable to search templates")}</p>
           <p className="empty-state-body">
-            The Template catalog is temporarily unavailable. Please try again later.
+            {t("The Template catalog is temporarily unavailable. Please try again later.")}
           </p>
         </div>
       ) : null}
@@ -349,7 +353,7 @@ function UnifiedSearchPage() {
       ) : !search.q ? (
         <Card className="text-center p-10">
           <p className="text-ink-soft">
-            Enter a search term to find skills, plugins, templates, and creators
+            {t("Enter a search term to find skills, plugins, templates, and creators")}
           </p>
         </Card>
       ) : results.length === 0 &&
@@ -368,28 +372,28 @@ function UnifiedSearchPage() {
           {activeType === "all" ? (
             <div className="search-results-sections">
               {pluginResults.length > 0 ? (
-                <SearchResultSection title="Plugins">
+                <SearchResultSection title={t("Plugins")}>
                   {pluginResults.map((item) => (
                     <PluginResultRow key={`plugin-${item.plugin.name}`} result={item} />
                   ))}
                 </SearchResultSection>
               ) : null}
               {skillResults.length > 0 ? (
-                <SearchResultSection title="Skills">
+                <SearchResultSection title={t("Skills")}>
                   {skillResults.map((item) => (
                     <SkillResultRow key={skillResultKey(item)} result={item} />
                   ))}
                 </SearchResultSection>
               ) : null}
               {templateResults.length > 0 ? (
-                <SearchResultSection title="Templates">
+                <SearchResultSection title={t("Templates")}>
                   {templateResults.map((item) => (
                     <TemplateResultRow key={`template-${item.template.name}`} result={item} />
                   ))}
                 </SearchResultSection>
               ) : null}
               {creatorResults.length > 0 ? (
-                <SearchResultSection title="Creators" bare>
+                <SearchResultSection title={t("Creators")} bare>
                   <CreatorResultsList results={creatorResults} />
                 </SearchResultSection>
               ) : null}
@@ -416,7 +420,7 @@ function UnifiedSearchPage() {
                 className="search-load-more-button"
                 onClick={() => setResultLimit((limit) => limit + SEARCH_PAGE_SIZE)}
               >
-                Load more
+                {t("Load more")}
               </button>
             </div>
           ) : null}
@@ -437,6 +441,8 @@ function SearchEmptyState({
   onSearchAllTypes: () => void;
   query: string;
 }) {
+  const { t } = useTranslation();
+
   const browseHref =
     activeType === "plugins"
       ? "/plugins"
@@ -456,11 +462,14 @@ function SearchEmptyState({
 
   return (
     <Card className="search-empty-state">
-      <p className="search-empty-title">No matches for "{query}"</p>
+      <p className="search-empty-title">
+        {t('No matches for "')}
+        {query}"
+      </p>
       <div className="search-empty-actions">
         {hasOtherTypeMatches ? (
           <button type="button" className="search-empty-action" onClick={onSearchAllTypes}>
-            Search all types
+            {t("Search all types")}
           </button>
         ) : null}
         <a className="search-empty-action" href={browseHref}>
@@ -473,7 +482,7 @@ function SearchEmptyState({
             href={`/add?kind=${activeType === "plugins" ? "plugin" : "skill"}`}
           >
             <Plus size={14} aria-hidden="true" />
-            {activeType === "plugins" ? "Add a plugin" : "Add a skill or plugin"}
+            {activeType === "plugins" ? t("Add a plugin") : t("Add a skill or plugin")}
           </a>
         )}
       </div>

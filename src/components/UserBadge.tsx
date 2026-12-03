@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { convexHttp } from "../convex/client";
+import { useTranslation } from "../i18n";
 import { hasOwnProperty } from "../lib/hasOwnProperty";
 import { formatCompactStat } from "../lib/numberFormat";
 import { buildPublisherProfileHref } from "../lib/ownerRoute";
@@ -174,6 +175,8 @@ function UserStatsTooltipContent({
   displayName: string | null;
   handle: string | null;
 }) {
+  const { t, locale } = useTranslation();
+
   const [stats, setStats] = useState<HoverStats | null>(null);
   const [fetched, setFetched] = useState(false);
 
@@ -203,29 +206,29 @@ function UserStatsTooltipContent({
       </div>
       <div className="border-t border-line flex items-center gap-space-3 px-3 py-2">
         {stats === null ? (
-          <span className="text-fs-xs text-ink-soft">Loading...</span>
+          <span className="text-fs-xs text-ink-soft">{t("Loading...")}</span>
         ) : (
           <>
             <span
               className="flex items-center gap-1 text-fs-xs text-ink-soft"
-              title="Published skills"
+              title={t("Published skills")}
             >
               <Package size={12} />
-              {formatCompactStat(stats.publishedSkills)}
+              {formatCompactStat(stats.publishedSkills, locale)}
             </span>
             <span
               className="flex items-center gap-1 text-fs-xs text-ink-soft"
-              title="Bookmarks received"
+              title={t("Bookmarks received")}
             >
               <Bookmark size={12} />
-              {formatCompactStat(stats.totalStars)}
+              {formatCompactStat(stats.totalStars, locale)}
             </span>
             <span
               className="flex items-center gap-1 text-fs-xs text-ink-soft"
-              title="Total downloads"
+              title={t("Total downloads")}
             >
               <Download size={12} />
-              {formatCompactStat(getHoverTotalDownloads(stats))}
+              {formatCompactStat(getHoverTotalDownloads(stats), locale)}
             </span>
           </>
         )}

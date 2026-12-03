@@ -67,10 +67,11 @@ export const Route = createFileRoute("/$owner/plugins/$slug/security-audit")({
 
     return data;
   },
-  head: ({ params, loaderData }) =>
+  head: ({ params, loaderData, match }) =>
     pluginSecurityAuditHead(
       loaderData?.detail.package?.name ?? packageNameFromParams(params),
       loaderData,
+      match?.context?.locale ?? "en",
     ),
   component: PublisherPluginSecurityAuditRoute,
 });

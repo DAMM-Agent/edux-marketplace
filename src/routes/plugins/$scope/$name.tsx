@@ -29,7 +29,8 @@ export const Route = createFileRoute("/plugins/$scope/$name")({
     });
   },
   loader: async ({ params }) => loadPluginDetail(packageNameFromParams(params)),
-  head: ({ params, loaderData }) => pluginDetailHead(packageNameFromParams(params), loaderData),
+  head: ({ params, loaderData, match }) =>
+    pluginDetailHead(packageNameFromParams(params), loaderData, match?.context?.locale ?? "en"),
   pendingComponent: PluginDetailPending,
   component: ScopedPluginDetailRoute,
 });

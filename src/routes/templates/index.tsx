@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PluginListItem } from "../../components/PluginListItem";
 import { BrowseResultsSkeleton } from "../../components/skeletons/BrowseResultsSkeleton";
 import { Button } from "../../components/ui/button";
+import { translate } from "../../i18n";
+import { useTranslation } from "../../i18n";
 import { formatRetryDelay } from "../../lib/formatRetryDelay";
 import { buildSocialMetaHead } from "../../lib/og";
 import { fetchTemplateCatalog, isRateLimitedPackageApiError } from "../../lib/packageApi";
@@ -41,16 +43,23 @@ async function loadCatalogPage(
 export const Route = createFileRoute("/templates/")({
   loaderDeps: ({ search }) => ({ q: search.q, category: search.category }),
   loader: ({ deps, abortController }) => loadCatalogPage(deps, abortController.signal),
-  head: () => {
+  head: (options) => {
+    const match = options?.match;
     const site = getClawHubSiteUrl();
     const { title, description, imagePath } = TEMPLATE_DIRECTORY_SHARE;
     const head = buildSocialMetaHead({
-      title,
-      description,
+      title: translate(match?.context?.locale ?? "en", title),
+      description: translate(match?.context?.locale ?? "en", description),
       image: site + imagePath,
       url: site + "/templates",
     });
-    return { ...head, meta: [...head.meta, { name: "twitter:image:alt", content: title }] };
+    return {
+      ...head,
+      meta: [
+        ...head.meta,
+        { name: "twitter:image:alt", content: translate(match?.context?.locale ?? "en", title) },
+      ],
+    };
   },
   pendingComponent: TemplatesPending,
   component: TemplatesIndex,
@@ -61,13 +70,15 @@ function TemplatesPending() {
 }
 
 function TemplatesIndex() {
+  const { t } = useTranslation();
+
   const search = Route.useSearch();
   const initialPage = Route.useLoaderData();
   if ("error" in initialPage)
     return (
       <div className="empty-state">
         <PackageSearch size={22} className="empty-state-icon" aria-hidden="true" />
-        <p className="empty-state-title">Unable to load templates</p>
+        <p className="empty-state-title">{t("Unable to load templates")}</p>
         <p className="empty-state-body">{initialPage.error}</p>
       </div>
     );
@@ -87,6 +98,8 @@ function TemplateResults({
   initialPage: CatalogPage;
   search: CatalogSearch;
 }) {
+  const { t } = useTranslation();
+
   const [more, setMore] = useState<{ initialPage: CatalogPage; page: CatalogPage }>();
   const [loadError, setLoadError] = useState<string>();
   const [loading, setLoading] = useState(false);
@@ -146,15 +159,15 @@ function TemplateResults({
         </div>
       ) : (
         <div className="empty-state">
-          <p className="empty-state-title">No templates found</p>
-          <p className="empty-state-body">Try a different search term or remove filters.</p>
+          <p className="empty-state-title">{t("No templates found")}</p>
+          <p className="empty-state-body">{t("Try a different search term or remove filters.")}</p>
         </div>
       )}
       {cursor ? (
         <div ref={sentinel} className="mt-5 flex flex-col items-center gap-2">
           {loadError ? <p role="status">{loadError}</p> : null}
           <Button variant="primary" type="button" onClick={loadMore} disabled={loading}>
-            {loading ? "Loading..." : "Load more"}
+            {loading ? t("Loading...") : t("Load more")}
           </Button>
         </div>
       ) : null}

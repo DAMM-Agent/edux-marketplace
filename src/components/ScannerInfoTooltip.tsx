@@ -1,6 +1,7 @@
 import * as Popover from "@radix-ui/react-popover";
 import { Info } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { useTranslation } from "../i18n";
 
 export function ScannerInfoTooltip({
   name,
@@ -13,6 +14,8 @@ export function ScannerInfoTooltip({
   description: string;
   href: string;
 }) {
+  const { t } = useTranslation();
+
   const [open, setOpen] = useState(false);
   const descriptionId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
@@ -81,11 +84,12 @@ export function ScannerInfoTooltip({
           }}
         >
           <span className="security-scanner-info-company">
-            {name} by {company}
+            {name} {" " + t("by") + " "}
+            {company}
           </span>
           <p id={descriptionId}>{description}</p>
           <a ref={linkRef} href={href} target="_blank" rel="noopener noreferrer">
-            Learn more
+            {t("Learn more")}
           </a>
         </Popover.Content>
       </Popover.Portal>

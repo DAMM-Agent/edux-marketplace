@@ -1,13 +1,16 @@
+import { useTranslation } from "../../i18n";
 import { Skeleton } from "../ui/skeleton";
 import "../catalog-detail-layout.css";
 import "../template-catalog-detail.css";
 
 /** Match the loaded detail grid without turning any placeholder into a link or action. */
 export function TemplateDetailSkeleton() {
+  const { t } = useTranslation();
+
   return (
     <>
       <span role="status" className="sr-only">
-        Loading Template details…
+        {t("Loading Template details…")}
       </span>
       <main aria-busy="true" className="catalog-detail-page">
         <div

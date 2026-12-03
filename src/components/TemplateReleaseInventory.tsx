@@ -13,6 +13,7 @@ import {
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { sha256Hex } from "../../convex/lib/hash";
+import { useTranslation } from "../i18n";
 import { fetchPackageFile } from "../lib/packageApi";
 import { buildPluginDetailHref, parseScopedPackageName } from "../lib/pluginRoutes";
 import { publicApiUrl } from "../lib/publicApiUrl";
@@ -37,6 +38,8 @@ function excerpt(markdown: string) {
 }
 
 export function TemplatePersonality({ markdown }: { markdown: string }) {
+  const { t } = useTranslation();
+
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
   const id = useId();
@@ -53,9 +56,9 @@ export function TemplatePersonality({ markdown }: { markdown: string }) {
     return () => observer.disconnect();
   }, [expanded, markdown]);
   return (
-    <section className="template-catalog-personality" aria-label="Personality">
+    <section className="template-catalog-personality" aria-label={t("Personality")}>
       <div className="template-catalog-label">
-        <h2>Personality</h2>
+        <h2>{t("Personality")}</h2>
         <Dialog>
           <DialogTrigger asChild>
             <button type="button" className="template-catalog-file">
@@ -90,11 +93,13 @@ export function TemplatePersonality({ markdown }: { markdown: string }) {
         >
           {expanded ? (
             <>
-              Show less <ChevronUp />
+              {t("Show less") + " "}
+              <ChevronUp />
             </>
           ) : (
             <>
-              Show more <ChevronDown />
+              {t("Show more") + " "}
+              <ChevronDown />
             </>
           )}
         </button>
@@ -166,6 +171,8 @@ async function readSkillDocument(source: PreviewSource, signal: AbortSignal) {
 }
 
 function SkillDocument({ source }: { source: PreviewSource }) {
+  const { t } = useTranslation();
+
   const [read, setRead] = useState<{ contents?: string | null; failed?: boolean }>({});
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -183,7 +190,7 @@ function SkillDocument({ source }: { source: PreviewSource }) {
   if (read.failed)
     return (
       <p role="alert">
-        Could not load this skill.{" "}
+        {t("Could not load this skill.")}{" "}
         <button
           type="button"
           onClick={() => {
@@ -191,12 +198,12 @@ function SkillDocument({ source }: { source: PreviewSource }) {
             setAttempt((n) => n + 1);
           }}
         >
-          Try again
+          {t("Try again")}
         </button>
       </p>
     );
-  if (read.contents === undefined) return <p role="status">Loading skill…</p>;
-  if (read.contents === null) return <p>Skill preview is unavailable for this release.</p>;
+  if (read.contents === undefined) return <p role="status">{t("Loading skill…")}</p>;
+  if (read.contents === null) return <p>{t("Skill preview is unavailable for this release.")}</p>;
   return (
     <MarkdownPreview className="template-catalog-document">
       {stripFrontmatter(read.contents)}
@@ -205,6 +212,8 @@ function SkillDocument({ source }: { source: PreviewSource }) {
 }
 
 function UnscopedPluginDependencyLink({ name }: { name: string }) {
+  const { t } = useTranslation();
+
   // A bare dependency is an exact registry package, not an official web shortcut.
   const result = useQuery(api.packages.getByName, { name });
   const pkg = result?.package;
@@ -214,15 +223,19 @@ function UnscopedPluginDependencyLink({ name }: { name: string }) {
       : null;
   if (!ownerHandle)
     return (
-      <p>{result === undefined ? "Loading plugin listing…" : "Plugin listing unavailable."}</p>
+      <p>
+        {result === undefined ? t("Loading plugin listing…") : t("Plugin listing unavailable.")}
+      </p>
     );
   return <PluginListingLink href={buildPluginDetailHref(name, { ownerHandle })} />;
 }
 
 function PluginListingLink({ href }: { href: string }) {
+  const { t } = useTranslation();
+
   return (
     <p>
-      <a href={href}>View plugin on ClawHub</a>
+      <a href={href}>{t("View plugin on ClawHub")}</a>
     </p>
   );
 }
@@ -238,10 +251,12 @@ function CapabilitySection({
   rows: Row[];
   dialog?: "metadata" | "automation";
 }) {
+  const { t } = useTranslation();
+
   if (!rows.length) return null;
   return (
-    <section className="template-catalog-capabilities" aria-label={label}>
-      <h2>{label}</h2>
+    <section className="template-catalog-capabilities" aria-label={t(label)}>
+      <h2>{t(label)}</h2>
       <div className="template-catalog-group">
         {rows.map((row) => {
           const rowContent = (
@@ -333,6 +348,8 @@ export function TemplateReleaseInventory({
   personality: ReactNode;
   documentLoading: boolean;
 }) {
+  const { t } = useTranslation();
+
   const packages = (kind: "skill" | "plugin"): Row[] =>
     dependencies
       .filter((entry) => entry.kind === kind)
@@ -350,11 +367,12 @@ export function TemplateReleaseInventory({
         details:
           entry.source === "bundled" ? (
             <>
-              Bundled · <code>{entry.path}</code>
+              {t("Bundled ·") + " "}
+              <code>{entry.path}</code>
             </>
           ) : (
             <>
-              {kind === "plugin" ? "Plugin" : "Skill"} · {entry.version}
+              {kind === "plugin" ? t("Plugin") : t("Skill")} · {entry.version}
               {kind === "plugin" &&
                 (parseScopedPackageName(entry.ref) ? (
                   <PluginListingLink href={buildPluginDetailHref(entry.ref)} />
@@ -378,7 +396,8 @@ export function TemplateReleaseInventory({
         name: entry.name,
         details: (
           <>
-            Workspace file · <code>{entry.path}</code>
+            {t("Workspace file ·") + " "}
+            <code>{entry.path}</code>
           </>
         ),
       };
@@ -403,11 +422,11 @@ export function TemplateReleaseInventory({
       job.enabled ? "Enabled" : "Disabled",
     ].join(" · "),
     details: documentLoading ? (
-      <p role="status">Loading instructions…</p>
+      <p role="status">{t("Loading instructions…")}</p>
     ) : (
       <p className="template-catalog-job-message">
         {manifest?.automations?.[index]?.message ||
-          "Instructions are unavailable for this release."}
+          t("Instructions are unavailable for this release.")}
       </p>
     ),
   }));
@@ -418,7 +437,8 @@ export function TemplateReleaseInventory({
       description: workspace.heartbeat.every ? "Every " + workspace.heartbeat.every : undefined,
       details: (
         <>
-          Workspace file · <code>{workspace.heartbeat.path}</code>
+          {t("Workspace file ·") + " "}
+          <code>{workspace.heartbeat.path}</code>
         </>
       ),
     });
@@ -435,11 +455,16 @@ export function TemplateReleaseInventory({
   ];
   if (!personality && !skills.length && !plugins.length && !automations.length) return null;
   return (
-    <section className="template-catalog-panel" aria-label="Included in this release">
+    <section className="template-catalog-panel" aria-label={t("Included in this release")}>
       {personality}
-      <CapabilitySection label="Skills" icon={Sparkles} rows={skills} />
-      <CapabilitySection label="Plugins" dialog="metadata" icon={Plug} rows={plugins} />
-      <CapabilitySection label="Automations" dialog="automation" icon={Clock} rows={automations} />
+      <CapabilitySection label={t("Skills")} icon={Sparkles} rows={skills} />
+      <CapabilitySection label={t("Plugins")} dialog="metadata" icon={Plug} rows={plugins} />
+      <CapabilitySection
+        label={t("Automations")}
+        dialog="automation"
+        icon={Clock}
+        rows={automations}
+      />
     </section>
   );
 }

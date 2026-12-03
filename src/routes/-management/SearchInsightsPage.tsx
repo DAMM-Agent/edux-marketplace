@@ -9,13 +9,16 @@ import type {
   SearchReportStatus,
 } from "../../../packages/clawhub/src/schema/searchReports";
 import { Button } from "../../components/ui/button";
+import { useTranslation } from "../../i18n";
 import { FeaturedEditorial } from "./FeaturedEditorial";
 import { FeaturedRecommendations } from "./FeaturedRecommendations";
-import { insightTime as date } from "./insightTime";
+import { insightTime } from "./insightTime";
 
 type FeaturedIntelligenceReport = typeof FeaturedIntelligenceReportSchema.infer;
 
 export function SearchInsightsPage({ endDay }: { endDay?: number }) {
+  const { t, locale } = useTranslation();
+  const date = (value: number | null) => t(insightTime(value));
   const startReport = useMutation(api.searchReports.start);
   const getReport = useAction(api.searchReports.get);
   const [intelligence, setIntelligence] = useState<FeaturedIntelligenceReport | null>(null);
@@ -137,9 +140,11 @@ export function SearchInsightsPage({ endDay }: { endDay?: number }) {
     <div className="search-insights">
       <header className="search-insights-header">
         <div>
-          <h1>ClawHub intelligence</h1>
+          <h1>{t("ClawHub intelligence")}</h1>
           <p className="text-muted-foreground">
-            Search demand, adoption trends and Featured recommendations for plugins and skills.
+            {t(
+              "Search demand, adoption trends and Featured recommendations for plugins and skills.",
+            )}
           </p>
         </div>
         <Button
@@ -150,25 +155,25 @@ export function SearchInsightsPage({ endDay }: { endDay?: number }) {
             setRefresh((value) => value + 1);
           }}
         >
-          Refresh
+          {t("Refresh")}
         </Button>
       </header>
       <div className="search-insights-controls">
         <label>
-          Catalog
+          {t("Catalog")}
           <select
-            aria-label="Catalog"
+            aria-label={t("Catalog")}
             value={artifactKind}
             onChange={(event) => setArtifactKind(event.target.value as "plugin" | "skill")}
           >
-            <option value="plugin">Plugins</option>
-            <option value="skill">Skills</option>
+            <option value="plugin">{t("Plugins")}</option>
+            <option value="skill">{t("Skills")}</option>
           </select>
         </label>
         <label>
-          Search scope
+          {t("Search scope")}
           <select
-            aria-label="Search scope"
+            aria-label={t("Search scope")}
             value={scope ?? "all"}
             onChange={(event) =>
               setScope(
@@ -178,16 +183,16 @@ export function SearchInsightsPage({ endDay }: { endDay?: number }) {
               )
             }
           >
-            <option value="all">All scopes</option>
-            <option value="catalog">Whole catalog</option>
-            <option value="shelf">Filtered shelf</option>
-            <option value="legacy">Scope unknown</option>
+            <option value="all">{t("All scopes")}</option>
+            <option value="catalog">{t("Whole catalog")}</option>
+            <option value="shelf">{t("Filtered shelf")}</option>
+            <option value="legacy">{t("Scope unknown")}</option>
           </select>
         </label>
         <label>
-          Source
+          {t("Source")}
           <select
-            aria-label="Source"
+            aria-label={t("Source")}
             value={source ?? "all"}
             onChange={(event) =>
               setSource(
@@ -197,30 +202,34 @@ export function SearchInsightsPage({ endDay }: { endDay?: number }) {
               )
             }
           >
-            <option value="all">Both sources</option>
-            <option value="clawhub-web">ClawHub web</option>
-            <option value="openclaw-control-ui">OpenClaw Control UI</option>
+            <option value="all">{t("Both sources")}</option>
+            <option value="clawhub-web">{t("ClawHub web")}</option>
+            <option value="openclaw-control-ui">{t("OpenClaw Control UI")}</option>
           </select>
         </label>
         <label>
-          Search evidence period
+          {t("Search evidence period")}
           <select
-            aria-label="Search evidence period"
+            aria-label={t("Search evidence period")}
             value={view === "featured" ? 30 : window}
             disabled={view === "featured"}
             onChange={(event) => setWindow(Number(event.target.value) as 7 | 30)}
           >
-            <option value={7}>Last 7 complete days</option>
-            <option value={30}>Last 30 complete days</option>
+            <option value={7}>{t("Last 7 complete days")}</option>
+            <option value={30}>{t("Last 30 complete days")}</option>
           </select>
         </label>
         <label>
-          View
-          <select aria-label="View" value={view} onChange={(event) => setView(event.target.value)}>
-            <option value="all">All demand</option>
-            <option value="gaps">Official gaps</option>
-            <option value="company">Company opportunities</option>
-            <option value="featured">Featured selection</option>
+          {t("View")}
+          <select
+            aria-label={t("View")}
+            value={view}
+            onChange={(event) => setView(event.target.value)}
+          >
+            <option value="all">{t("All demand")}</option>
+            <option value="gaps">{t("Official gaps")}</option>
+            <option value="company">{t("Company opportunities")}</option>
+            <option value="featured">{t("Featured selection")}</option>
           </select>
         </label>
       </div>
@@ -231,82 +240,87 @@ export function SearchInsightsPage({ endDay }: { endDay?: number }) {
           reportRevision={intelligence?.recommendations.lineup.editorialRevision}
         />
       ) : null}
-      {failure ? <p role="alert">{failure}</p> : null}
+      {failure ? <p role="alert">{t(failure)}</p> : null}
       {loading ? (
         <div role="status" aria-live="polite">
           <p>
             {phase === "ready"
-              ? "Checking current eligibility…"
+              ? t("Checking current eligibility…")
               : phase === "running"
                 ? view === "featured"
-                  ? "Analyzing ranking metrics and search context…"
-                  : "Analyzing search demand…"
-                : "Waiting to generate the report…"}
+                  ? t("Analyzing ranking metrics and search context…")
+                  : t("Analyzing search demand…")
+                : t("Waiting to generate the report…")}
           </p>
           <p className="text-muted-foreground">
-            Analysis runs in the background. You can change filters or leave this page while it
-            finishes.
+            {t(
+              "Analysis runs in the background. You can change filters or leave this page while it finishes.",
+            )}
           </p>
         </div>
       ) : null}
       {!failure && report ? (
         <>
           <p className="text-muted-foreground">
-            Report generated {date(status?.completedAt ?? currentJob?.completedAt ?? null)}. Refresh
-            to collect a new set of search-result associations.
+            {t("Report generated")} {date(status?.completedAt ?? currentJob?.completedAt ?? null)}
+            {t(". Refresh to collect a new set of search-result associations.")}
           </p>
           <div className="search-insights-summary">
             <div>
-              <strong>{report.totalSearches7d.toLocaleString()}</strong>
-              <span>searches in 7 days</span>
+              <strong>{report.totalSearches7d.toLocaleString(locale)}</strong>
+              <span>{t("searches in 7 days")}</span>
             </div>
             <div>
-              <strong>{report.sources7d["clawhub-web"].toLocaleString()}</strong>
-              <span>ClawHub web</span>
+              <strong>{report.sources7d["clawhub-web"].toLocaleString(locale)}</strong>
+              <span>{t("ClawHub web")}</span>
             </div>
             <div>
-              <strong>{report.sources7d["openclaw-control-ui"].toLocaleString()}</strong>
-              <span>Control UI</span>
+              <strong>{report.sources7d["openclaw-control-ui"].toLocaleString(locale)}</strong>
+              <span>{t("Control UI")}</span>
             </div>
             <div>
-              <strong>{report.totalQueries.toLocaleString()}</strong>
-              <span>matching queries</span>
+              <strong>{report.totalQueries.toLocaleString(locale)}</strong>
+              <span>{t("matching queries")}</span>
             </div>
           </div>
           <p className="text-muted-foreground">
-            Completed UTC days before {date(report.window.endDay)}. Aggregated through{" "}
-            {date(report.coverage.dataThrough)}.
+            {t("Completed UTC days before")} {date(report.window.endDay)}
+            {t(". Aggregated through")} {date(report.coverage.dataThrough)}.
           </p>
           <p className="text-muted-foreground">
-            Collection started: {date(report.coverage.collectionStartedAt)}. Earlier days have no
-            collected history.
+            {t("Collection started:")} {date(report.coverage.collectionStartedAt)}
+            {t(". Earlier days have no collected history.")}
           </p>
           {report.coverage.gapStart !== null ? (
             <p role="status">
-              Incomplete coverage: {date(report.coverage.gapStart)} to{" "}
-              {date(report.coverage.gapEnd)}. Expired raw searches cannot be recovered.
+              {t("Incomplete coverage:")} {date(report.coverage.gapStart)} {t("to")}{" "}
+              {date(report.coverage.gapEnd)}
+              {t(". Expired raw searches cannot be recovered.")}
             </p>
           ) : null}
           <p className="text-muted-foreground">
-            Company classification: <strong>{report.classificationStatus}</strong>
+            {t("Company classification:")} <strong>{t(report.classificationStatus)}</strong>
             {report.classificationRun
-              ? ` · ${report.classificationRun.model}/${report.classificationRun.modelVersion} · processed ${date(report.classificationRun.processedAt)}`
+              ? t(" · {{value0}}/{{value1}} · processed {{value2}}", {
+                  value0: report.classificationRun.model,
+                  value1: report.classificationRun.modelVersion,
+                  value2: date(report.classificationRun.processedAt),
+                })
               : ". Available after a weekly rollup."}
             {report.classificationRun?.truncated
-              ? " · capped shortlist; additional queries were not classified"
+              ? t(" · capped shortlist; additional queries were not classified")
               : null}
           </p>
           <p className="text-muted-foreground">
-            Official gaps count searches with no returned official result within the recorded scope.
-            Only whole-catalog searches can identify company opportunities. Company intent is
-            advisory (confidence ≥80%, at least 3 gap searches). Featured candidates require staff
-            quality and security review. Trending is unchanged.
+            {t(
+              "Official gaps count searches with no returned official result within the recorded scope. Only whole-catalog searches can identify company opportunities. Company intent is advisory (confidence ≥80%, at least 3 gap searches). Featured candidates require staff quality and security review. Trending is unchanged.",
+            )}
           </p>
           {artifactKind === "skill" ? (
             <p className="text-muted-foreground">
-              Skill collection covers manual global, Skills catalog, and homepage Featured,
-              Official, and New searches on ClawHub web. Homepage Trending filters and OpenClaw
-              skill search are not collected.
+              {t(
+                "Skill collection covers manual global, Skills catalog, and homepage Featured, Official, and New searches on ClawHub web. Homepage Trending filters and OpenClaw skill search are not collected.",
+              )}
             </p>
           ) : null}
           {view === "featured" && intelligence ? (
@@ -315,19 +329,19 @@ export function SearchInsightsPage({ endDay }: { endDay?: number }) {
             <>
               <section
                 className="search-insights-table-wrap"
-                aria-label="Search demand results"
+                aria-label={t("Search demand results")}
                 tabIndex={0}
               >
                 <table className="search-insights-table">
                   <thead>
                     <tr>
-                      <th>Query</th>
-                      <th>7 days</th>
-                      <th>Change</th>
-                      <th>30 days</th>
-                      <th>Official gaps · 7d</th>
-                      <th>Company intent</th>
-                      <th>Featured consideration</th>
+                      <th>{t("Query")}</th>
+                      <th>{t("7 days")}</th>
+                      <th>{t("Change")}</th>
+                      <th>{t("30 days")}</th>
+                      <th>{t("Official gaps · 7d")}</th>
+                      <th>{t("Company intent")}</th>
+                      <th>{t("Featured consideration")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -337,10 +351,10 @@ export function SearchInsightsPage({ endDay }: { endDay?: number }) {
                           <a href={row.searchUrl}>{row.query}</a>
                           <small>
                             {row.scope === "legacy"
-                              ? "Scope unknown"
+                              ? t("Scope unknown")
                               : row.scope === "catalog"
-                                ? "Whole catalog"
-                                : "Filtered shelf"}
+                                ? t("Whole catalog")
+                                : t("Filtered shelf")}
                           </small>
                         </td>
                         <td>{row.searches7d}</td>
@@ -349,9 +363,9 @@ export function SearchInsightsPage({ endDay }: { endDay?: number }) {
                           {row.change7d}
                           <small>
                             {row.changePercent === null
-                              ? "New"
-                              : `${row.changePercent.toFixed(0)}%`}{" "}
-                            vs previous 7d
+                              ? t("New")
+                              : t("{{value0}}%", { value0: row.changePercent.toFixed(0) })}{" "}
+                            {t("vs previous 7d")}
                           </small>
                         </td>
                         <td>{row.searches30d}</td>
@@ -362,12 +376,13 @@ export function SearchInsightsPage({ endDay }: { endDay?: number }) {
                               {row.classification.companyProductName ??
                                 row.classification.intentKind.replaceAll("_", " ")}
                               <small>
-                                {(row.classification.confidence * 100).toFixed(0)}% confidence
-                                {row.companyOpportunity ? " · opportunity" : ""}
+                                {(row.classification.confidence * 100).toFixed(0)}
+                                {t("% confidence")}
+                                {row.companyOpportunity ? t(" · opportunity") : ""}
                               </small>
                             </>
                           ) : (
-                            "Unavailable"
+                            t("Unavailable")
                           )}
                         </td>
                         <td>
@@ -387,22 +402,24 @@ export function SearchInsightsPage({ endDay }: { endDay?: number }) {
               </section>
               {!rows?.length ? (
                 <p role="status">
-                  No matching search demand yet. Collection starts with manually entered searches;
-                  there is no historical log backfill.
+                  {t(
+                    "No matching search demand yet. Collection starts with manually entered searches; there is no historical log backfill.",
+                  )}
                 </p>
               ) : null}
               {report.truncated ? (
                 <p>
-                  Showing the top {report.rows.length} of {report.totalQueries} queries. Narrow the
-                  filters to inspect more.
+                  {t("Showing the top")} {report.rows.length} {t("of")} {report.totalQueries}{" "}
+                  {t("queries. Narrow the filters to inspect more.")}
                 </p>
               ) : null}
             </>
           )}
           <p className="text-muted-foreground">
-            Search-result associations checked: {date(report.metadataCheckedAt)}. These are current
-            catalog results, not historical result snapshots. Raw searches expire after 30 days;
-            daily totals after 13 months.
+            {t("Search-result associations checked:")} {date(report.metadataCheckedAt)}
+            {t(
+              ". These are current catalog results, not historical result snapshots. Raw searches expire after 30 days; daily totals after 13 months.",
+            )}
           </p>
         </>
       ) : null}

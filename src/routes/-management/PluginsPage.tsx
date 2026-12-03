@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
+import { useTranslation } from "../../i18n";
 import { hasOfficialBadge } from "../../lib/badges";
 import { familyLabel } from "../../lib/packageLabels";
 import { buildPluginDetailHref } from "../../lib/pluginRoutes";
@@ -26,23 +27,24 @@ export function PluginsPage({
   onSetPackageBatch: (packageId: PluginPackageId, batch: "highlighted" | undefined) => void;
   isAdmin?: boolean;
 }) {
+  const { t, locale } = useTranslation();
   let lookupStatus = "";
   if (selectedPluginName) {
-    if (selectedPlugin === undefined) lookupStatus = "Loading plugin…";
+    if (selectedPlugin === undefined) lookupStatus = t("Loading plugin…");
     else if (!selectedPlugin?.package)
-      lookupStatus = `No plugin found for "${selectedPluginName}".`;
+      lookupStatus = t('No plugin found for "{{name}}".', { name: selectedPluginName });
   }
 
   return (
     <div className="management-view">
-      <h2 className="section-title text-[1.2rem] m-0">Plugin tools</h2>
+      <h2 className="section-title text-[1.2rem] m-0">{t("Plugin tools")}</h2>
       <p className="section-subtitle m-0 mt-1">
-        Look up a plugin package to open its moderation tooling.
+        {t("Look up a plugin package to open its moderation tooling.")}
       </p>
       {isAdmin ? <ManagedMcpTools packageName={selectedPluginName} /> : null}
       <div className="management-controls">
         <label className="management-control management-search">
-          <span className="mono">Package</span>
+          <span className="mono">{t("Package")}</span>
           <input
             type="search"
             placeholder="@scope/plugin-name or package-name"
@@ -57,12 +59,13 @@ export function PluginsPage({
           />
         </label>
         <Button type="button" onClick={onManagePlugin} disabled={!pluginSearch.trim()}>
-          Manage
+          {t("Manage")}
         </Button>
       </div>
       {selectedPluginName ? (
         <div className="section-subtitle mt-2">
-          Managing "{selectedPluginName}" ·{" "}
+          {t('Managing "')}
+          {selectedPluginName}" ·{" "}
           <Link
             to="/management"
             search={{
@@ -71,7 +74,7 @@ export function PluginsPage({
               plugin: undefined,
             }}
           >
-            Clear selection
+            {t("Clear selection")}
           </Link>
         </div>
       ) : null}
@@ -81,7 +84,9 @@ export function PluginsPage({
           {lookupStatus}
         </div>
         {!selectedPluginName ? (
-          <div className="management-empty">Enter a plugin package name to open tooling here.</div>
+          <div className="management-empty">
+            {t("Enter a plugin package name to open tooling here.")}
+          </div>
         ) : selectedPlugin?.package ? (
           (() => {
             const plugin = selectedPlugin.package;
@@ -95,11 +100,11 @@ export function PluginsPage({
                 <div className="management-item-main">
                   <Link to={pluginHref}>{plugin.displayName}</Link>
                   <div className="section-subtitle m-0">
-                    {owner?.handle ? `@${owner.handle}` : "unknown owner"} ·{" "}
-                    {familyLabel(plugin.family)} · v{latestRelease?.version ?? "—"} · updated{" "}
-                    {formatTimestamp(plugin.updatedAt)}
-                    {plugin.softDeletedAt ? " · hidden" : ""}
-                    {isFeatured ? " · featured" : ""}
+                    {owner?.handle ? `@${owner.handle}` : t("unknown owner")} ·{" "}
+                    {t(familyLabel(plugin.family))} · v{latestRelease?.version ?? "—"}{" "}
+                    {t("· updated")} {formatTimestamp(plugin.updatedAt, locale)}
+                    {plugin.softDeletedAt ? t(" · hidden") : ""}
+                    {isFeatured ? t(" · featured") : ""}
                   </div>
                   <div className="management-tags">
                     <Badge>{plugin.channel}</Badge>
@@ -107,32 +112,34 @@ export function PluginsPage({
                       plugin.isOfficial,
                       owner?.kind === "org" && owner.official,
                     ) ? (
-                      <Badge variant="official">Official</Badge>
+                      <Badge variant="official">{t("Official")}</Badge>
                     ) : null}
                     {plugin.runtimeId ? <Badge>{plugin.runtimeId}</Badge> : null}
                   </div>
                   <div className="management-sublist">
                     <div className="management-report-item">
-                      <span className="management-report-meta">Package name</span>
+                      <span className="management-report-meta">{t("Package name")}</span>
                       <span className="mono">{plugin.name}</span>
                     </div>
                     <div className="management-report-item">
-                      <span className="management-report-meta">Summary</span>
-                      <span>{plugin.summary ?? "No summary provided."}</span>
+                      <span className="management-report-meta">{t("Summary")}</span>
+                      <span>{plugin.summary ?? t("No summary provided.")}</span>
                     </div>
                     <div className="management-report-item">
-                      <span className="management-report-meta">Featured state</span>
+                      <span className="management-report-meta">{t("Featured state")}</span>
                       <span>
                         {isFeatured
-                          ? `Featured ${formatTimestamp(selectedPlugin.highlighted?.at ?? 0)}`
-                          : "Not featured"}
+                          ? t("Featured {{value0}}", {
+                              value0: formatTimestamp(selectedPlugin.highlighted?.at ?? 0, locale),
+                            })
+                          : t("Not featured")}
                       </span>
                     </div>
                   </div>
                 </div>
                 <div className="management-actions management-action-grid">
                   <Button asChild className="management-action-btn">
-                    <Link to={pluginHref}>View</Link>
+                    <Link to={pluginHref}>{t("View")}</Link>
                   </Button>
                   <Button
                     className="management-action-btn"
@@ -141,7 +148,7 @@ export function PluginsPage({
                       onSetPackageBatch(plugin._id, isFeatured ? undefined : "highlighted")
                     }
                   >
-                    {isFeatured ? "Unfeature" : "Feature"}
+                    {isFeatured ? t("Unfeature") : t("Feature")}
                   </Button>
                 </div>
               </div>

@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api } from "../../convex/_generated/api";
 import type { Doc, Id } from "../../convex/_generated/dataModel";
+import { useTranslation } from "../i18n";
 import {
   captureAnalyticsOperation,
   emitAnalytics,
@@ -166,6 +167,8 @@ export function SkillDetailPage({
   showPostPublishSuccess = false,
   onDismissPostPublish,
 }: SkillDetailPageProps) {
+  const { t } = useTranslation();
+
   const navigate = useNavigate();
   const router = useRouter();
   const searchStr = useRouterState({ select: (state) => state.location.searchStr });
@@ -685,7 +688,7 @@ export function SkillDetailPage({
   if (isLoadingSkill || wantsCanonicalRedirect) {
     return (
       <main className="section detail-page-section skill-detail-page" aria-busy="true">
-        <div role="status" aria-label="Loading skill details">
+        <div role="status" aria-label={t("Loading skill details")}>
           <SkillDetailSkeleton />
         </div>
       </main>
@@ -732,15 +735,16 @@ export function SkillDetailPage({
           <div className="skill-settings-page-header">
             <a href={detailHref} className="skill-settings-back-link">
               <ArrowLeft size={16} aria-hidden="true" />
-              Back to {skill.displayName}
+              {t("Back to") + " "}
+              {skill.displayName}
             </a>
             <div className="skill-settings-page-title-row">
-              <h1 className="skill-settings-page-title">Skill settings</h1>
+              <h1 className="skill-settings-page-title">{t("Skill settings")}</h1>
               {newVersionHref ? (
                 <Button asChild variant="outline" className="skill-settings-new-version-button">
                   <a href={newVersionHref}>
                     <Upload size={14} aria-hidden="true" />
-                    Update skill files
+                    {t("Update skill files")}
                   </a>
                 </Button>
               ) : null}
@@ -757,10 +761,11 @@ export function SkillDetailPage({
               </>
             ) : (
               <Card>
-                <h2 className="section-title text-[1.2rem] m-0">Settings unavailable</h2>
+                <h2 className="section-title text-[1.2rem] m-0">{t("Settings unavailable")}</h2>
                 <p className="section-subtitle mt-3 mb-0">
-                  Only the skill owner, an owner org admin, or platform staff can manage these
-                  settings.
+                  {t(
+                    "Only the skill owner, an owner org admin, or platform staff can manage these settings.",
+                  )}
                 </p>
               </Card>
             )}
@@ -878,14 +883,18 @@ export function SkillDetailPage({
     >
       {nixSnippet ? (
         <Card>
-          <h3 className="m-0 text-[length:var(--text-base)] font-semibold">Install via Nix</h3>
+          <h3 className="m-0 text-[length:var(--text-base)] font-semibold">
+            {t("Install via Nix")}
+          </h3>
           <pre className="hero-install-code mt-2">{nixSnippet}</pre>
         </Card>
       ) : null}
 
       {configExample ? (
         <Card>
-          <h3 className="m-0 text-[length:var(--text-base)] font-semibold">Config example</h3>
+          <h3 className="m-0 text-[length:var(--text-base)] font-semibold">
+            {t("Config example")}
+          </h3>
           <pre className="hero-install-code mt-2">{configExample}</pre>
         </Card>
       ) : null}

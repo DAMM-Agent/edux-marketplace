@@ -4,6 +4,7 @@ import { BookOpenText, X } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useTranslation } from "../i18n";
 import { fetchPackageFile, PackageApiError } from "../lib/packageApi";
 import { CatalogPreviewIdentity } from "./CatalogPreviewIdentity";
 import "./PluginSkillPreview.css";
@@ -73,6 +74,8 @@ function Reader({
   version: string;
   path: string;
 }) {
+  const { t } = useTranslation();
+
   const [attempt, setAttempt] = useState(0);
   const [read, setRead] = useState<Read | null>(null);
   useEffect(() => {
@@ -103,7 +106,7 @@ function Reader({
     <>
       <div className="plugin-catalog-overview catalog-skill-preview-body" aria-busy={!read}>
         {read === null ? (
-          <div role="status" aria-label="Loading…" className="catalog-skill-preview-skeleton">
+          <div role="status" aria-label={t("Loading…")} className="catalog-skill-preview-skeleton">
             <span />
             <span />
             <span />
@@ -127,7 +130,7 @@ function Reader({
               setAttempt(attempt + 1);
             }}
           >
-            Retry
+            {t("Retry")}
           </button>
         </footer>
       ) : null}
@@ -148,6 +151,8 @@ export function PluginSkillPreview({
   version: string;
   publisherHandle?: string;
 }) {
+  const { t } = useTranslation();
+
   const summary = sentences
     .segment(skill.description?.trim() ?? "")
     .containing(0)
@@ -175,7 +180,11 @@ export function PluginSkillPreview({
               {summary ? <Dialog.Description>{summary}</Dialog.Description> : null}
             </div>
           </CatalogPreviewIdentity>
-          <Dialog.Close type="button" className="catalog-skill-preview-close" aria-label="Close">
+          <Dialog.Close
+            type="button"
+            className="catalog-skill-preview-close"
+            aria-label={t("Close")}
+          >
             <X aria-hidden="true" />
           </Dialog.Close>
         </header>
